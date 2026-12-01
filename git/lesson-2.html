@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 2 課：回滾救命指南——reset、revert、restore 的差別，弄錯一次就救不回來 | 雅寶圖書館</title>
+<meta name="description" content="第 2 課：回滾救命指南——reset、revert、restore 的差別，弄錯一次就救不回來：推錯檔案或改壞產線腳本想退回上一版，結果誤下 git reset --hard 把未存檔心血全砍光。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。">
+<link rel="canonical" href="https://library.ahpal.com/git/lesson-2.html">
+<style>
+body{font-family:system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;margin:0;line-height:1.9;color:#1f2937;background:#fff}
+header{background:#005A9C;padding:14px 20px}
+header a{color:#fff;text-decoration:none;margin-right:18px;font-weight:600}
+header a:hover{text-decoration:underline}
+.crumb{max-width:880px;margin:0 auto;padding:16px 20px 0;font-size:14px}
+.crumb a{color:#005A9C}
+.wrap{max-width:880px;margin:0 auto;padding:10px 20px 40px}
+h1{font-size:30px;line-height:1.35}
+h2{margin-top:38px;border-left:5px solid #FF8A00;padding-left:12px}
+h3{margin-top:26px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.6}
+code{font-family:Consolas,"Microsoft JhengHei",monospace}
+p code,li code,td code{background:#f1f5f9;padding:2px 6px;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #e5e7eb;padding:9px;text-align:left;vertical-align:top}
+th{background:#f8fafc}
+.callout{background:#FFF7ED;border:1px solid #FDBA74;border-left:5px solid #FF8A00;padding:14px 18px;border-radius:10px;margin:16px 0}
+.warn{background:#FEF2F2;border:1px solid #FECACA;border-left:5px solid #EF4444;padding:14px 18px;border-radius:10px;margin:16px 0}
+.ok{background:#F0FDF4;border:1px solid #BBF7D0;border-left:5px solid #22C55E;padding:14px 18px;border-radius:10px;margin:16px 0}
+.nav-next{display:flex;justify-content:space-between;gap:12px;margin-top:36px;padding-top:18px;border-top:1px solid #e5e7eb}
+.nav-next a{color:#005A9C;font-weight:600}
+.refs{font-size:15px}
+.refs li{margin:8px 0}
+footer{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-size:14px;color:#64748b}
+footer a{color:#005A9C;margin:0 8px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+<header>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+</header>
+<div class="crumb"><a href="../">圖書館首頁</a> &gt; <a href="./">Git 深度教學</a> &gt; 第 2 課</div>
+<main class="wrap">
+<h1>第 2 課：回滾救命指南——reset、revert、restore 的差別，弄錯一次就救不回來</h1>
+<h2>開頭痛點：為什麼照直覺做會出事</h2>
+<p>凌晨兩點，產線腳本被改壞，你想退回上一個版本，於是直覺敲下 <code>git reset --hard HEAD~1</code>。指令秒回 <code>HEAD is now at ...</code>，看起來很成功，但你開啟編輯器才發現，那三小時還沒 commit 的心血、剛寫到一半的設定檔修正，全部消失了。更糟的是，如果那個 commit 早就 push 上遠端共享分支，reset 之後只能靠強制推送覆蓋遠端歷史，隊友一拉就炸。<code>reset</code>、<code>revert</code>、<code>restore</code> 三個指令長得像、名字也像，但動到的東西完全不同：<code>reset</code> 動的是 commit 指標，<code>revert</code> 動的是新增一個反向 commit，<code>restore</code> 動的是檔案層級的工作區與暫存區。搞錯一個，輕則取消暫存、重做一次，重則整段歷史與未存檔的心血一起消失。</p>
+
+<h2>核心觀念對照表</h2>
+<table>
+<tr><th>比較維度</th><th>常見誤區做法</th><th>正確產線做法</th><th>關鍵結論</th></tr>
+<tr><td>已 commit 但還沒 push，想退回上一版</td><td>直接 <code>git reset --hard HEAD~1</code>，連工作區一起清空</td><td>先用 <code>git reset --soft HEAD~1</code>，把改動留在暫存區再重新整理</td><td>soft 只退 HEAD，暫存區與工作區的內容都還在</td></tr>
+<tr><td>只想取消暫存、保留工作區檔案</td><td>誤用 <code>--hard</code>，把工作區的改動也抹掉</td><td><code>git reset --mixed HEAD</code> 或 <code>git restore --staged &lt;file&gt;</code></td><td>mixed 退 HEAD 與索引，工作區內容不動</td></tr>
+<tr><td>commit 已經 push 到共享分支要撤銷</td><td>用 reset 改本地歷史後 <code>push --force</code>，覆蓋隊友的提交</td><td><code>git revert &lt;commit&gt;</code>，產生反向 commit 再正常 push</td><td>已公開的歷史只用 revert，不用 reset</td></tr>
+<tr><td>只有某一個檔案改壞，其他改動要保留</td><td>整個 <code>git reset --hard</code> 全部重來</td><td><code>git restore &lt;file&gt;</code> 只針對該路徑還原</td><td>restore 是路徑級手術刀，不影響其他檔案</td></tr>
+<tr><td>誤砍 commit 之後想找回</td><td>以為歷史已死，重寫一遍</td><td><code>git reflog</code> 找 SHA，再用 <code>reset --hard &lt;sha&gt;</code> 回去</td><td>reflog 記錄 HEAD 的每次移動，是本地時光機</td></tr>
+<tr><td>未提交的改動被 hard reset 抹掉</td><td>以為 reflog 也能救回來</td><td>根本救不回，只能靠編輯器 undo 或先 stash / commit</td><td>reflog 只救 commit，不救沒進版控的內容</td></tr>
+</table>
+
+<h2>1. 核心原理與機制拆解</h2>
+<p>要理解這三個指令，先建立三層結構的心智模型：<strong>HEAD</strong>（目前分支指向哪個 commit）、<strong>索引／暫存區</strong>（下次 commit 要長什麼樣）、<strong>工作區</strong>（你正在編輯的檔案實體）。<code>git reset</code> 的動作本質是「把目前分支指標移到指定 commit」，三種模式差在往後退幾層：<code>--soft</code> 只移動 HEAD，索引與工作區原封不動，所以原本那個 commit 的內容會全部變成「已暫存、待提交」的差異；<code>--mixed</code>（預設）移動 HEAD 並把索引重置成目標 commit，工作區不動，改動掉回未暫存狀態；<code>--hard</code> 三者全重置，工作區被覆寫成目標 commit 的內容，所有未提交的修改當場蒸發，而且<strong>無法用 reflog 救回</strong>，因為 reflog 只記錄 HEAD 的位置移動，不記錄檔案內容。<code>git revert</code> 走的是完全相反的路線：它不移動任何歷史，而是比對指定 commit 的變更，產生一個「剛好抵銷它」的新 commit 接在最新進度後面，因此歷史是往前累加的，適合已經 push 出去的共享分支，不會造成他人 rebase 地獄。<code>git restore</code> 則是 Git 2.23 之後把舊的 <code>checkout</code> 檔案還原職責拆出來的獨立指令，作用範圍精準到路徑：預設從索引還原工作區、<code>--staged</code> 從 HEAD 還原索引（等同取消暫存）、<code>--source=&lt;commit&gt;</code> 則可指定任意版本當作還原來源，其他檔案一概不受影響。最後是 <code>git reflog</code>，它記錄 HEAD 每次移動的前後位置，包含 reset、rebase、checkout、commit 等所有會動到 HEAD 的操作，是誤砍 commit 之後唯一的回頭路。</p>
+
+<h2>2. 實務細節與常見誤區</h2>
+<p>第一，<code>reset --hard</code> 的破壞範圍常被低估：它會覆寫「已納入版控」的檔案，但不會刪掉 untracked 檔案，所以真正清乾淨往往還要再補一刀 <code>git clean -fd</code>，而這一刀同樣不可逆，執行前務必先 <code>git status</code> 確認清單。第二，reset 之後不必慌，Git 會把移動前的 HEAD 記在 <code>ORIG_HEAD</code>，<code>git reset --hard ORIG_HEAD</code> 就能原地復活，這是最快的一級急救。第三，reflog 是純本地的紀錄，不會跟著 push 到遠端，而且會被 gc 清理：可達的紀錄預設保留 90 天，不可達的物件約 30 天，拖太久才想救就真的來不及，所以一發現砍錯就立刻處理。第四，<code>git revert</code> 遇到合併提交需要加上 <code>-m 1</code> 指定以哪個父提交為基準，否則會被拒絕；連續撤銷多個提交時要照由新到舊的順序處理，順序錯了會產生衝突。第五，<code>git restore --staged &lt;file&gt;</code> 等價於舊版的 <code>git reset HEAD &lt;file&gt;</code>，只影響索引、不動檔案內容，這是「我 add 錯了但檔案要留著」的標準解。第六，真的非改寫遠端歷史不可時，至少用 <code>--force-with-lease</code> 取代 <code>--force</code>，避免覆蓋別人剛推上去的提交。最後要養成習慣：動手 reset 之前，先 <code>git stash</code> 或開一個暫存分支，把不確定的心血先落地，這一步驟比任何救援技巧都可靠。</p>
+
+<h2>3. 完整可複製執行的實戰腳本</h2>
+<p>說明這段腳本解決什麼問題、執行環境要求：</p>
+<p>本腳本在暫存目錄建立一個獨立的實驗倉庫，依序重現「soft / mixed / hard 三種 reset 的差異」、「hard reset 抹掉未提交心血」、「reflog 找回誤砍 commit」、「restore 只還原單一檔案」、「已提交內容用 revert 撤銷」五個情境，每個情境都是自包含的，跑完即知結果，不會動到你手上的任何專案。執行環境要求：Bash 4 以上、Git 2.23 以上（需 <code>git restore</code>）、已設定好 Git 但不需要遠端。直接複製整段到終端機執行即可。</p>
+<pre><code>#!/usr/bin/env bash
+rollback-lab.sh — reset / revert / restore / reflog 安全實驗場
+set -euo pipefail
+
+LAB="$(mktemp -d)/rollback-lab"
+mkdir -p "$LAB" &amp;&amp; cd "$LAB"
+git init -q
+git config user.email "lab@example.com"
+git config user.name  "Rollback Lab"
+建立三個 commit 當作基準
+for i in 1 2 3; do
+  printf 'feature-%s\n' "$i" &gt;&gt; app.txt
+  git add app.txt
+  git commit -qm "feat: 第 ${i} 版"
+done
+TIP="$(git rev-parse HEAD)"
+echo "=== 起始狀態 ==="
+git log --oneline
+
+echo
+echo "=== A. --soft：只退 HEAD，改動留在暫存區 ==="
+git reset --soft HEAD~1
+git status --short            # 預期看到 "M  app.txt"（左欄 M，已暫存）
+git reset --hard "$TIP"
+
+echo
+echo "=== B. --mixed：退 HEAD 與索引，工作區保留 ==="
+git reset --mixed HEAD~1
+git status --short            # 預期看到 " M app.txt"（右欄 M，未暫存）
+git reset --hard "$TIP"
+
+echo
+echo "=== C. --hard：連工作區一起清空，未提交內容救不回 ==="
+printf '尚未提交的心血\n' &gt;&gt; app.txt
+git status --short            # 預期看到 " M app.txt"
+git reset --hard HEAD
+git status --short            # 預期「空輸出」，心血已被抹除
+
+echo
+echo "=== D. 誤砍 commit 後用 reflog 找回 ==="
+git reset --hard HEAD~2
+git log --oneline             # 預期只剩 1 個 commit
+git reflog --oneline | head -5
+git reset --hard "$TIP"
+git log --oneline             # 預期三個 commit 全數回來
+
+echo
+echo "=== E. restore：只還原單一改壞的檔案 ==="
+printf 'base-config\n' &gt; config.ini
+git add config.ini
+git commit -qm "chore: 新增設定檔"
+printf '手滑改壞的內容\n' &gt;&gt; config.ini
+printf '同時進行的其他改動\n' &gt;&gt; app.txt
+git status --short            # 預期兩列：config.ini 與 app.txt 都被改
+git restore config.ini        # 只復原 config.ini
+git status --short            # 預期只剩 app.txt 一列
+
+echo
+echo "=== F. 已提交內容用 revert 撤銷，不改寫歷史 ==="
+git restore app.txt
+printf '會弄壞產線的設定\n' &gt;&gt; config.ini
+git add config.ini
+git commit -qm "fix: 錯誤的產線設定"
+BAD="$(git rev-parse HEAD)"
+git revert --no-edit "$BAD"
+git log --oneline -3          # 預期最上方是 Revert 開頭的反向 commit
+
+echo
+echo "=== 實驗完成，倉庫位置：$LAB ==="</code></pre>
+<div class="ok"><strong>驗證方式：</strong>逐段比對每個 <code>git status --short</code> 的輸出欄位。A 段必須看到字母 M 落在<strong>左欄</strong>（<code>M  app.txt</code>），代表改動還在暫存區；B 段必須看到字母 M 落在<strong>右欄</strong>（<code> M app.txt</code>），代表改動已掉回工作區；C 段第二次 <code>git status --short</code> 必須是<strong>空輸出</strong>，代表未提交內容已被 hard reset 清除。D 段在 <code>git reset --hard HEAD~2</code> 之後，<code>git log --oneline</code> 只能列出 1 個 commit，而 <code>git reflog --oneline</code> 仍看得到被砍掉的兩個 commit 的 SHA，最後一次 <code>git reset --hard "$TIP"</code> 之後 <code>git log --oneline</code> 必須重新列出三個 commit，即代表救援成功。E 段第一次 <code>git status --short</code> 要出現兩列（config.ini 與 app.txt），執行 <code>git restore config.ini</code> 之後必須只剩 app.txt 一列，且 <code>cat config.ini</code> 的內容回到只有 base-config，證明 restore 只作用在指定路徑。F 段 <code>git log --oneline -3</code> 的最上面一筆必須是 <code>Revert</code> 開頭的新 commit，且原本那筆 <code>fix: 錯誤的產線設定</code> 仍完整留在歷史中，證明 revert 沒有改寫既有紀錄。</div>
+
+<h2>4. 常見踩雷與排查清單</h2>
+
+<h3>坑 1：把 <code>git reset --hard</code> 當成「退回上一版」的萬用鍵</h3>
+<p>痛點現場：推錯檔案或改壞產線腳本，想退回上一版，手一滑輸入 <code>git reset --hard HEAD~1</code>，結果 commit 退了，還沒提交的修改也一起被工作區覆蓋掉。問題不是 <code>reset</code> 不能用，而是三種模式對「暫存區」與「工作區」的處理完全不同，動手前一定要先分清。</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>指令</th>
+      <th>分支／HEAD</th>
+      <th>暫存區（index）</th>
+      <th>工作區（working tree）</th>
+      <th>典型用途與風險</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>git reset --soft HEAD~1</code></td>
+      <td>退到指定 commit</td>
+      <td>不變</td>
+      <td>不變</td>
+      <td>撤掉最後一個 commit，但變更仍留在暫存區，適合「commit 太快、想重新整理後再提交」。</td>
+    </tr>
+    <tr>
+      <td><code>git reset --mixed HEAD~1</code>（預設）</td>
+      <td>退到指定 commit</td>
+      <td>重設為目標 commit</td>
+      <td>不變</td>
+      <td>撤掉 commit 並取消暫存，變更退回工作區成為未暫存修改，適合重新挑選要提交的檔案。</td>
+    </tr>
+    <tr>
+      <td><code>git reset --hard HEAD~1</code></td>
+      <td>退到指定 commit</td>
+      <td>重設為目標 commit</td>
+      <td>重設為目標 commit</td>
+      <td>暫存與工作區的已追蹤變更都會被覆蓋，風險最高；未追蹤檔案通常不會被刪，但不要拿它來賭。</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>如果只是本機尚未推送的 commit 想重做，先用 <code>--soft</code> 或 <code>--mixed</code>，不要一開始就 <code>--hard</code>。真的要用 <code>--hard</code> 前，先確認 <code>git status</code> 沒有不能失去的修改；必要時先建立救援分支或暫存：</p>
+
+<pre><code>git status
+git stash push -u -m "before-hard-reset"
+git branch backup-before-reset
+</code></pre>
+
+<p>若已經誤砍 commit，先停止一連串破壞性操作，使用 <code>git reflog</code> 找回 HEAD 的移動紀錄。reflog 會保留本機最近的分支切換、commit、reset 等紀錄；找到事發前的 SHA 後，先開救援分支確認內容，不要直接再把目前分支硬切過去。</p>
+
+<pre><code>git reflog -20
+git show HEAD@{3}
+git branch rescue HEAD@{3}
+git switch rescue
+</code></pre>
+
+<p>確認 <code>rescue</code> 分支內容正確後，再決定是否把原分支移回該 commit。注意：<code>reflog</code> 救得回「曾經 commit 過的歷史」，但救不回從來沒 commit、卻被 <code>reset --hard</code> 覆蓋掉的工作區內容；這類情況只能往 IDE 本機歷史、備份或系統快照找。</p>
+
+<h3>坑 2：已 push 到遠端還用 <code>reset</code> 改歷史，隊友一拉就炸</h3>
+<p>只要 commit 已經 push 到共用遠端分支，就不該用 <code>git reset</code> 把歷史退掉再 force push。因為 reset 是「改寫歷史」，遠端分支會和隊友手上的版本分叉；別人下次 pull 可能出現衝突、重複 commit，甚至把已修好的內容拉回來。產線修復要的是可追溯、可協作，不是把歷史抹掉。</p>
+
+<p>正確做法是用 <code>git revert</code>：它會建立一個「反向操作」的新 commit，把壞掉的變更抵銷，但保留原有歷史。已推送的 commit 用 revert，隊友正常 pull 就能同步，不需要 force push。</p>
+
+<pre><code>git log --oneline -5
+git revert &lt;壞掉的 commit&gt;
+若壞掉的是 merge commit，需指定保留哪一條父線
+git revert -m 1 &lt;merge commit&gt;
+</code></pre>
+
+<p>排查時先確認「這個分支有沒有別人一起用」：<code>git branch -vv</code> 看 upstream，<code>git log --oneline --graph --decorate -10</code> 看歷史與遠端標記。只要已經 push 到共用分支，優先 revert；只有在你確定是個人分支、沒人使用、且團隊允許改寫歷史時，才考慮 reset 後 force push。</p>
+
+<h3>坑 3：改壞一個檔案就想整包還原，或用錯 <code>restore</code> 參數連暫存都清掉</h3>
+<p><code>git restore</code> 的優點是可以用 pathspec 精準處理單一檔案，不必動到其他檔案。但它預設只還原「工作區」，而且來源通常是暫存區；若該檔案已經 <code>git add</code>，你以為是回到上一版，實際上可能是回到暫存中的版本。先看 diff，再指定來源與範圍。</p>
+
+<pre><code>git status
+git diff -- &lt;檔案&gt;
+git diff --cached -- &lt;檔案&gt;
+只還原工作區的該檔案（來源：暫存區）
+git restore -- &lt;檔案&gt;
+只把該檔案退出暫存，工作區不動
+git restore --staged -- &lt;檔案&gt;
+該檔案的暫存區與工作區都回到上一個 commit
+git restore --source=HEAD~1 --staged --worktree -- &lt;檔案&gt;
+</code></pre>
+
+<p>要特別避開 <code>git restore .</code> 或 <code>git checkout -- .</code> 這種整包還原；除非你很確定整個工作區都不要了。只想救一個改壞的檔案時，指令一定要帶上該檔案路徑，並用 <code>--</code> 區隔路徑，避免檔名被誤判成選項。還原前也先確認沒有把重要修改放在同一個檔案裡，必要時先複製備份或建立暫存 commit。</p>
+
+<p><strong>排查清單：</strong>動手前先問四件事：一、<code>git status</code> 有沒有未提交或未追蹤的內容？二、這個分支是否已經 push、是否有隊友共用？三、我只需要還原單檔，還是要重整 commit？四、這個操作會不會覆蓋工作區？只要答案涉及「已推送」或「不確定」，先停手，用 <code>git log</code>、<code>git diff</code>、<code>git reflog</code> 查清楚再動作。</p>
+
+<h2>5. 適用與不適用邊界</h2>
+<div class="callout"><strong>決策邊界：</strong>本機尚未推送、且確定只有自己在用的 commit，可以用 <code>git reset --soft</code> 或 <code>--mixed</code> 整理歷史；<code>--hard</code> 只適合在已備份、工作區乾淨、且你清楚會覆蓋哪些已追蹤變更時使用。已經 push 到共用或產線分支時，不要用 reset 改歷史，應改用 <code>git revert</code> 建立反向 commit；若只是單一檔案改壞，優先用 <code>git restore</code> 指定路徑精準還原，不要整包還原。若誤砍的是已 commit 的歷史，可用 <code>git reflog</code> 找 SHA 並開救援分支；但 reflog 不適用於搶救從未 commit 的工作區內容，這時應改查 IDE 本機歷史、備份或系統快照。</div>
+<h2>參考來源</h2>
+<ul class="refs"><li><a href="https://git-scm.com/docs/git-reset" target="_blank" rel="noopener">https://git-scm.com/docs/git-reset</a></li><li><a href="https://git-scm.com/docs/git-revert" target="_blank" rel="noopener">https://git-scm.com/docs/git-revert</a></li><li><a href="https://git-scm.com/docs/git-reflog" target="_blank" rel="noopener">https://git-scm.com/docs/git-reflog</a></li></ul>
+<p>以上來源僅做技術定義與規格核對，正文場景、對照表與產線腳本皆為原創重寫。</p>
+<div class="nav-next"><span><a href="./lesson-1.html">← 上一課：第 1 課：Git 不是資料夾複製——commit、branch、merge 的真正運作方式</a></span><span><a href="./lesson-3.html">下一課：第 3 課：衝突拆解實戰——看懂衝突標記與自動化產線的防衝突守則 →</a></span></div>
+</main>
+<footer>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+<p style="margin-top:10px;">雅寶圖書館 · library.ahpal.com · 深度原創教學</p>
+</footer>
+</body>
+</html>
