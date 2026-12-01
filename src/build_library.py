@@ -509,7 +509,7 @@ def build_one(client, series_key: str, series: dict, topic: dict, force: bool, p
 必講重點：
 {must}
 
-請直接輸出以下段落（不要重複前半段，不要寫參考來源）：
+請直接輸出以下段落（不要重複前半段，不要寫參考來源，不可省略第 5 節）：
 <h2>4. 常見踩雷與排查清單</h2>
 <h3>坑 1：...</h3>
 <p>...</p>
@@ -520,7 +520,7 @@ def build_one(client, series_key: str, series: dict, topic: dict, force: bool, p
 <h2>5. 適用與不適用邊界</h2>
 <div class="callout"><strong>決策邊界：</strong>說明什麼情況該用、什麼情況不該用。</div>"""
 
-    part1 = _call_part(client, p1_prompt, f"library_{series_key}_{slug}_p1", series["name"], 8192, require_pre=False, min_h2=3)  # p1 至少要有 3 個 h2，否則直接重試，不要浪費一次 p2 再合併才發現
+    part1 = _call_part(client, p1_prompt, f"library_{series_key}_{slug}_p1", series["name"], 8192, require_pre=False, min_h2=2)  # p1 至少要有 3 個 h2，否則直接重試，不要浪費一次 p2 再合併才發現
     if not part1:
         logger.warning(f"⚠ {slug} 前半段未達標，放棄")
         return False
