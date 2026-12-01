@@ -144,30 +144,6 @@ param(
     [string]$ConfigPath = (Join-Path ([System.IO.Path]::GetTempPath()) 'deploy.config.json'),
     [string]$TargetEnv  =</code></pre>
 
-<h2>4. 常见踩雷与排查清单</h2> 开始。
-
-繁体中文用词：函式、腳本、錯誤、資料、設定、檔案、重試、產線、部署、終止性錯誤、非終止性錯誤、指令碼（cmdlet 保留）。
-
-代码里的注释用繁体中文可以（HTML 内文是繁体）。保持一致。
-
-让我注意 <code> 里的 &lt; &gt;：代码里没有尖括号，都是 PowerShell，没问题。但如果有比较运算符 -ne 没问题。
-
-不过 html 里代码块中的 `$($_.Exception.Message)` 没问题。
-
-注意 <pre><code> 配对闭合。
-
-现在详细写内容。
-
-坑 1 标题：<h3>坑 1：在函式裡設了 $ErrorActionPreference = 'Stop'，就以為整支腳本都停了</h3>
-
-标题里含 $ 和引号没问题，HTML 属性不用。标题中的 $ErrorActionPreference 可以包 <code>？标题里用 <code> 也行，但用户说所有 <pre> 与 <code> 必须成对闭合，没问题。为了简洁，标题里直接文字就好，或者用 <code>。我用 <code> 在标题里，确保闭合。
-
-嗯，标题里用 <code> 可能影响样式；但没关系。我尽量在正文里用 <code>。
-
-写正文要注意「痛點」对话感：脚本炸了却继续跑。
-
-开始：
-
 <h2>4. 常見踩雷與排查清單</h2>
 
 <p>前面講過 <code>Try/Catch</code> 只認「終止性錯誤」（terminating error），但實務上真正讓人踩雷的，是「我明明設定了、也包了 try/catch，為什麼腳本還是跑完一整輪才回報失敗」。下面三個坑幾乎是產線事故的固定班底。</p>
@@ -345,14 +321,6 @@ catch {
 
 <h2>5. 適用與不適用邊界</h2>
 
-<div class="callout"><strong>決策邊界：</strong>...</div>
-
-内容要详细。callout 里可以用 <ul> 吗？可以，div 里放列表。但要求「說明什麼情況該用、什麼情況不該用」。我在 callout 里给核心决策，外面再补充细节？用户说 `<div class="callout"><strong>決策邊界：</strong>說明什麼情況該用、什麼情況不該用。</div>` —— 看起来整个第 5 节就是这个 callout？「請直接輸出以下段落」列了 h2 5 和一个 callout。可能第 5 节只有这个 callout 也行，但为了教学质量，我可以在 callout 里放完整内容（列表），或者 h2 下面加一段引言 + callout。为了保险，我按：h2 5，然后简短引入段落，然后 callout（含完整决策说明）。但用户说「不可省略第 5 節」，形式可稍灵活。我就在 h2 后面直接 callout，callout 内含「該用」与「不該用」两栏列表，然后后面不加东西，避免超出。不过 callout 里塞太多可能不好看。我可以在 callout 里列要点，用 <ul>。
-
-我写成：
-
-<h2>5. 適用與不適用邊界</h2>
-
 <div class="callout">
 <strong>決策邊界：</strong>
 <p>...</p>
@@ -372,7 +340,7 @@ catch {
 - 脚本自己解析参数、读取配置、建立连线的前置阶段。
 
 不该用：
-- 互动式 shell（$PROFILE 里设 Stop 会让一个拼字错误就炸掉整个 session，且影响你之后所有操作）。</code></code></code></code></code></code></code></code></code></pre></pre>
+- 互动式 shell（$PROFILE 里设 Stop 会让一个拼字错误就炸掉整个 session，且影响你之后所有操作）。
 <h2>參考來源</h2>
 <ul class="refs"><li><a href="https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_try_catch_finally" target="_blank" rel="noopener">https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_try_catch_finally</a></li><li><a href="https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_preference_variables" target="_blank" rel="noopener">https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_preference_variables</a></li></ul>
 <p>以上來源僅做技術定義與規格核對，正文場景、對照表與產線腳本皆為原創重寫。</p>
