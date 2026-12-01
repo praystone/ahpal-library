@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 4 課：錯誤處理——Try/Catch 與 $ErrorActionPreference 的差別，為什麼腳本炸了卻沒停 | 雅寶圖書館</title>
+<meta name="description" content="第 4 課：錯誤處理——Try/Catch 與 $ErrorActionPreference 的差別，為什麼腳本炸了卻沒停：腳本跑到一半 API 或讀檔出錯，卻沒有停下來，繼續往下跑並產出一堆半成品或錯誤部署。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。">
+<link rel="canonical" href="https://library.ahpal.com/powershell/lesson-4.html">
+<style>
+body{font-family:system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;margin:0;line-height:1.9;color:#1f2937;background:#fff}
+header{background:#005A9C;padding:14px 20px}
+header a{color:#fff;text-decoration:none;margin-right:18px;font-weight:600}
+header a:hover{text-decoration:underline}
+.crumb{max-width:880px;margin:0 auto;padding:16px 20px 0;font-size:14px}
+.crumb a{color:#005A9C}
+.wrap{max-width:880px;margin:0 auto;padding:10px 20px 40px}
+h1{font-size:30px;line-height:1.35}
+h2{margin-top:38px;border-left:5px solid #FF8A00;padding-left:12px}
+h3{margin-top:26px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.6}
+code{font-family:Consolas,"Microsoft JhengHei",monospace}
+p code,li code,td code{background:#f1f5f9;padding:2px 6px;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #e5e7eb;padding:9px;text-align:left;vertical-align:top}
+th{background:#f8fafc}
+.callout{background:#FFF7ED;border:1px solid #FDBA74;border-left:5px solid #FF8A00;padding:14px 18px;border-radius:10px;margin:16px 0}
+.warn{background:#FEF2F2;border:1px solid #FECACA;border-left:5px solid #EF4444;padding:14px 18px;border-radius:10px;margin:16px 0}
+.ok{background:#F0FDF4;border:1px solid #BBF7D0;border-left:5px solid #22C55E;padding:14px 18px;border-radius:10px;margin:16px 0}
+.nav-next{display:flex;justify-content:space-between;gap:12px;margin-top:36px;padding-top:18px;border-top:1px solid #e5e7eb}
+.nav-next a{color:#005A9C;font-weight:600}
+.refs{font-size:15px}
+.refs li{margin:8px 0}
+footer{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-size:14px;color:#64748b}
+footer a{color:#005A9C;margin:0 8px}
+</style>
+</head>
+<body>
+<header>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+</header>
+<div class="crumb"><a href="../">圖書館首頁</a> &gt; <a href="./">PowerShell 深度教學</a> &gt; 第 4 課</div>
+<main class="wrap">
+<h1>第 4 課：錯誤處理——Try/Catch 與 $ErrorActionPreference 的差別，為什麼腳本炸了卻沒停</h1>
+<h2>開頭痛點：為什麼照直覺做會出事</h2>
+<p>你一定遇過這種場景：部署腳本前半段跑得好好的，到了呼叫 API 或讀取設定檔那一步，主控台紅字閃了一下，然後……腳本繼續往下跑。它照樣建立資料夾、照樣寫出一個內容殘缺的 JSON、照樣把半成品推上目標環境，最後印出一行「部署完成」。直到隔天早上服務出包，你回頭翻 log，才發現錯誤在第一分鐘就發生了，只是沒人讓它停下來。</p>
+<p>根本原因不是你的 try/catch 寫錯，而是你誤解了 PowerShell 的錯誤模型。PowerShell 預設的 <code>$ErrorActionPreference</code> 是 <code>Continue</code>——意思是「發生錯誤時，把錯誤写進錯誤串流，然後繼續執行下一行」。這種錯誤叫<strong>非終止性錯誤（non-terminating error）</strong>。而 <code>try / catch</code> 這套語言結構，天生只認得<strong>終止性錯誤（terminating error）</strong>。兩者不在同一個頻道上，所以你的 catch 區塊從頭到尾沒有被觸發過一次，你卻以為已經做了防護。</p>
+<p>更麻煩的是「一個腳本裡兩種錯誤並存」：<code>ConvertFrom-Json</code> 遇到格式壞掉會丟出真正的例外（Microsoft.PowerShell.Commands.JsonObject 解析失敗），try/catch 抓得到；但 <code>Invoke-RestMethod</code> 收到 500、<code>Get-ChildItem</code> 找不到其中幾個路徑、<code>Copy-Item</code> 部分檔案被鎖住，這些預設都是非終止性錯誤，catch 抓不到。於是你的腳本呈現一種诡异的「半死狀態」：有些錯會停、有些錯不會停，行為完全不可預測。</p>
+<p>這正是產線上最貴的一種 bug——不是崩潰，而是<strong>靜默地繼續</strong>。崩潰至少會讓 CI 紅燈、讓你當下就知道；靜默繼續則是把錯誤包裝成成功，把問題延後到最不該發生的時刻。</p>
+
+<h2>核心觀念對照表</h2>
+<table>
+<tr><th>比較維度</th><th>常見誤區做法</th><th>正確產線做法</th><th>關鍵結論</th></tr>
+<tr>
+<td>攔截範圍</td>
+<td>寫了 <code>try { ... } catch { }</code> 就以為萬無一失，認為所有錯誤都會進 catch</td>
+<td>理解 catch 只接終止性錯誤；非終止性錯誤必須在<strong>該次呼叫</strong>加上 <code>-ErrorAction Stop</code>，把非終止性升級為終止性</td>
+<td>try/catch 不是萬用網，它只接得住「會中斷管線」的錯誤</td>
+</tr>
+<tr>
+<td>全域設定 vs 逐呼叫設定</td>
+<td>腳本開頭直接 <code>$ErrorActionPreference = 'Stop'</code>，然後整支腳本所有呼叫一起受影響，包含那些你本來就想忽略的探測性呼叫</td>
+<td>腳本頂端設 <code>Stop</code> 當安全網（fail-fast 預設），但對「預期可能失敗且可忽略」的呼叫明確覆寫成 <code>-ErrorAction SilentlyContinue</code> / <code>Ignore</code></td>
+<td>全域 Stop 是安全網，不是精準手術刀；關鍵呼叫仍要自己標 <code>-ErrorAction Stop</code></td>
+</tr>
+<tr>
+<td>錯誤現場資訊</td>
+<td>catch 裡只寫 <code>Write-Host $_.Exception.Message</code>，或更糟：<code>Write-Host "出錯了"</code></td>
+<td>從 <code>$_</code>（ErrorRecord）一次取出 <code>Exception.Message</code>、<code>InvocationInfo.ScriptLineNumber</code>、<code>ScriptStackTrace</code>，必要時再加 <code>Exception.GetType().FullName</code> 與 <code>FullyQualifiedErrorId</code></td>
+<td>沒有行號與堆疊的錯誤訊息，等於沒有線索，排查時間會多十倍</td>
+</tr>
+<tr>
+<td>失敗的結束方式</td>
+<td>catch 完寫個 <code>Write-Error</code> 或 <code>Write-Host "失敗"</code> 就結束，腳本結束碼仍是 0</td>
+<td>止血路徑一律 <code>exit 1</code>（或 <code>throw</code> 讓上層決定），確保 CI/CD 與呼叫端能從結束碼判定失敗</td>
+<td>結束碼 0 配上紅字 log，是最容易被忽略的產線事故</td>
+</tr>
+<tr>
+<td>錯誤分類處置</td>
+<td>所有錯誤一視同仁：要嘛全部重試三次，要嘛一有錯就中止，兩種極端都造成誤傷或延誤</td>
+<td>先用 <code>Test-RetryableError</code> 分類：暫時性錯誤（timeout、429、5xx、檔案被佔用）指數退避重試後放行；設定錯誤、認證失敗、路徑不存在則立刻 <code>exit 1</code></td>
+<td>對不可重試的錯誤重試，只是把止血時間往後延</td>
+</tr>
+</table>
+
+<h2>1. 核心原理與機制拆解</h2>
+
+<h3>1-1. PowerShell 的兩種錯誤，決定你的 catch 會不會被叫醒</h3>
+<p>PowerShell 把錯誤分成兩類，這是整個主題的地基。<strong>終止性錯誤</strong>會中斷目前的管線與語句，它會沿著呼叫堆疊往上拋，直到被 <code>try/catch</code>、<code>trap</code> 接住，或一路炸到頂端。這類錯誤包含：所有 .NET 方法呼叫丟出的例外（例如 <code>[System.IO.File]::ReadAllText()</code> 遇到檔案不存在）、<code>throw</code> 語句、參數繫結失敗、以及語法錯誤。<strong>非終止性錯誤</strong>則是 cmdlet 的「柔性抗議」：它把錯誤物件寫進錯誤串流、累加到自動變數 <code>$Error</code>，然後若無其事地繼續執行下一行。絕大多數內建 cmdlet 的執行期錯誤（找不到路徑、部分檔案複製失敗、HTTP 4xx/5xx）預設都屬於這一類。</p>
+<p>關鍵在於：<code>try/catch</code> 的設計前提是「捕捉中斷控制流程的例外」。非終止性錯誤從來沒有中斷控制流程，所以 catch 根本沒有機會被執行。你在 catch 裡寫的再漂亮的 log 與清理邏輯，對這類錯誤完全形同虛設。這就是「腳本炸了卻沒停」的完整機制解釋。</p>
+
+<h3>1-2. <code>-ErrorAction Stop</code> 是「逐呼叫」的精準開關</h3>
+<p>每個支援 <code>-ErrorAction</code> 的一般參數（common parameter）的 cmdlet，都允許你在單次呼叫上覆寫錯誤行為。寫 <code>-ErrorAction Stop</code> 的語意是：「這次呼叫若產生錯誤，請立刻當成終止性錯誤拋出。」一旦升級為終止性，外層的 <code>try/catch</code> 就能接住，<code>$_</code> 裡也會帶著完整的 ErrorRecord。</p>
+<p>要注意覆寫的優先順序：<strong>命令列上明確指定的 <code>-ErrorAction</code> 優先於 <code>$ErrorActionPreference</code></strong>。這給了你非常實用的彈性——全域設 <code>Stop</code> 當安全網，同時對那些「失敗也無所謂」的探測性呼叫（例如檢查某個選擇性設定檔是否存在、嘗試讀取可選的環境標記）明確加上 <code>-ErrorAction SilentlyContinue</code>，避免它們把整支腳本炸掉。</p>
+
+<h3>1-3. <code>$ErrorActionPreference = 'Stop'</code> 的全域影響範圍與邊界</h3>
+<p>這是一個<strong>偏好設定變數（preference variable）</strong>，遵循 PowerShell 的動態 scope 規則。你在腳本層級設定它，效果會往下傳遞給該腳本內呼叫的函式與子 scope；但它是單向的——子 scope 內改動不會回流到父 scope，所以你不必擔心某個函式內部把偏好改成 <code>Continue</code> 會污染主流程。相對於呼叫端（例如呼叫你這支腳本的另一支腳本或 CI runner），你設定的值同樣不會外洩。</p>
+<p>它的影響範圍有三個必須牢記的邊界。第一，<strong>它管不到 .NET 方法呼叫</strong>：<code>$obj.SomeMethod()</code> 丟出的例外本來就是終止性，行為不受這個變數影響，也一定會被 catch 接住。第二，<strong>它管不到外部程式</strong>：呼叫 <code>git</code>、<code>curl</code>、<code>robocopy</code> 這類原生執行檔時，非 0 的結束碼不會產生 PowerShell 錯誤物件，你必須自己檢查 <code>$LASTEXITCODE</code> 並主動 <code>throw</code>，否則又是靜默繼續。第三，<strong>它對模組內部行為的滲透不保證</strong>：模組有自己的 session state，跨模組邊界時最保險的做法，是在你真正在意的那次呼叫上直接標 <code>-ErrorAction Stop</code>，不要倚賴全域設定。</p>
+
+<h3>1-4. 從 <code>$_</code> 挖出三支排查之箭</h3>
+<p>catch 區塊裡的 <code>$_</code> 是一個 <code>System.Management.Automation.ErrorRecord</code>，它比你以為的富有。產線上真正需要的三個欄位是：<code>$_.Exception.Message</code>——人看得懂的錯誤描述；<code>$_.InvocationInfo.ScriptLineNumber</code>——錯誤發生在你腳本的第幾行（搭配 <code>$_.InvocationInfo.ScriptName</code> 與 <code>$_.InvocationInfo.Line</code> 可還原該行原始碼）；<code>$_.ScriptStackTrace</code>——從錯誤點一路回捲到最外層的函式呼叫鏈，能告訴你是「主流程直接出錯」還是「重試函式內部某一次嘗試出錯」。另外強烈建議一併記錄 <code>$_.Exception.GetType().FullName</code>，因為它才是你做錯誤分類（可重試 / 不可重試）時該判斷的依據，而不是去 parse 訊息字串——訊息會隨語系與版本改變，型別不會。</p>
+
+<h3>1-5. 為什麼還需要 finally</h3>
+<p><code>try/catch/finally</code> 的 finally 保證執行，無論 try 區塊正常結束、拋出例外被 catch 接走、甚至直接在 try 裡呼叫 <code>exit</code>。它適合放「不論成敗都必須做」的收尾：關閉檔案握把、刪除暫存鎖檔、釋放遠端 session、把狀態旗標寫回。反過來說，不要在 finally 裡放可能再丟例外的邏輯——那會把原始錯誤現場蓋掉，讓你原本該看到的那條線索消失。</p>
+
+<h2>2. 實務細節與常見誤區</h2>
+
+<h3>誤區一：把 catch 當成「有寫就好」</h3>
+<p>最常見的反模式是 <code>catch { Write-Host "發生錯誤" }</code>。這比不寫 catch 更危險，因為它把一個本來會往上炸的終止性錯誤<strong>吞掉了</strong>，腳本繼續往下跑，而且錯誤現場（行號、堆疊、例外型別）全部丟失。正確做法只有三種：記錄完整現場後 <code>exit 1</code> 止血；記錄完整現場後 <code>throw</code> 讓上層決定；或是明確判定為可重試錯誤並進入重試流程。<strong>「記錄完然後默默結束 catch」不在選項裡。</strong></p>
+
+<h3>誤區二：只設全域 Stop，就以為每支 cmdlet 都安全了</h3>
+<p>全域 <code>Stop</code> 確實能讓大部分非終止性錯誤變成終止性，但它有一個經典副作用：那些你<strong>本來就想容忍</strong>的失敗也會中斷腳本。例如「嘗試讀取一個可選的 override 設定檔，不存在就用預設值」——在全域 Stop 之下，<code>Get-Content</code> 會直接炸掉你的腳本。解法不是放棄全域 Stop，而是對這種呼叫明確加 <code>-ErrorAction SilentlyContinue</code>，並在後面用 <code>if (-not $override)</code> 判斷。讓預設嚴格、讓例外明確，這是可維護性的關鍵。</p>
+
+<h3>誤區三：忘了檢查 <code>$LASTEXITCODE</code></h3>
+<p>腳本裡呼叫了 <code>git pull</code> 或 <code>npm ci</code>，失敗時 PowerShell 一句話都不會說。務必在該行之後立刻判斷：<code>if ($LASTEXITCODE -ne 0) { throw "git pull 失敗，exit code = $LASTEXITCODE" }</code>。少了這行，你的腳本對外部工具的所有失敗都是盲的。</p>
+
+<h3>誤區四：重試沒有上限、沒有退避、也不分類</h3>
+<p>對 401 未授權重試三次只是浪費九秒；對 429 限流立刻重試只會被限得更死。重試必須具備三要素：<strong>可重試性判斷</strong>（用例外型別與 HTTP 狀態碼分類）、<strong>指數退避</strong>（500ms → 1s → 2s，必要時加隨機抖動避免多實例同步打爆）、<strong>明確上限</strong>（超過就 throw 出去止血，而不是無限迴圈）。</p>
+
+<h3>誤區五：用 exit 0 假裝成功</h3>
+<p>很多腳本在 catch 裡寫完 log 後沒寫 <code>exit</code>，PowerShell 預設以 0 結束。在 Azure Pipelines、GitHub Actions、Jenkins 裡，結束碼 0 就等於綠燈，後續的部署步驟會繼續執行，把錯誤擴散到下游。止血路徑請一律 <code>exit 1</code>。反過來，成功路徑明確寫 <code>exit 0</code>，讓意圖一目了然。</p>
+
+<h3>產線決策準則：什麼該立刻 exit 1，什麼該重試後放行</h3>
+<p><strong>立刻止血、不可重試的類型</strong>：認證與授權失敗（401/403、token 過期、憑證無效）；設定檔缺失、JSON 格式錯誤、必要欄位為空；環境變數或秘密未注入；目標路徑不存在或無寫入權限；目標環境名稱不合法（例如拼成 <code>prodution</code>，這種錯誤若放行，可能把測試資料打進正式環境）；版本或 schema 不相容；前置步驟的產出為空集合（0 筆資料通常代表上游壞了，而不是「剛好沒有」）。這些錯誤重試一萬次結果都一樣，多等一秒都是浪費。</p>
+<p><strong>重試後放行的類型</strong>：網路連線逾時與 DNS 暫時性失敗；HTTP 408、429、500、502、503、504；檔案被其他行程短暫佔用（sharing violation）；遠端服務重啟中的連線拒絕。這類錯誤有明確的「等一下就好」性質。建議預設 3 次、指數退避、總等待時間控制在 10 秒內，超過就以 <code>exit 1</code> 結束——產線腳本不該為了等一個永遠不會回應的服務而卡住整條流水線。</p>
+
+<h3>補充：非終止性錯誤不會消失，它只是躲進 <code>$Error</code></h3>
+<p>即使你選擇容忍某些錯誤，也別忘了它們會被累積到自動變數 <code>$Error</code>（預設保留最近 256 筆）。在腳本結尾加一段「有錯誤但未中斷」的健康檢查，例如判斷 <code>$Error.Count -gt 0</code> 時輸出摘要，可以幫你抓到那些被靜默吞掉的雜訊。但請注意：<code>-ErrorAction Ignore</code> 連 <code>$Error</code> 都不記錄，是真正的「視而不見」，只適合用在完全無關緊要的探測。</p>
+
+<h2>3. 完整可複製執行的實戰腳本</h2>
+<p>說明這段腳本解決什麼問題：它把本課四個重點全部串成一個可直接執行的部署前哨腳本。腳本頂端用全域 <code>$ErrorActionPreference = 'Stop'</code> 當安全網；關鍵的 API 呼叫明確加 <code>-ErrorAction Stop</code>，向學員示範「沒有這一行，try/catch 就攔不到 HTTP 錯誤」；<code>Invoke-WithRetry</code> 函式實作錯誤分類與指數退避，把「可重試」與「立刻止血」分開處理；外層 catch 一次取出 <code>Exception.Message</code>、<code>InvocationInfo.ScriptLineNumber</code> 與 <code>ScriptStackTrace</code> 三支排查之箭，最後以 <code>exit 1</code> 收場，讓 CI 真的紅燈。</p>
+<p>執行環境要求：PowerShell 5.1 或 PowerShell 7 以上皆可（Windows PowerShell、Windows Terminal、Linux 的 <code>pwsh</code> 均可執行）。需要網際網路或內網可達的 HTTP 端點；若無，可把 <code>$config.apiEndpoint</code> 指向任何會回傳 JSON 的服務，或暫時改成本機 mock。腳本會自動在系統暫存目錄下建立 <code>deploy-out</code> 資料夾與 log 檔，不需要管理員權限。</p>
+<pre><code>&lt;#
+.SYNOPSIS
+    第 4 課示範：錯誤處理止血範本
+.DESCRIPTION
+    示範 $ErrorActionPreference 全域安全網、-ErrorAction Stop 精準攔截、
+    重試分類、以及從 $_ 取出完整錯誤現場。
+.NOTES
+    環境需求：PowerShell 5.1 以上
+#&gt;
+
+[CmdletBinding()]
+param(
+    [string]$ConfigPath = (Join-Path ([System.IO.Path]::GetTempPath()) 'deploy.config.json'),
+    [string]$TargetEnv  =</code></pre>
+
+<h2>4. 常见踩雷与排查清单</h2> 开始。
+
+繁体中文用词：函式、腳本、錯誤、資料、設定、檔案、重試、產線、部署、終止性錯誤、非終止性錯誤、指令碼（cmdlet 保留）。
+
+代码里的注释用繁体中文可以（HTML 内文是繁体）。保持一致。
+
+让我注意 <code> 里的 &lt; &gt;：代码里没有尖括号，都是 PowerShell，没问题。但如果有比较运算符 -ne 没问题。
+
+不过 html 里代码块中的 `$($_.Exception.Message)` 没问题。
+
+注意 <pre><code> 配对闭合。
+
+现在详细写内容。
+
+坑 1 标题：<h3>坑 1：在函式裡設了 $ErrorActionPreference = 'Stop'，就以為整支腳本都停了</h3>
+
+标题里含 $ 和引号没问题，HTML 属性不用。标题中的 $ErrorActionPreference 可以包 <code>？标题里用 <code> 也行，但用户说所有 <pre> 与 <code> 必须成对闭合，没问题。为了简洁，标题里直接文字就好，或者用 <code>。我用 <code> 在标题里，确保闭合。
+
+嗯，标题里用 <code> 可能影响样式；但没关系。我尽量在正文里用 <code>。
+
+写正文要注意「痛點」对话感：脚本炸了却继续跑。
+
+开始：
+
+<h2>4. 常見踩雷與排查清單</h2>
+
+<p>前面講過 <code>Try/Catch</code> 只認「終止性錯誤」（terminating error），但實務上真正讓人踩雷的，是「我明明設定了、也包了 try/catch，為什麼腳本還是跑完一整輪才回報失敗」。下面三個坑幾乎是產線事故的固定班底。</p>
+
+坑 1：
+
+<h3>坑 1：在函式裡設 <code>$ErrorActionPreference = 'Stop'</code>，就以為整支腳本都停了</h3>
+
+<p><code>$ErrorActionPreference</code> 是「偏好變數」，它跟 PowerShell 的變數作用域（scope）完全綁在一起：在函式內指定，只影響該函式與其子作用域；離開函式就還原成呼叫端的值。更糟的是，它只是一個「預設值」——任何 cmdlet 只要明確寫了 <code>-ErrorAction</code>，該參數的優先權就高於偏好變數。</p>
+
+代码：
+
+$ErrorActionPreference = 'Continue'   # 呼叫端（例如 CI Runner 的預設）
+
+function Invoke-Stage {
+    $ErrorActionPreference = 'Stop'   # 只在此函式與其子作用域有效
+    Remove-Item -Path 'D:\Build\_stage' -Recurse -Force
+    Get-ChildItem -Path 'D:\Build\_stage' | Copy-Item -Destination 'D:\Prod' -Recurse
+}
+
+Invoke-Stage
+函式結束後，偏好變數回到 'Continue'
+Copy-Item -Path 'D:\Build\_stage\*' -Destination 'D:\Prod\backup' -Recurse   # 這裡照樣只報錯、不停
+<p>三種常見的「設定失效」現場：</p>
+<ul>
+<li>變數寫在函式／腳本區塊內，作用域一出就沒了。</li>
+<li>呼叫端明確帶了 <code>-ErrorAction Continue</code> 或 <code>-ErrorAction SilentlyContinue</code>，覆蓋掉你的全域設定。</li>
+<li>錯誤來源根本不是 PowerShell cmdlet，而是外部程式（<code>.exe</code>）：外部程式回傳非 0 的 ExitCode 時，PowerShell 既不丟例外、也不進 catch，你只能自己查 <code>$LASTEXITCODE</code>。</li>
+</ul>
+
+外部程序代码：
+
+& 'C:\Tools\deploy.exe' --target D:\Prod
+deploy.exe 回傳 3，PowerShell 完全不吭聲，後面的步驟照跑
+Write-Host "部署完成"      # 假的，其實 exit code 是 3
+正確做法：外部程式一律自己驗
+& 'C:\Tools\deploy.exe' --target D:\Prod
+if ($LASTEXITCODE -ne 0) {
+    throw "deploy.exe 失敗，ExitCode=$LASTEXITCODE"
+}
+<p>排查動作：在每個要「守住」的入口點（腳本最外層、CI step 開頭）顯式設定一次，並用 <code>Get-Variable ErrorActionPreference -Scope ...</code> 或直接印出來確認目前生效值；不要假設它會遺傳到子腳本或 remote session。</p>
+
+嗯，$ErrorActionPreference 的作用域确实：在 script 中设置会影响该 script 及其子作用域；如果 script 被调用（不是 dot-source），它是新作用域，父级值会继承下去（除非自己设置）。所以「不會遺傳到子腳本」这句不准确——子脚本会继承父作用域。我说「不要假設子腳本、remote session、模組內有同樣的值」更稳妥，因为 Invoke-Command 远端是另一台机器的 session，模块可能有自己的 scope。修正为：不要假設遠端 session、模組內部、或別人 dot-source 你的腳本時的值跟你一樣。
+
+改为：「排查動作：在每個要守住的入口點（腳本最外層、CI step 開頭）顯式設定一次並印出來確認；不要假設遠端 session、模組內部、或被別人 dot-source 時的值與你相同。」
+
+坑 2：
+
+<h3>坑 2：<code>try/catch</code> 包住了，卻抓不到非終止性錯誤</h3>
+
+<p>這是「腳本炸了卻沒停」最核心的成因。PowerShell 有兩類錯誤：終止性錯誤（terminating）會中斷當前 pipeline 並可被 catch；非終止性錯誤（non-terminating）只是把錯誤寫進錯誤串流（stream 2），然後**繼續執行下一行**。大量內建 cmdlet 的預設行為都是後者——檔案找不到、路徑不存在、登錄機碼不存在、權限不足，通通只報錯不停。</p>
+
+代码：
+
+try {
+    $cfg = Get-Content -Path 'D:\Config\appsettings.json'   # 檔案不存在 → 非終止性錯誤
+    Write-Host "讀到設定，長度 $($cfg.Length)"               # 照樣執行，$cfg 是 $null
+    Invoke-RestMethod -Uri 'https://api.internal/deploy' -Method Post -Body $cfg
+}
+catch {
+    Write-Warning "失敗：$($_.Exception.Message)"            # 永遠不會進來
+}
+Write-Host "部署完成"                                        # 錯誤的「成功」
+修正：
+
+try {
+    $cfg = Get-Content -Path 'D:\Config\appsettings.json' -Raw -ErrorAction Stop
+    Invoke-RestMethod -Uri 'https://api.internal/deploy' -Method Post -Body $cfg -ErrorAction Stop
+}
+catch {
+三件套：訊息、行號、堆疊
+    $msg   = $_.Exception.Message
+    $line  = $_.InvocationInfo.ScriptLineNumber
+    $stack = $_.ScriptStackTrace
+    Write-Error "第 $line 行失敗：$msg"
+    Write-Error $stack
+    exit 1
+}
+<p>要點：<code>-ErrorAction Stop</code> 是把「非終止性」升級成「終止性」的開關，必須加在真正會出錯的那個 cmdlet 上，而不是加在 <code>try</code> 上（<code>try</code> 根本不吃參數）。全域的 <code>$ErrorActionPreference = 'Stop'</code> 可以一次把預設值改掉，但在共用模組、被 dot-source 的腳本裡這樣做等於替別人改行為，屬於地雷行為。</p>
+
+<p>三個取值欄位的差異要分清楚，不要只印 <code>$_</code>：</p>
+
+<ul>
+<li><code>$_.Exception.Message</code>：人看的訊息，適合寫進 log 與告警。</li>
+<li><code>$_.InvocationInfo.ScriptLineNumber</code>：出錯那行的行號；<code>$_.InvocationInfo.ScriptName</code> 是檔案路徑，<code>$_.InvocationInfo.PositionMessage</code> 直接給你帶箭頭的定位片段。</li>
+<li><code>$_.ScriptStackTrace</code>：從呼叫堆疊一路回推到出錯點，跨函式時唯一能指出「是哪一層呼叫炸的」。</li>
+</ul>
+
+<p>實務上直接把它們組成結構化 log，比 <code>Write-Host $_</code> 有用一百倍：</p>
+
+catch {
+    [PSCustomObject]@{
+        Time       = (Get-Date).ToString('o')
+        Message    = $_.Exception.Message
+        Exception  = $_.Exception.GetType().FullName
+        Script     = $_.InvocationInfo.ScriptName
+        Line       = $_.InvocationInfo.ScriptLineNumber
+        Position   = $_.InvocationInfo.PositionMessage
+        StackTrace = $_.ScriptStackTrace
+    } | ConvertTo-Json -Depth 5 |
+        Out-File -Path 'D:\Logs\deploy-fail.json' -Append -Encoding utf8
+    exit 1
+}
+坑 3：
+
+<h3>坑 3：catch 裡只寫了 Warning，沒有 <code>exit 1</code>，CI 照樣亮綠燈</h3>
+
+<p>錯誤被 catch 掉、然後「溫柔地」寫一行警告就結束——這在互動式除錯時很舒服，在產線上是災難。Pipeline（GitHub Actions、Azure DevOps、Jenkins）判定的从来不是你的 log 漂不漂亮，而是**腳本結束時的 ExitCode**。沒有 <code>exit 1</code>，進程就是 0，於是「部署失敗」被記成「部署成功」，而下一個 stage 拿著半成品繼續往上疊。</p>
+
+代码：
+
+try {
+    Deploy-App -Target D:\Prod
+}
+catch {
+    Write-Warning "部署失敗，請人工確認"   # 沒有 exit 1
+}
+腳本正常結束 → ExitCode 0 → Pipeline 綠燈 → 下一階段拿半成品繼續跑
+<p>正確的做法是把「止血」與「重試」分開決策，而不是一律吞掉或一律炸掉：</p>
+
+<p><strong>該立刻 <code>exit 1</code> 止血的（重試一百次也不會好的）：</strong></p>
+<ul>
+<li>設定檔缺失、JSON schema 不符、必填參數為空——這是人為錯誤，重試只是浪費時間。</li>
+<li>權限不足、目標路徑不可寫、磁碟滿。</li>
+<li>API 回 401／403：憑證過期或權限設錯，重試只會把帳號鎖死。</li>
+<li>任何「半成品已經落地」的狀態：此時必須停下並標記失敗，讓後續流程不要碰這批產物。</li>
+</ul>
+
+<p><strong>該重試後放行的（瞬時性、冪等的）：</strong></p>
+<ul>
+<li>HTTP 408／429／500／502／503／504。</li>
+<li>網路逾時、DNS 抖動、目標服務正在滾動重啟。</li>
+<li>檔案被短暫鎖住（另一個進程正在寫入）。</li>
+<li>前提：操作必須冪等（重送一次不會產生兩筆資料），且重試有上限、有退避，超過上限就 <code>throw</code> 讓上層 <code>exit 1</code>。</li>
+</ul>
+
+重试代码：
+
+function Invoke-WithRetry {
+    param(
+        [Parameter(Mandatory)][scriptblock]$Action,
+        [int]$MaxAttempts = 4,
+        [int[]]$RetryOn = @(408, 429, 500, 502, 503, 504)
+    )
+    for ($i = 1; $i -le $MaxAttempts; $i++) {
+        try {
+            return & $Action
+        }
+        catch {
+            $code = 0
+            if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode }
+            $isLast = ($i -eq $MaxAttempts)
+            if ($isLast -or $code -notin $RetryOn) {
+                Write-Error "第 $i 次嘗試失敗且不可重試（HTTP $code）：$($_.Exception.Message)"
+                throw
+            }
+            $wait = [math]::Pow(2, $i) - 1
+            Write-Warning "第 $i 次失敗（HTTP $code），$wait 秒後重試"
+            Start-Sleep -Seconds $wait
+        }
+    }
+}
+<p>外層怎麼用：</p>
+
+try {
+    Invoke-WithRetry -Action { Invoke-RestMethod -Uri $api -Method Post -Body $payload -ErrorAction Stop }
+}
+catch {
+    Write-Error "重試耗盡，停止部署：$($_.Exception.Message) @ line $($_.InvocationInfo.ScriptLineNumber)"
+    exit 1
+}
+<p>排查清單：把每個 <code>catch</code> 區塊掃一遍，問三個問題——(1) 這裡有沒有留下 ExitCode？(2) 如果沒有，是不是因為這個錯誤真的可以忽略，而且我有寫下理由？(3) 迴圈內是「整圈包一個 try」還是「每筆包一個 try」？大量資料匯入時，正確做法通常是每筆獨立 try/catch、記錄失敗筆數，最後只要失敗筆數超過門檻就 <code>exit 1</code>，而不是第一筆失敗就整個迴圈停擺。</p>
+
+第 5 节：
+
+<h2>5. 適用與不適用邊界</h2>
+
+<div class="callout"><strong>決策邊界：</strong>...</div>
+
+内容要详细。callout 里可以用 <ul> 吗？可以，div 里放列表。但要求「說明什麼情況該用、什麼情況不該用」。我在 callout 里给核心决策，外面再补充细节？用户说 `<div class="callout"><strong>決策邊界：</strong>說明什麼情況該用、什麼情況不該用。</div>` —— 看起来整个第 5 节就是这个 callout？「請直接輸出以下段落」列了 h2 5 和一个 callout。可能第 5 节只有这个 callout 也行，但为了教学质量，我可以在 callout 里放完整内容（列表），或者 h2 下面加一段引言 + callout。为了保险，我按：h2 5，然后简短引入段落，然后 callout（含完整决策说明）。但用户说「不可省略第 5 節」，形式可稍灵活。我就在 h2 后面直接 callout，callout 内含「該用」与「不該用」两栏列表，然后后面不加东西，避免超出。不过 callout 里塞太多可能不好看。我可以在 callout 里列要点，用 <ul>。
+
+我写成：
+
+<h2>5. 適用與不適用邊界</h2>
+
+<div class="callout">
+<strong>決策邊界：</strong>
+<p>...</p>
+<p><strong>該用 ... 的時候</strong></p>
+<ul>...</ul>
+<p><strong>不該用 ... 的時候</strong></p>
+<ul>...</ul>
+</div>
+
+这符合「說明什麼情況該用、什麼情況不該用」。
+
+内容：
+
+该用 $ErrorActionPreference = 'Stop'：
+- 一次性运维脚本、CI/CD 的每个 step 入口、部署脚本最外层——你要的就是「错就停」。
+- 清理/破坏性操作（Remove-Item、删除资源）前——非预期状态必须中止。
+- 脚本自己解析参数、读取配置、建立连线的前置阶段。
+
+不该用：
+- 互动式 shell（$PROFILE 里设 Stop 会让一个拼字错误就炸掉整个 session，且影响你之后所有操作）。</code></code></code></code></code></code></code></code></code></pre></pre>
+<h2>參考來源</h2>
+<ul class="refs"><li><a href="https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_try_catch_finally" target="_blank" rel="noopener">https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_try_catch_finally</a></li><li><a href="https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_preference_variables" target="_blank" rel="noopener">https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_preference_variables</a></li></ul>
+<p>以上來源僅做技術定義與規格核對，正文場景、對照表與產線腳本皆為原創重寫。</p>
+<div class="nav-next"><span><a href="./lesson-3.html">← 上一課：第 3 課：產線排程與 Log——Register-ScheduledTask 與每日自動執行的正確姿勢</a></span><span><a href="./lesson-5.html">下一課：第 5 課：字串與跳脫——雙引號、單引號、here-string 的差別，為什麼路徑與 HTML 永遠拼錯 →</a></span></div>
+</main>
+<footer>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+<p style="margin-top:10px;">雅寶圖書館 · library.ahpal.com · 深度原創教學</p>
+</footer>
+</body>
+</html>
