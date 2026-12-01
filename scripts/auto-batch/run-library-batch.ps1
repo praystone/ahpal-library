@@ -92,19 +92,10 @@ if (-not $status.Trim()) {
 Write-Host "🗺️ 更新完整 sitemap.xml..." -ForegroundColor Cyan
 python src\gen_sitemap.py
 if ($LASTEXITCODE -ne 0) { throw "gen_sitemap.py 失敗 (ExitCode=$LASTEXITCODE)" }
-
     cmd /c "git add -A" | Out-Null
     $msg = "library: batch update $(Get-Date -Format 'yyyy-MM-dd HH:mm')"
     cmd /c "git commit -m `"$msg`"" | Out-Null
-Write-Host "🗺️ 更新完整 sitemap.xml..." -ForegroundColor Cyan
-python src\gen_sitemap.py
-if ($LASTEXITCODE -ne 0) { throw "gen_sitemap.py 失敗 (ExitCode=$LASTEXITCODE)" }
-
     cmd /c "git push origin main 2>&1" | Out-String | Write-Host
-Write-Host "🗺️ 更新完整 sitemap.xml..." -ForegroundColor Cyan
-python src\gen_sitemap.py
-if ($LASTEXITCODE -ne 0) { throw "gen_sitemap.py 失敗 (ExitCode=$LASTEXITCODE)" }
-
     Write-Host "✅ git push 完成" -ForegroundColor Green
 }
 
