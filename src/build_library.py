@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# src/build_library.py - ahpal-library 深度教學自動化產線（參謀長防截斷定版）
+# src/build_library.py - ahpal-library 深度教學自動化產線（參謀長防斷尾定版）
 import os
 import sys
 import json
@@ -39,6 +39,14 @@ def load_topics() -> dict:
         return json.load(f)
 
 
+def has_balanced_code_tags(text: str) -> bool:
+    pre_open = len(re.findall(r"<pre\b[^>]*>", text, flags=re.I))
+    pre_close = len(re.findall(r"</pre\s*>", text, flags=re.I))
+    code_open = len(re.findall(r"<code\b[^>]*>", text, flags=re.I))
+    code_close = len(re.findall(r"</code\s*>", text, flags=re.I))
+    return (pre_open == pre_close) and (code_open == code_close) and (pre_open >= 1)
+
+
 def is_valid_existing(path: Path) -> bool:
     if not path.exists() or path.stat().st_size < MIN_BYTES:
         return False
@@ -49,7 +57,11 @@ def is_valid_existing(path: Path) -> bool:
         return False
     if re.search(r"<[a-zA-Z0-9_-]+(?:\s+[^>]*)?$", raw.strip()):
         return False
-    if len(re.findall(r"<h2\b", raw, flags=re.I)) < 4:
+    if len(re.findall(r"<h2\b", raw, flags=re.I)) < 5:
+        return False
+    if not has_balanced_code_tags(raw):
+        return False
+    if ("踩雷" not in raw and "排查" not in raw) or ("邊界" not in raw):
         return False
     return True
 
@@ -95,9 +107,7 @@ def clean_article_html(raw: str) -> str:
         if len(prefix_plain) > 80 or any(m in prefix_plain for m in DRAFT_MARKERS):
             raw = raw[first_h2:]
 
-    # 移除尾端被截斷的不完整起始標籤（例如結尾剩 "<code"）
     raw = re.sub(r"<[a-zA-Z0-9_-]+(?:\s+[^>]*)?$", "", raw.strip()).strip()
-
     raw = re.sub(r"<p>\s*(<li>.*?</li>)\s*</p>", r"<ul>\1</ul>", raw, flags=re.S)
     for _ in range(3):
         raw = re.sub(r"<p>\s*<p>(.*?)</p>\s*</p>", r"<p>\1</p>", raw, flags=re.S)
@@ -114,7 +124,7 @@ def plain_text_len(html_frag: str) -> int:
 def build_prompt(series_key: str, series: dict, topic: dict) -> str:
     must = "\n".join(f"- {m}" for m in topic["must_cover"])
     refs = "\n".join(f"- {r}" for r in topic["refs"])
-    return f"""你是雅寶圖書館的資深技術編輯。請直接產出繁體中文深度教學 HTML 內文，對象是有基礎但常踩坑的工程師與站長。
+    return f"""你是雅寶圖書館的資深技術編輯。請直接產出完整、不截斷的繁體中文深度教學 HTML 內文，對象是有基礎但常踩坑的工程師與站長。
 
 【系列】{series['name']}
 【主題】{topic['title']}
@@ -160,8 +170,8 @@ def build_prompt(series_key: str, series: dict, topic: dict) -> str:
 1. 絕對不要輸出任何思考過程、規劃草稿、字數說明或「用戶想要…」「我需要先…」等自言自語。
 2. 全文必須使用台灣繁體中文與台灣常用技術用語（檔案、資料夾、執行、預設、雜湊、排程）。
 3. 嚴禁出現「值得關注」「引發熱議」「總而言之」「綜上所述」「作為一個 AI」等空泛套話。
-4. 程式碼一律寫在 <pre><code>...</code></pre> 中，嚴禁出現 ``` 字元，且每個標籤必須完整閉合。
-5. 實質教學內容要寫深寫透，有效內文至少 2,500 字以上，並務必寫完第 5 節「適用與不適用邊界」。
+4. 程式碼一律寫在 <pre><code>...</code></pre> 中，嚴禁出現 ``` 字元，且每個 <pre>、<code> 標籤必須完整閉合。
+5. 實質教學內容要寫深寫透，有效內文約 2,500～4,200 字，必須完整寫到第 5 節「適用與不適用邊界」，不可中途截斷。
 """
 
 
@@ -380,7 +390,7 @@ def build_one(client, series_key: str, series: dict, topic: dict, force: bool, p
         try:
             raw_resp = client.generate_with_responses_api(
                 prompt=prompt,
-                instructions="你是雅寶圖書館的資深技術編輯，直接輸出完整的繁體中文 HTML 內文，不要任何思考獨白與 Markdown 圍欄，且不可截斷。",
+                instructions="你是雅寶圖書館的資深技術編輯，直接輸出完整、不截斷的繁體中文 HTML 內文，不要任何思考獨白與 Markdown 圍欄。",
                 enable_reasoning=False,
                 max_tokens=8192,
                 keyword=f"library_{series_key}_{slug}",
@@ -396,8 +406,14 @@ def build_one(client, series_key: str, series: dict, topic: dict, force: bool, p
         article_html = clean_article_html(strip_thinking(raw_resp))
         p_len = plain_text_len(article_html)
         h2_cnt = len(re.findall(r"<h2\b", article_html, flags=re.I))
-        if p_len < MIN_PLAIN_CHARS or h2_cnt < 4 or "```" in article_html:
-            logger.warning(f"⚠️ 內容未達標（純文字 {p_len} 字、h2={h2_cnt} 或圍欄異常），{'重試一次' if attempt == 0 else '放棄，不輸出半成品'}")
+        balanced_ok = has_balanced_code_tags(article_html)
+        has_sections = (("踩雷" in article_html or "排查" in article_html) and ("邊界" in article_html))
+
+        if p_len < MIN_PLAIN_CHARS or h2_cnt < 5 or not balanced_ok or not has_sections or "```" in article_html:
+            logger.warning(
+                f"⚠️ 內容未達標（純文字 {p_len} 字、h2={h2_cnt}、code閉合={balanced_ok}、章節完整={has_sections}），"
+                f"{'重試一次' if attempt == 0 else '放棄，不輸出半成品'}"
+            )
             if attempt == 0:
                 time.sleep(3)
                 continue
