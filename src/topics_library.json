@@ -1,0 +1,251 @@
+{
+  "series": {
+    "powershell": {
+      "name": "PowerShell 深度教學",
+      "emoji": "📘",
+      "desc": "從零到能自己寫產線腳本：觀念 → 實作 → 除錯 → 排程。一個主題一頁，不拆碎檔。",
+      "topics": [
+        {
+          "slug": "lesson-1",
+          "title": "第 1 課：PowerShell 不是 CMD — 管線、物件、編碼與執行原則",
+          "pain": "同一支腳本在自己電腦跑得好好的，換台機器就中文亂碼、拒絕執行、管線斷掉",
+          "must_cover": [
+            "CMD 傳純文字 vs PowerShell 傳帶屬性的物件",
+            "Get-Member 看真實物件與 Format-Table 只能放最後的鐵律",
+            "PowerShell 5.1 與 7 預設編碼差異與 UTF-8 with BOM 存檔原則",
+            "Get-ExecutionPolicy -List 與 CurrentUser 層級設定 RemoteSigned"
+          ],
+          "refs": [
+            "https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_pipelines",
+            "https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_execution_policies"
+          ]
+        },
+        {
+          "slug": "lesson-2",
+          "title": "第 2 課：檔案、備份、回滾——Copy-Item 與 robocopy 的差別，什麼時候用哪個",
+          "pain": "備份腳本寫了，但跑完發現目標檔案莫名消失、或是跑到一半斷掉導致整個資料夾被覆蓋",
+          "must_cover": [
+            "Copy-Item 的基本用法與 -Recurse、-Force 陷阱",
+            "robocopy 的 /MIR 與 /E 差異，為什麼 /MIR 會刪掉目標端的檔案",
+            "備份前先用 /L 或 -WhatIf 做 dry run 確認清單",
+            "備份後用 Get-FileHash 比對來源與目標雜湊值確保完整"
+          ],
+          "refs": [
+            "https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.management/copy-item",
+            "https://learn.microsoft.com/zh-tw/windows-server/administration/windows-commands/robocopy"
+          ]
+        },
+        {
+          "slug": "lesson-3",
+          "title": "第 3 課：產線排程與 Log——Register-ScheduledTask 與每日自動執行的正確姿勢",
+          "pain": "工作排程器設了，但時間到沒跑、跑了沒留 Log、或是前一批還沒跑完又重疊啟動",
+          "must_cover": [
+            "Register-ScheduledTask 搭配 -ExecutionPolicy Bypass 與工作目錄設定",
+            "Start-Transcript 與固定日期路徑寫入 Log，避免污染程式碼目錄",
+            "排程靜默失敗時如何從 TaskScheduler Event Viewer 抓錯誤碼",
+            "使用 Lock 檔或 Mutex 防止排程重疊執行互咬檔案"
+          ],
+          "refs": [
+            "https://learn.microsoft.com/zh-tw/powershell/module/scheduledtasks/register-scheduledtask",
+            "https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.utility/start-transcript"
+          ]
+        },
+        {
+          "slug": "lesson-4",
+          "title": "第 4 課：錯誤處理——Try/Catch 與 $ErrorActionPreference 的差別，為什麼腳本炸了卻沒停",
+          "pain": "腳本跑到一半 API 或讀檔出錯，卻沒有停下來，繼續往下跑並產出一堆半成品或錯誤部署",
+          "must_cover": [
+            "$ErrorActionPreference = 'Stop' 的全域影響範圍",
+            "Try/Catch 只攔截終止性錯誤，非終止性錯誤必須加 -ErrorAction Stop",
+            "從 $_ 取出 Exception.Message、InvocationInfo.ScriptLineNumber 與 ScriptStackTrace",
+            "產線中什麼錯誤該立刻 exit 1 止血、什麼錯誤該重試後放行"
+          ],
+          "refs": [
+            "https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_try_catch_finally",
+            "https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_preference_variables"
+          ]
+        },
+        {
+          "slug": "lesson-5",
+          "title": "第 5 課：字串與跳脫——雙引號、單引號、here-string 的差別，為什麼路徑與 HTML 永遠拼錯",
+          "pain": "在 PowerShell 裡組 HTML 模板或組路徑時，變數沒展開、反斜線吃掉字元、引號打架報錯",
+          "must_cover": [
+            "單引號原樣輸出 vs 雙引號變數展開的適用時機",
+            "here-string 的 @\" 與 @' 差別，以及結束標記必須頂格在行首的鐵律",
+            "反斜線 \\ 與反引號 ` 在跳脫字元上的常見誤解",
+            "-f 格式化運算子與 $() 子表達式在產線組字串中的實戰用法"
+          ],
+          "refs": [
+            "https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_quoting_rules",
+            "https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_special_characters"
+          ]
+        },
+        {
+          "slug": "lesson-6",
+          "title": "第 6 課：模組與函式——為什麼腳本越寫越長，該怎麼拆成可維護的產線工具",
+          "pain": "一支腳本寫超過 1500 行，改一個共用功能就要全檔搜尋替換，一改就連環爆",
+          "must_cover": [
+            "function 的 param() 參數型別驗證與 [CmdletBinding()] 進階函式",
+            "把共用邏輯抽成 .psm1 模組並用 Export-ModuleMember 控制公開介面",
+            "什麼時候該拆成模組、什麼時候留在單檔最穩",
+            "區域變數、$script: 與 $env: 環境變數的作用域邊界"
+          ],
+          "refs": [
+            "https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_functions",
+            "https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_modules"
+          ]
+        }
+      ]
+    },
+    "git": {
+      "name": "Git 深度教學",
+      "emoji": "📗",
+      "desc": "備份、回滾、衝突、Pages 部署，一套靜態站產線版本控制流程走到底。",
+      "topics": [
+        {
+          "slug": "lesson-1",
+          "title": "第 1 課：Git 不是資料夾複製——commit、branch、merge 的真正運作方式",
+          "pain": "把 Git 當成手動備份存檔，結果分支開到迷路、每次合併都解衝突解到想重抓整個 repo",
+          "must_cover": [
+            "工作區、暫存區（Staging）與 commit 快照的三層關係",
+            "branch 只是指向某個 commit 的輕量指標，不是複製整個資料夾",
+            "merge（保留歷史分叉）與 rebase（整理線性歷史）的實際差別",
+            "個人網站產線與多人協作時各自的分支策略選擇"
+          ],
+          "refs": [
+            "https://git-scm.com/book/zh-tw/v2",
+            "https://git-scm.com/docs/git-merge"
+          ]
+        },
+        {
+          "slug": "lesson-2",
+          "title": "第 2 課：回滾救命指南——reset、revert、restore 的差別，弄錯一次就救不回來",
+          "pain": "推錯檔案或改壞產線腳本想退回上一版，結果誤下 git reset --hard 把未存檔心血全砍光",
+          "must_cover": [
+            "git reset --soft / --mixed / --hard 對暫存區與工作區的影響對照",
+            "已 push 到遠端時為什麼要用 git revert 而不是 reset 改歷史",
+            "用 git restore 精準還原單一改壞的檔案而不影響其他檔案",
+            "誤砍 commit 後如何用 git reflog 找回遺失的歷史紀錄"
+          ],
+          "refs": [
+            "https://git-scm.com/docs/git-reset",
+            "https://git-scm.com/docs/git-revert",
+            "https://git-scm.com/docs/git-reflog"
+          ]
+        },
+        {
+          "slug": "lesson-3",
+          "title": "第 3 課：衝突拆解實戰——看懂衝突標記與自動化產線的防衝突守則",
+          "pain": "一執行 git pull 或 merge 就跳出 CONFLICT，不知道該留哪邊，直接暴力覆蓋導致程式碼倒退",
+          "must_cover": [
+            "看懂 <<<<<<< HEAD、======= 與 >>>>>>> 的上下半部歸屬",
+            "何時用 git checkout --ours 或 --theirs 快速決斷整份檔案",
+            "手動解完衝突後的標準收尾：檢查殘留標記 → git add → git commit",
+            "自動化批次產線跑 git push 前先 pull --rebase 的防撞設計"
+          ],
+          "refs": [
+            "https://git-scm.com/book/zh-tw/v2/Git-Branching-Basic-Branching-and-Merging",
+            "https://git-scm.com/docs/git-mergetool"
+          ]
+        },
+        {
+          "slug": "lesson-4",
+          "title": "第 4 課：Cloudflare Pages 部署全流程——為什麼 git push 成功了網站卻沒更新",
+          "pain": "終端機顯示 git push 成功，但開網頁還是舊版、或 Cloudflare Pages 亮紅燈卻找不到原因",
+          "must_cover": [
+            "純靜態站與建置型專案的 Build command 與 Output directory 正確填法",
+            "從 Git commit hash 對照 Cloudflare Pages Deployments 狀態與 Build log",
+            "_redirects 與 _headers 規則生效條件與常見語法錯誤",
+            "CDN 快取與瀏覽器快取造成「看似沒更新」的驗證方式"
+          ],
+          "refs": [
+            "https://developers.cloudflare.com/pages/",
+            "https://developers.cloudflare.com/pages/configuration/build-configuration/"
+          ]
+        },
+        {
+          "slug": "lesson-5",
+          "title": "第 5 課：大倉瘦身與忽略規則——.gitignore 與 20,000 檔上限管理實務",
+          "pain": "把備份檔、快取檔、測試輸出全推進 Git，導致 repo 肥大、推送變慢甚至逼近 Pages 檔案上限",
+          "must_cover": [
+            ".gitignore 的匹配規則與常見漏網之魚（__pycache__、*.bak、暫存資料）",
+            "已經誤推進 Git 的檔案如何用 git rm --cached 移出追蹤但保留本地檔",
+            "盤點 repo 實際檔案數與大型二進位檔的 PowerShell 檢查指令",
+            "何時該拆分成獨立 repo 與獨立 Cloudflare Pages 專案"
+          ],
+          "refs": [
+            "https://git-scm.com/docs/gitignore",
+            "https://developers.cloudflare.com/pages/platform/limits/"
+          ]
+        }
+      ]
+    },
+    "strategy": {
+      "name": "站長策略",
+      "emoji": "📙",
+      "desc": "主站、工具箱、百科與圖書館怎麼分工，怎麼穩定通過 AdSense 與 GSC 收錄。",
+      "topics": [
+        {
+          "slug": "lesson-1",
+          "title": "第 1 課：靜態站架構選型——Cloudflare Pages、自架 VPS 與傳統主機的成本與極限",
+          "pain": "網站越做越大，不知道該繼續留在免費託管還是搬回自架主機，怕選錯架構中途被迫大搬家",
+          "must_cover": [
+            "Cloudflare Pages、自架 VPS 與傳統虛擬主機的架構與成本對照",
+            "Cloudflare Pages 的 20,000 檔案上限、單檔大小與建置次數限制",
+            "純靜態 HTML + 無伺服器 Workers/D1 的混合架構優勢",
+            "何時該拆分子網域分流，避免單一專案觸頂"
+          ],
+          "refs": [
+            "https://developers.cloudflare.com/pages/platform/limits/",
+            "https://developers.cloudflare.com/pages/migrations/migrating-from-netlify/"
+          ]
+        },
+        {
+          "slug": "lesson-2",
+          "title": "第 2 課：GSC 收錄與 AdSense 體檢——為什麼文章發了卻不收錄、審核一直卡關",
+          "pain": "每天產出大量頁面，但 Google Search Console 顯示「已檢索 - 目前未建立索引」，AdSense 審核也過不了",
+          "must_cover": [
+            "GSC「已檢索未索引」的三大主因：低價值重複頁、內鏈孤島、結構不完整",
+            "AdSense 審查員最在意的網站門面：靜態導覽、關於/隱私/聯絡頁、原創深度",
+            "sitemap.xml 與 robots.txt 在多子站架構下的正確配置",
+            "新聞快訊型頁面與長青深度教學頁在 SEO 權重上的互補角色"
+          ],
+          "refs": [
+            "https://support.google.com/adsense/answer/9724",
+            "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview"
+          ]
+        },
+        {
+          "slug": "lesson-3",
+          "title": "第 3 課：內容護城河——從自動聚合到深度原創，怎麼做出讀者願意收藏的知識庫",
+          "pain": "只靠單一來源改寫的文章同質性太高，讀者看一眼就關掉，搜尋排名也撐不久",
+          "must_cover": [
+            "「快訊聚合」與「一本書級深度教學」的寫作標準與結構差異",
+            "多源核對法：官方文件定定義、實戰案例補流程、踩坑清單解決最後一哩路",
+            "品質閘門自動化：用程式擋掉思考獨白、空泛套話與殘缺標籤",
+            "如何用內部連結把快訊流量導向工具箱、百科與圖書館長文"
+          ],
+          "refs": [
+            "https://developers.google.com/search/docs/essentials/spam-policies",
+            "https://developers.google.com/search/docs/fundamentals/creating-helpful-content"
+          ]
+        },
+        {
+          "slug": "lesson-4",
+          "title": "第 4 課：多子站矩陣分工——主站、工具箱、百科、圖書館與論壇的協同作戰",
+          "pain": "所有功能與文章全塞在主站，導致目錄混亂、部署變慢、單一專案額度見底",
+          "must_cover": [
+            "主站（聚合與入口）、工具箱（互動實用）、百科（詞條廣度）、圖書館（教學深度）的定位邊界",
+            "統一頂部靜態導覽列建立全站品牌識別與爬蟲通道",
+            "跨子網域部署的獨立性：單站更新不影響其他站點穩定",
+            "新開子站的決策檢查表：什麼時候該獨立成一個新 Pages 專案"
+          ],
+          "refs": [
+            "https://developers.cloudflare.com/pages/",
+            "https://developers.google.com/search/docs/crawling-indexing/links-crawlable"
+          ]
+        }
+      ]
+    }
+  }
+}

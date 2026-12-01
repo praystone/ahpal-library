@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 1 課：PowerShell 不是 CMD — 管線、物件、編碼與執行原則 | 雅寶圖書館</title>
+<meta name="description" content="PowerShell 第 1 課：CMD 傳文字、PowerShell 傳物件。管線、Get-Member、Format-Table 放最後、PowerShell 5.1 vs 7 編碼差異、UTF-8 with BOM、執行原則 Restricted 到 RemoteSigned，附可複製執行的實戰範例與驗證。">
+<link rel="canonical" href="https://library.ahpal.com/powershell/lesson-1.html">
+<style>
+body{font-family:system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;margin:0;line-height:1.9;color:#1f2937;background:#fff}
+header{background:#005A9C;padding:14px 20px}
+header a{color:#fff;text-decoration:none;margin-right:18px;font-weight:600}
+header a:hover{text-decoration:underline}
+.crumb{max-width:880px;margin:0 auto;padding:16px 20px 0;font-size:14px}
+.crumb a{color:#005A9C}
+.wrap{max-width:880px;margin:0 auto;padding:10px 20px 40px}
+h1{font-size:30px;line-height:1.35}
+h2{margin-top:38px;border-left:5px solid #FF8A00;padding-left:12px}
+h3{margin-top:26px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.6}
+code{font-family:Consolas,"Microsoft JhengHei",monospace}
+p code,li code,td code{background:#f1f5f9;padding:2px 6px;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #e5e7eb;padding:9px;text-align:left;vertical-align:top}
+th{background:#f8fafc}
+.callout{background:#FFF7ED;border:1px solid #FDBA74;border-left:5px solid #FF8A00;padding:14px 18px;border-radius:10px;margin:16px 0}
+.warn{background:#FEF2F2;border:1px solid #FECACA;border-left:5px solid #EF4444;padding:14px 18px;border-radius:10px;margin:16px 0}
+.ok{background:#F0FDF4;border:1px solid #BBF7D0;border-left:5px solid #22C55E;padding:14px 18px;border-radius:10px;margin:16px 0}
+.nav-next{display:flex;justify-content:space-between;gap:12px;margin-top:36px;padding-top:18px;border-top:1px solid #e5e7eb}
+.nav-next a{color:#005A9C;font-weight:600}
+.refs{font-size:15px}
+.refs li{margin:8px 0}
+footer{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-size:14px;color:#64748b}
+footer a{color:#005A9C;margin:0 8px}
+</style>
+</head>
+<body>
+<header>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+</header>
+<div class="crumb"><a href="../">圖書館首頁</a> &gt; <a href="./">PowerShell 深度教學</a> &gt; 第 1 課</div>
+<main class="wrap">
+<h1>第 1 課：PowerShell 不是 CMD</h1>
+<p><strong>管線、物件、編碼與執行原則 — 為什麼你的腳本換台機器就炸</strong></p>
+
+<h2>開頭痛點：同一支腳本，三種死法</h2>
+<p>你在自己電腦寫了一支腳本，跑得好好的。傳給同事，出現三種死法：</p>
+<ol>
+<li><strong>亂碼：</strong>中文變成問號、變成一堆看不懂的符號。</li>
+<li><strong>拒絕執行：</strong>跳出「無法執行指令碼」，明明檔案就在那裡。</li>
+<li><strong>管線斷掉：</strong>第一段有資料，第二段接下去就變空的，後面全錯。</li>
+</ol>
+<p>這三個不是三件倒楣事，是同一個根源：<strong>你用 CMD 的腦子在寫 PowerShell。</strong>這一課把四個差異一次講清楚，後面每一課都站在這四個上面。</p>
+
+<h2>四維度對照表</h2>
+<table>
+<tr><th>維度</th><th>CMD 思維</th><th>PowerShell 思維</th><th>這一課的結論</th></tr>
+<tr><td>傳什麼</td><td>純文字。上一句印什麼，下一句就收到那串字。</td><td>物件。上一句生出帶屬性的物件，下一句直接用屬性。</td><td>先看物件，再決定篩什麼。</td></tr>
+<tr><td>管線</td><td>文字接龍，欄位要靠猜、靠切字串。</td><td>物件接力，屬性名就是欄位名。</td><td><code>Format-Table</code> 只能放最後。</td></tr>
+<tr><td>編碼</td><td>很少想，預設是什麼就用什麼。</td><td>5.1 與 7 預設不同，要明寫。</td><td><code>.ps1</code> 存 UTF-8 with BOM；輸出明寫 <code>-Encoding</code>。</td></tr>
+<tr><td>執行原則</td><td>雙擊就能跑。</td><td>有門。預設不准跑腳本，要先查、再改。</td><td>查 <code>Get-ExecutionPolicy -List</code>，改只改 <code>CurrentUser</code>。</td></tr>
+</table>
+
+<h2>1. CMD 傳文字，PowerShell 傳物件</h2>
+<p>文字只有長相，物件還有身分。一個檔案物件知道自己的名稱、大小、修改時間、完整路徑。下一句命令不用再去猜文字裡哪一段是大小，直接拿屬性來用。</p>
+<p>最能看出差別的例子：</p>
+<pre><code>Get-Process notepad | Stop-Process</code></pre>
+<p><code>Stop-Process</code> 不需要你再給 <code>-Name</code> 或 <code>-Id</code>，因為管線已經把「那個記事本程序物件」交給它了。物件自己帶著身分，這是 CMD 的文字做不到的事。</p>
+<div class="callout"><strong>一句話記住：</strong>PowerShell 的管線不是把文字接下去，是把物件接下去。</div>
+
+<h2>2. 管線怎麼接：先取資料，再篩，再排，再挑欄位</h2>
+<pre><code>Get-ChildItem -File |
+  Where-Object { $_.Length -gt 1MB } |
+  Sort-Object Length -Descending |
+  Select-Object Name, Length, LastWriteTime</code></pre>
+<p>翻成白話：拿檔案 → 只留大於 1MB 的 → 依大小由大到小排 → 只看名字、大小、修改時間。</p>
+
+<h3>第一個坑：把顯示當成資料</h3>
+<pre><code># 錯：Format-Table 會把物件變成顯示用的格式，後面就沒物件可用了
+Get-ChildItem | Format-Table | Where-Object { $_.Length -gt 1MB }</code></pre>
+<div class="warn"><strong>鐵律：</strong><code>Format-Table</code>、<code>Format-List</code> 只能放管線最後，給人看的。需要繼續處理的時候，用 <code>Select-Object</code> 挑屬性，不要用顯示命令。</div>
+<p>不知道一個命令吐出什麼？不要猜，用 <code>Get-Member</code> 看：</p>
+<pre><code>Get-ChildItem | Get-Member</code></pre>
+<p>它會告訴你這個物件有哪些屬性、哪些方法。看到 <code>Length</code>、<code>LastWriteTime</code>、<code>FullName</code>，你就知道下一句可以篩什麼、排什麼。</p>
+
+<h2>3. 編碼：PowerShell 5.1 vs 7，預設值不一樣</h2>
+<table>
+<tr><th>版本</th><th><code>Out-File</code> / <code>&gt;</code> 預設</th><th><code>Set-Content</code> 預設</th></tr>
+<tr><td>Windows PowerShell 5.1</td><td>UTF-16LE（顯示為 Unicode）</td><td>系統 ANSI</td></tr>
+<tr><td>PowerShell 7</td><td>UTF-8 不含 BOM</td><td>UTF-8 不含 BOM</td></tr>
+</table>
+<p>所以同一句輸出，在 A 機器是正常的中文，在 B 機器打開變成一堆問號或亂碼，不是檔案壞了，是兩台機器用不同預設值在讀寫。台灣環境含中文的腳本，最常死在這裡。</p>
+<div class="callout"><strong>存檔鐵律，寫死：</strong><br>1. <code>.ps1</code> 原始碼一律存 <strong>UTF-8 with BOM</strong>。這樣 5.1 和 7 都能正確讀出中文。<br>2. 輸出給人看的 log / CSV，不要靠預設，在命令裡明寫 <code>-Encoding</code>。<br>3. 備份、複製、搬機器之前，先確認編碼，不要等部署完才發現全站亂碼。</div>
+
+<h3>實戰 A：把無 BOM 的 .ps1 批次轉成 UTF-8 with BOM</h3>
+<p>舊專案常有一堆沒 BOM 的腳本，一支一支開編輯器重存太慢。下面這段會先備份，再轉換，轉完還能驗：</p>
+<pre><code># 1. 先備份整個資料夾，出事可以回來
+Copy-Item -Path .\scripts -Destination .\scripts-backup-20261201 -Recurse -Force
+
+# 2. 批次轉成 UTF-8 with BOM（只處理 .ps1）
+Get-ChildItem -Path .\scripts -Filter *.ps1 -Recurse -File | ForEach-Object {
+  $raw = Get-Content $_.FullName -Raw -Encoding UTF8
+  $utf8Bom = New-Object System.Text.UTF8Encoding($true)
+  [System.IO.File]::WriteAllText($_.FullName, $raw, $utf8Bom)
+  Write-Host ("已轉換：{0}" -f $_.FullName)
+}
+
+# 3. 驗證：看前 3 個 byte 是不是 EF BB BF（UTF-8 BOM）
+Get-ChildItem -Path .\scripts -Filter *.ps1 -Recurse -File | Select-Object -First 3 | ForEach-Object {
+  $bytes = [System.IO.File]::ReadAllBytes($_.FullName) | Select-Object -First 3
+  $isBom = ($bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)
+  Write-Host ("{0}  BOM={1}" -f $_.Name, $isBom)
+}</code></pre>
+<div class="ok"><strong>驗證怎麼看：</strong><code>BOM=True</code> 就是轉成功了。如果是 <code>False</code>，代表那支檔案還是無 BOM，重跑一次第 2 段，或檢查它是不是被別的程式鎖住。</div>
+
+<h2>4. 執行原則：先查，再改，只改 CurrentUser</h2>
+<p>PowerShell 有一道門，叫執行原則（Execution Policy）。它不是防毒，也不是權限不足，它是在問：「這台機器准不准跑腳本？」</p>
+<table>
+<tr><th>原則</th><th>意思</th><th>常見位置</th></tr>
+<tr><td><code>Restricted</code></td><td>只准打單一命令，不准跑腳本。</td><td>Windows 用戶端預設</td></tr>
+<tr><td><code>RemoteSigned</code></td><td>本機寫的腳本可以跑，從網路下載的腳本要有受信任發行者的簽章。</td><td>Windows 伺服器預設</td></tr>
+<tr><td><code>Unrestricted</code> / <code>Bypass</code></td><td>幾乎不擋。</td><td>不要拿來當日常設定</td></tr>
+</table>
+<p>先查，不要先改：</p>
+<pre><code>Get-ExecutionPolicy -List</code></pre>
+<p>如果你是自己電腦、自己寫的腳本，最常用的改法是只改目前使用者，不動全機：</p>
+<pre><code>Set-ExecutionPolicy RemoteSigned -Scope CurrentUser</code></pre>
+<div class="warn"><strong>不要這樣做：</strong>一遇到「無法執行指令碼」就把全機改成 <code>Bypass</code>。那等於把門拆了。今天是你自己方便，明天就是任何下載來的腳本都能跑。產線要的是「可回滾、可追蹤」，不是「先能跑再說」。</div>
+
+<h2>5. 實戰 B：7 天內異動大檔案盤點，匯出帶 BOM 的 CSV</h2>
+<p>任務：找出 7 天內修改過的大檔案，依大小排序，輸出 CSV，用 Excel 開不亂碼。</p>
+<pre><code>$cutoff = (Get-Date).AddDays(-7)
+
+Get-ChildItem -Path . -File -Recurse |
+  Where-Object { $_.LastWriteTime -ge $cutoff -and $_.Length -gt 1MB } |
+  Sort-Object Length -Descending |
+  Select-Object FullName, Length, LastWriteTime |
+  Export-Csv -Path .\big-files.csv -Encoding utf8BOM -NoTypeInformation
+
+# 驗證：看檔案大小、看前幾行、看 BOM
+Get-Item .\big-files.csv | Select-Object Length, LastWriteTime
+Get-Content .\big-files.csv -TotalCount 3
+$head = [System.IO.File]::ReadAllBytes(".\big-files.csv") | Select-Object -First 3
+Write-Host ("BOM 檢查：{0:X2} {1:X2} {2:X2}（應為 EF BB BF）" -f $head[0], $head[1], $head[2])</code></pre>
+<p>這支腳本有三個地方值得學：第一，<code>$cutoff</code> 先算好，不要在管線裡每次重算。第二，篩選用物件屬性，不是文字比對。第三，輸出用 <code>-Encoding utf8BOM</code>，Excel 打開中文才不會亂碼。注意：<code>utf8BOM</code> 在 PowerShell 7 才有這個參數名，5.1 請用 <code>-Encoding utf8</code>（5.1 的 <code>utf8</code> 就是帶 BOM 的）。</p>
+<div class="ok"><strong>驗證怎麼看：</strong>CSV 有內容、前 3 行是表頭 + 2 筆資料、BOM 檢查印出 <code>EF BB BF</code>，三個都對，這支腳本才算真的通了。</div>
+
+<h2>6. 踩坑排查表</h2>
+<table>
+<tr><th>症狀</th><th>先看哪裡</th><th>怎麼修</th></tr>
+<tr><td>中文變亂碼 / 問號</td><td>檔案編碼</td><td><code>.ps1</code> 存 UTF-8 with BOM；輸出命令明寫 <code>-Encoding</code></td></tr>
+<tr><td>「無法執行指令碼」</td><td>執行原則</td><td><code>Get-ExecutionPolicy -List</code> 查，再用 <code>RemoteSigned -Scope CurrentUser</code></td></tr>
+<tr><td>管線接下去沒資料</td><td><code>Format-Table</code> 位置</td><td>顯示命令移到最後，中間用 <code>Select-Object</code></td></tr>
+<tr><td>篩不出來</td><td>物件屬性</td><td><code>Get-Member</code> 看真正屬性名，不要猜</td></tr>
+<tr><td>換台機器就炸</td><td>版本 + 編碼 + 原則</td><td>確認是 5.1 還是 7，再確認編碼與執行原則</td></tr>
+<tr><td>Excel 開 CSV 亂碼</td><td>匯出編碼</td><td>7 用 <code>utf8BOM</code>，5.1 用 <code>utf8</code>，不要用預設</td></tr>
+</table>
+
+<h2>7. 什麼時候用單行，什麼時候才寫 .ps1</h2>
+<p>一次性的查詢，用單行管線就好。需要重複跑、需要備份、需要排程、需要留 Log 的，才寫成 <code>.ps1</code>。寫成檔案之後，就要照產線規格：UTF-8 with BOM、備份、版本控管、可以回滾。下一課就講檔案、備份、回滾怎麼做才不會改壞救不回來。</p>
+<div class="callout"><strong>本課一句話：</strong>PowerShell 傳的是物件，不是文字。物件看懂了，管線、編碼、執行原則三個坑就一起通了。</div>
+
+<h2>參考來源</h2>
+<ul class="refs">
+<li>官方文件：<a href="https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_pipelines">Microsoft Learn — about_Pipelines（管線定義：前一個命令的結果送給下一個命令，傳的是物件）</a></li>
+<li>官方文件：<a href="https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_execution_policies">Microsoft Learn — about_Execution_Policies（Restricted / RemoteSigned 定義與預設值）</a></li>
+<li>實戰教學：<a href="https://mefmobile.org/understanding-the-powershell-pipeline-how-objects-flow-between-commands/">MEFMobile — Understanding the PowerShell Pipeline（物件流動、Select-Object 與 Format-Table 的差別）</a></li>
+<li>實務遷移：<a href="https://zenodo.org/records/22174649">Zenodo — PowerShell 5.1 與 7 的差異和遷移步驟（5.1 vs 7 預設編碼差異、UTF-8 with BOM 解法）</a></li>
+</ul>
+<p>以上來源僅做對照與定義核對，正文例子、排查表與產線寫法皆為原創重寫，未複製來源句子與結構。</p>
+
+<div class="nav-next">
+<span><a href="./">← 回 PowerShell 深度教學目錄</a></span>
+<span>下一課預告：<strong>第 2 課：檔案、備份、回滾</strong> — 改壞了怎麼回來，備份怎麼不變成垃圾堆 →</span>
+</div>
+</main>
+<footer>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+</footer>
+</body>
+</html>
