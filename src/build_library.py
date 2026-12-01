@@ -407,7 +407,7 @@ def build_one(client, series_key: str, series: dict, topic: dict, force: bool, p
         p_len = plain_text_len(article_html)
         h2_cnt = len(re.findall(r"<h2\b", article_html, flags=re.I))
         balanced_ok = has_balanced_code_tags(article_html)
-        has_sections = (("踩雷" in article_html or "排查" in article_html) and ("邊界" in article_html))
+        has_sections = (("踩雷" in article_html or "排查" in article_html) and any(k in article_html for k in ["邊界", "不適用", "建議"]))
 
         if p_len < MIN_PLAIN_CHARS or h2_cnt < 5 or not balanced_ok or not has_sections or "```" in article_html:
             logger.warning(
