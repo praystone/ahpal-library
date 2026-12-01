@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# scripts/gen-sitemap.py - 產生 ahpal-library 的 sitemap.xml
+# src/gen_sitemap.py - 產生 ahpal-library 完整 sitemap.xml
 import sys
 import json
 from datetime import datetime, timezone
@@ -7,13 +7,8 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 AHPAL_LIBRARY = r"C:\Users\User\ahpal-library"
-if str(Path(AHPAL_LIBRARY) / "src") not in sys.path:
-    sys.path.insert(0, str(Path(AHPAL_LIBRARY) / "src"))
-
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
-
-from build_library import is_valid_existing
 
 PROJECT_ROOT = Path(AHPAL_LIBRARY)
 TOPICS_FILE = PROJECT_ROOT / "data" / "topics_library.json"
@@ -60,8 +55,10 @@ def main():
 
         for topic in series.get("topics", []):
             slug = topic.get("slug", "")
+            if not slug:
+                continue
             lesson_file = series_dir / f"{slug}.html"
-            if is_valid_existing(lesson_file):
+            if lesson_file.exists() and lesson_file.stat().st_size > 0:
                 nodes.append(
                     make_url_node(
                         f"{BASE_URL}/{series_key}/{slug}.html",
@@ -79,7 +76,7 @@ def main():
     )
 
     OUT_FILE.write_text(xml_content, encoding="utf-8")
-    print(f"✅ 已產生 {OUT_FILE}（共 {len(nodes)} 筆 URL）")
+    print(f"✅ 已產生完整 {OUT_FILE}（共 {len(nodes)} 筆 URL）")
 
 
 if __name__ == "__main__":
