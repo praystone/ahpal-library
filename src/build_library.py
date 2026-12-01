@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# src/build_library.py - ahpal-library 深度教學自動化產線（兩段式防斷尾定版）
+# src/build_library.py - ahpal-library 深度教學自動化產線（參謀長防截斷定版（已修 markdown 連結 + 截斷檢查））
 import os
 import sys
 import json
@@ -30,7 +30,10 @@ MIN_PLAIN_CHARS = 2200
 DRAFT_MARKERS = [
     "用户想要", "用戶想要", "用户希望", "用戶希望", "用户给了", "用戶給了",
     "我需要先", "讓我先", "让我先", "好的，這就", "好的，这就", "我应该", "我應該",
-    "Let's draft", "We need to", "The user wants", "First, I will", "首先，我需要"
+    "Let's draft", "We need to", "The user wants", "First, I will", "首先，我需要",
+    "不要第", "不要思考", "内容细节", "內容細節", "不要参考", "不要參考",
+    "不要代码围栏", "不要程式碼圍欄", "HTML 必须是", "HTML 必須是",
+    "不要第 4 节", "不要第 4 節", "不要第 5 节", "不要第 5 節",
 ]
 
 
@@ -39,27 +42,19 @@ def load_topics() -> dict:
         return json.load(f)
 
 
-def fix_unclosed_code(t: str) -> str:
-    c_open = len(re.findall(r"<code\b[^>]*>", t, flags=re.I))
-    c_close = len(re.findall(r"</code\s*>", t, flags=re.I))
-    if c_open > c_close:
-        t += "</code>" * (c_open - c_close)
-    p_open = len(re.findall(r"<pre\b[^>]*>", t, flags=re.I))
-    p_close = len(re.findall(r"</pre\s*>", t, flags=re.I))
-    if p_open > p_close:
-        t += "</pre>" * (p_open - p_close)
-    return t
-
-
-def has_balanced_code_tags(text: str) -> bool:
+def has_balanced_code_tags(text: str, require_pre: bool = True) -> bool:
     pre_open = len(re.findall(r"<pre\b[^>]*>", text, flags=re.I))
     pre_close = len(re.findall(r"</pre\s*>", text, flags=re.I))
     code_open = len(re.findall(r"<code\b[^>]*>", text, flags=re.I))
     code_close = len(re.findall(r"</code\s*>", text, flags=re.I))
-    return (pre_open == pre_close) and (code_open == code_close) and (pre_open >= 1)
+    ok = (pre_open == pre_close) and (code_open == code_close)
+    if require_pre:
+        ok = ok and (pre_open >= 1)
+    return ok
 
 
 def is_valid_existing(path: Path) -> bool:
+    """Index 用：寬鬆，只擋真的壞掉的檔案，不追溯已上線的 lesson-1 舊結構。"""
     if not path.exists() or path.stat().st_size < MIN_BYTES:
         return False
     raw = path.read_text(encoding="utf-8", errors="ignore")
@@ -69,13 +64,33 @@ def is_valid_existing(path: Path) -> bool:
         return False
     if re.search(r"<[a-zA-Z0-9_-]+(?:\s+[^>]*)?$", raw.strip()):
         return False
-    if len(re.findall(r"<h2\b", raw, flags=re.I)) < 5:
+    if raw.count("<code") != raw.count("</code>"):
         return False
-    if not has_balanced_code_tags(raw):
+    if raw.count("<pre") != raw.count("</pre>"):
         return False
-    if ("踩雷" not in raw and "排查" not in raw) or not any(k in raw for k in ["邊界", "不適用", "決策邊界"]):
+    if len(re.findall(r"<h2\b", raw, flags=re.I)) < 4:
         return False
     return True
+
+
+def is_complete_article(article_html: str) -> tuple[bool, str]:
+    """新生成用：嚴格，必須有精確的第 4、5 節標題 + 平衡標籤。"""
+    reasons = []
+    h2_cnt = len(re.findall(r"<h2\b", article_html, flags=re.I))
+    if h2_cnt < 6:
+        reasons.append(f"h2={h2_cnt}<6")
+    if not has_balanced_code_tags(article_html):
+        reasons.append("pre/code 未閉合")
+    if "4. 常見踩雷與排查清單" not in article_html:
+        reasons.append("缺精確第4節標題")
+    if "5. 適用與不適用邊界" not in article_html:
+        reasons.append("缺精確第5節標題")
+    if "坑 1" not in article_html or "坑 2" not in article_html or "坑 3" not in article_html:
+        reasons.append("缺坑1/2/3")
+    _titles = [re.sub(r"<[^>]+>", "", t).strip()[:40] for t in re.findall(r"<h2[^>]*>(.*?)</h2>", article_html, flags=re.I | re.S)]
+    if reasons:
+        reasons.append(f"實際h2={_titles}")
+    return (len(reasons) == 0, "; ".join(reasons))
 
 
 def strip_thinking(raw: str) -> str:
@@ -83,6 +98,7 @@ def strip_thinking(raw: str) -> str:
     raw = re.sub(r"```[a-zA-Z0-9_-]*\s*", "", raw)
     raw = raw.replace("```", "")
 
+    # 移除非標籤行的思考/規劃句
     cleaned_lines = []
     for ln in raw.splitlines():
         s = ln.strip()
@@ -101,7 +117,17 @@ def strip_thinking(raw: str) -> str:
     return "\n".join(cleaned_lines).strip()
 
 
+def _md_headings_to_html(raw: str) -> str:
+    def _rep(m):
+        lvl = len(m.group(1)); txt = re.sub(r"\*\*(.+?)\*\*", r"\1", m.group(2).strip())
+        return f"<h{lvl}>{txt}</h{lvl}>"
+    raw = re.sub(r"(?m)^\s*(#{1,6})\s+(.+?)\s*$", _rep, raw)
+    raw = re.sub(r"(?m)^\s*\*\*\s*(\d+\.\s*.+?)\s*\*\*\s*$", r"<h2>\1</h2>", raw)
+    return raw
+
+
 def clean_article_html(raw: str) -> str:
+    raw = _md_headings_to_html(raw)
     raw = re.sub(r"<!DOCTYPE[^>]*>", "", raw, flags=re.I)
     raw = re.sub(r"<head[^>]*>.*?</head>", "", raw, flags=re.I | re.S)
     raw = re.sub(r"<script[^>]*>.*?</script>", "", raw, flags=re.I | re.S)
@@ -112,14 +138,16 @@ def clean_article_html(raw: str) -> str:
     raw = re.sub(r"```[a-zA-Z0-9_-]*\s*", "", raw)
     raw = raw.replace("```", "")
 
+    # 只要有 <h2>，一律從第一個 <h2> 開始裁：前言、提綱、內容細節清單全部丟掉
+    # （上一輪 p1 第二次就是前面塞了一大段簡體規劃文，後面才有 HTML）
     first_h2 = raw.find("<h2")
     if first_h2 > 0:
-        prefix = raw[:first_h2]
-        prefix_plain = re.sub(r"<[^>]+>", "", prefix).strip()
-        if len(prefix_plain) > 80 or any(m in prefix_plain for m in DRAFT_MARKERS):
-            raw = raw[first_h2:]
+        raw = raw[first_h2:]
 
+    # 移除尾端被截斷的不完整起始標籤（例如結尾剩 "<code"）
     raw = re.sub(r"<[a-zA-Z0-9_-]+(?:\s+[^>]*)?$", "", raw.strip()).strip()
+
+    # 修正 <p><li> 巢狀與重複 <p><p>
     raw = re.sub(r"<p>\s*(<li>.*?</li>)\s*</p>", r"<ul>\1</ul>", raw, flags=re.S)
     for _ in range(3):
         raw = re.sub(r"<p>\s*<p>(.*?)</p>\s*</p>", r"<p>\1</p>", raw, flags=re.S)
@@ -131,6 +159,61 @@ def plain_text_len(html_frag: str) -> int:
     txt = re.sub(r"<[^>]+>", " ", html_frag)
     txt = re.sub(r"\s+", "", txt)
     return len(txt)
+
+
+def build_prompt(series_key: str, series: dict, topic: dict) -> str:
+    must = "\n".join(f"- {m}" for m in topic["must_cover"])
+    refs = "\n".join(f"- {r}" for r in topic["refs"])
+    return f"""你是雅寶圖書館的資深技術編輯。請直接產出繁體中文深度教學 HTML 內文，對象是有基礎但常踩坑的工程師與站長。
+
+【系列】{series['name']}
+【主題】{topic['title']}
+【讀者的真實痛點】{topic['pain']}
+【這篇必須講透的重點】
+{must}
+【參考官方文件（只做技術事實與定義核對，嚴禁抄襲原句）】
+{refs}
+
+【輸出格式：直接從 <h2> 開始輸出 HTML 片段，禁止 <!DOCTYPE>、<html>、<head>、<body>、<h1>，禁止 Markdown 的 ```】
+<h2>開頭痛點：為什麼照直覺做會出事</h2>
+<p>...</p>
+
+<h2>核心觀念對照表</h2>
+<table>
+<tr><th>比較維度</th><th>常見誤區做法</th><th>正確產線做法</th><th>關鍵結論</th></tr>
+<tr><td>...</td><td>...</td><td>...</td><td>...</td></tr>
+</table>
+
+<h2>1. 核心原理與機制拆解</h2>
+<p>...</p>
+
+<h2>2. 實務細節與常見誤區</h2>
+<p>...</p>
+
+<h2>3. 完整可複製執行的實戰腳本</h2>
+<p>說明這段腳本解決什麼問題、執行環境要求：</p>
+<pre><code>...</code></pre>
+<div class="ok"><strong>驗證方式：</strong>說明執行後看到什麼輸出代表成功、如何驗證結果正確。</div>
+
+<h2>4. 常見踩雷與排查清單</h2>
+<h3>坑 1：...</h3>
+<p>...</p>
+<h3>坑 2：...</h3>
+<p>...</p>
+<h3>坑 3：...</h3>
+<p>...</p>
+
+<h2>5. 適用與不適用邊界</h2>
+<div class="callout"><strong>決策邊界：</strong>說明什麼情況該用、什麼情況不該用。</div>
+
+【嚴格禁止事項】
+1. 絕對不要輸出任何思考過程、規劃草稿、字數說明或「用戶想要…」「我需要先…」等自言自語。
+2. 全文必須使用台灣繁體中文與台灣常用技術用語（檔案、資料夾、執行、預設、雜湊、排程）。
+3. 嚴禁出現「值得關注」「引發熱議」「總而言之」「綜上所述」「作為一個 AI」等空泛套話。
+4. 程式碼一律寫在 <pre><code>...</code></pre> 中，嚴禁出現 ``` 字元。
+5. 第 4、5 節標題必須原樣照抄，不可改寫。
+5. 實質教學內容要寫深寫透，有效內文約 2,500～4,200 字，必須完整寫到第 5 節。
+"""
 
 
 CSS = """body{font-family:system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;margin:0;line-height:1.9;color:#1f2937;background:#fff}
@@ -334,19 +417,57 @@ footer{{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-si
     logger.info(f"✅ 更新根目錄 index.html（全館進度 {total_done}/{total_all} 課）")
 
 
-def _call_part(client, prompt: str, keyword: str, category: str, max_tok: int = 4096) -> str:
+def fix_unclosed_code(txt: str) -> str:
+    """模型常在長腳本尾端少寫 </code> / </pre>，只在尾端補齊，不動中間內容。"""
+    c_open = len(re.findall(r"<code\b[^>]*>", txt, flags=re.I))
+    c_close = len(re.findall(r"</code\s*>", txt, flags=re.I))
+    if c_open > c_close:
+        txt = txt.rstrip() + "</code>" * (c_open - c_close)
+    p_open = len(re.findall(r"<pre\b[^>]*>", txt, flags=re.I))
+    p_close = len(re.findall(r"</pre\s*>", txt, flags=re.I))
+    if p_open > p_close:
+        txt = txt.rstrip() + "</pre>" * (p_open - p_close)
+    return txt
+
+
+def _call_part(client, prompt: str, keyword: str, category: str, max_tok: int = 8192, require_pre: bool = True, min_h2: int = 0) -> str:
     for attempt in range(2):
-        raw = client.generate_with_responses_api(
-            prompt=prompt,
-            instructions="你是雅寶圖書館的資深技術編輯。只輸出指定的繁體中文 HTML 片段，禁止任何思考獨白、規劃字數說明與 ``` 圍欄，所有 <pre> 與 <code> 必須成對閉合。",
-            enable_reasoning=False,
-            max_tokens=max_tok,
-            keyword=keyword,
-            category=category,
-        )
+        try:
+            raw = client.generate_with_responses_api(
+                prompt=prompt,
+                instructions="你是雅寶圖書館的資深技術編輯。只輸出指定的繁體中文 HTML 片段，禁止任何思考獨白、規劃字數說明與 ``` 圍欄，所有 <pre> 與 <code> 必須成對閉合。",
+                enable_reasoning=False,
+                max_tokens=max_tok,
+                keyword=keyword,
+                category=category,
+            )
+        except Exception as e:
+            logger.error(f"❌ API 失敗（{keyword} 嘗試 {attempt + 1}/2）：{e}")
+            if attempt == 0:
+                time.sleep(5)
+                continue
+            return ""
         cleaned = fix_unclosed_code(clean_article_html(strip_thinking(raw)))
-        if has_balanced_code_tags(cleaned) and plain_text_len(cleaned) >= 600 and "```" not in cleaned:
+        _h2 = len(re.findall(r"<h2\b", cleaned, flags=re.I))
+        _h2_titles = [re.sub(r"<[^>]+>", "", t).strip()[:40] for t in re.findall(r"<h2[^>]*>(.*?)</h2>", cleaned, flags=re.I | re.S)]
+        _pre_cnt = (len(re.findall(r"<pre\b", cleaned, flags=re.I)), len(re.findall(r"</pre", cleaned, flags=re.I)))
+        _code_cnt = (len(re.findall(r"<code\b", cleaned, flags=re.I)), len(re.findall(r"</code", cleaned, flags=re.I)))
+        _h3_titles = [re.sub(r"<[^>]+>", "", t).strip()[:40] for t in re.findall(r"<h3[^>]*>(.*?)</h3>", cleaned, flags=re.I | re.S)]
+        _why = []
+        if not has_balanced_code_tags(cleaned, require_pre=require_pre):
+            _why.append("pre/code未閉合")
+        if plain_text_len(cleaned) < 600:
+            _why.append(f"純文字={plain_text_len(cleaned)}<600")
+        if _h2 < min_h2:
+            _why.append(f"h2={_h2}<{min_h2}，h2清單={_h2_titles}，h3清單={_h3_titles}")
+        if "```" in cleaned:
+            _why.append("殘留```圍欄")
+        if _why:
+            logger.warning(f"⚠ {keyword} 第 {attempt + 1} 次未達標：{'; '.join(_why)}；h2={_h2}；h2清單={_h2_titles}；h3清單={_h3_titles}；pre開閉={_pre_cnt}；code開閉={_code_cnt}；開頭200字={cleaned[:200]!r}")
+        if has_balanced_code_tags(cleaned, require_pre=require_pre) and plain_text_len(cleaned) >= 600 and "```" not in cleaned and _h2 >= min_h2:
             return cleaned
+        logger.warning(f"⚠ {keyword} 第 {attempt + 1} 次未達標（平衡={has_balanced_code_tags(cleaned)}、純文字={plain_text_len(cleaned)}、有圍欄={chr(96)*3 in cleaned}），已自動補齊尾端 code/pre 再重驗")
+        logger.warning(f"⚠ {keyword} 第 {attempt + 1} 次未達標（平衡={has_balanced_code_tags(cleaned)}、純文字={plain_text_len(cleaned)}），重試" if attempt == 0 else f"⚠ {keyword} 兩次都未達標，放棄")
         if attempt == 0:
             time.sleep(2)
     return ""
@@ -356,38 +477,39 @@ def build_one(client, series_key: str, series: dict, topic: dict, force: bool, p
     slug = topic["slug"]
     out_path = PROJECT_ROOT / series_key / f"{slug}.html"
     if not force and is_valid_existing(out_path):
-        logger.info(f"⏭️ 跳過 {series_key}/{slug}（已存在 {out_path.stat().st_size} bytes）")
+        logger.info(f"⏭ 跳過 {series_key}/{slug}（已存在 {out_path.stat().st_size} bytes）")
         return True
 
-    logger.info(f"🚀 生成 {series_key}/{slug}（兩段式）：{topic['title']}")
+    logger.info(f"🚀 生成 {series_key}/{slug}：{topic['title']}（兩段式）")
     must = "\n".join(f"- {m}" for m in topic["must_cover"])
     refs = "\n".join(f"- {r}" for r in topic["refs"])
 
-    p1_prompt = f"""請針對主題「{topic['title']}」（痛點：{topic['pain']}）產出前半段 HTML 教學內容：
+    p1_prompt = f"""請針對主題「{topic['title']}」（痛點：{topic['pain']}）產出前半段 HTML 教學內容。
 必講重點：
 {must}
 參考規格（僅核對事實）：
 {refs}
 
-請直接輸出以下段落（不要寫第 4 節與第 5 節）：
+請直接輸出以下段落（不要寫第 4 節與第 5 節，不要寫參考來源）：
+【格式鐵律】第一個字元必須是 <h2>，禁止任何前言、提綱、內容細節清單、規劃說明。全文一律繁體中文，禁止簡體字。
 <h2>開頭痛點：為什麼照直覺做會出事</h2>
 <p>...</p>
 <h2>核心觀念對照表</h2>
-<table><tr><th>比較維度</th><th>常見誤區做法</th><th>正確產線做法</th><th>關鍵結論</th></tr>...</table>
+<table><tr><th>比較維度</th><th>常見誤區做法</th><th>正確產線做法</th><th>關鍵結論</th></tr><tr><td>...</td><td>...</td><td>...</td><td>...</td></tr></table>
 <h2>1. 核心原理與機制拆解</h2>
 <p>...</p>
 <h2>2. 實務細節與常見誤區</h2>
 <p>...</p>
 <h2>3. 完整可複製執行的實戰腳本</h2>
-<p>...</p>
+<p>說明這段腳本解決什麼問題、執行環境要求：</p>
 <pre><code>...</code></pre>
-<div class="ok"><strong>驗證方式：</strong>...</div>"""
+<div class="ok"><strong>驗證方式：</strong>說明執行後看到什麼輸出代表成功、如何驗證結果正確。</div>"""
 
-    p2_prompt = f"""請針對主題「{topic['title']}」（痛點：{topic['pain']}）產出後半段 HTML 教學內容：
+    p2_prompt = f"""請針對主題「{topic['title']}」（痛點：{topic['pain']}）產出後半段 HTML 教學內容。
 必講重點：
 {must}
 
-請直接輸出以下段落（不要重複前半段）：
+請直接輸出以下段落（不要重複前半段，不要寫參考來源）：
 <h2>4. 常見踩雷與排查清單</h2>
 <h3>坑 1：...</h3>
 <p>...</p>
@@ -396,37 +518,34 @@ def build_one(client, series_key: str, series: dict, topic: dict, force: bool, p
 <h3>坑 3：...</h3>
 <p>...</p>
 <h2>5. 適用與不適用邊界</h2>
-<div class="callout"><strong>決策邊界：</strong>...</div>"""
+<div class="callout"><strong>決策邊界：</strong>說明什麼情況該用、什麼情況不該用。</div>"""
 
-    part1 = _call_part(client, p1_prompt, f"library_{series_key}_{slug}_p1", series["name"], 4096)
+    part1 = _call_part(client, p1_prompt, f"library_{series_key}_{slug}_p1", series["name"], 8192, require_pre=False, min_h2=3)  # p1 至少要有 3 個 h2，否則直接重試，不要浪費一次 p2 再合併才發現
     if not part1:
-        logger.warning(f"⚠️ {slug} 前半段未達標，放棄")
+        logger.warning(f"⚠ {slug} 前半段未達標，放棄")
         return False
     time.sleep(1.5)
-    part2 = _call_part(client, p2_prompt, f"library_{series_key}_{slug}_p2", series["name"], 4096)
+    part2 = _call_part(client, p2_prompt, f"library_{series_key}_{slug}_p2", series["name"], 6000)
     if not part2:
-        logger.warning(f"⚠️ {slug} 後半段未達標，放棄")
+        logger.warning(f"⚠ {slug} 後半段未達標，放棄")
         return False
 
     article_html = f"{part1}\n\n{part2}".strip()
     p_len = plain_text_len(article_html)
-    h2_cnt = len(re.findall(r"<h2\b", article_html, flags=re.I))
-    balanced_ok = has_balanced_code_tags(article_html)
-    has_sections = (("踩雷" in article_html or "排查" in article_html) and any(k in article_html for k in ["邊界", "不適用", "決策邊界"]))
-
-    if p_len < MIN_PLAIN_CHARS or h2_cnt < 5 or not balanced_ok or not has_sections:
-        logger.warning(f"⚠️ {slug} 合併後未達標（純文字 {p_len} 字、h2={h2_cnt}、code閉合={balanced_ok}、章節完整={has_sections}）")
+    complete, why = is_complete_article(article_html)
+    if p_len < MIN_PLAIN_CHARS or not complete or "```" in article_html:
+        logger.warning(f"⚠ {slug} 合併後未達標（純文字 {p_len} 字、{why}）")
         return False
 
     full_html = build_full_html(series_key, series, topic, article_html, prev_topic, next_topic)
     byte_len = len(full_html.encode("utf-8"))
     if byte_len < MIN_BYTES:
-        logger.warning(f"⚠️ HTML 太小（{byte_len} bytes），放棄 {slug}")
+        logger.warning(f"⚠ HTML 太小（{byte_len} bytes），放棄 {slug}")
         return False
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(full_html, encoding="utf-8")
-    logger.info(f"✅ 已寫入 {out_path}（{byte_len} bytes，純文字 {p_len} 字，h2={h2_cnt}）")
+    logger.info(f"✅ 已寫入 {out_path}（{byte_len} bytes，純文字 {p_len} 字）")
     return True
 
 
@@ -469,6 +588,8 @@ def main():
 
     update_root_index(data)
     logger.info(f"完成：通過 {ok}，失敗 {fail}，本次實際呼叫 API 生成 {generated} 篇")
+    if fail > 0:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
