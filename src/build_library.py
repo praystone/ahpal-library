@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# src/build_library.py - ahpal-library 深度教學自動化產線（參謀長防斷尾定版）
+# src/build_library.py - ahpal-library 深度教學自動化產線（兩段式防斷尾定版）
 import os
 import sys
 import json
@@ -39,6 +39,18 @@ def load_topics() -> dict:
         return json.load(f)
 
 
+def fix_unclosed_code(t: str) -> str:
+    c_open = len(re.findall(r"<code\b[^>]*>", t, flags=re.I))
+    c_close = len(re.findall(r"</code\s*>", t, flags=re.I))
+    if c_open > c_close:
+        t += "</code>" * (c_open - c_close)
+    p_open = len(re.findall(r"<pre\b[^>]*>", t, flags=re.I))
+    p_close = len(re.findall(r"</pre\s*>", t, flags=re.I))
+    if p_open > p_close:
+        t += "</pre>" * (p_open - p_close)
+    return t
+
+
 def has_balanced_code_tags(text: str) -> bool:
     pre_open = len(re.findall(r"<pre\b[^>]*>", text, flags=re.I))
     pre_close = len(re.findall(r"</pre\s*>", text, flags=re.I))
@@ -61,7 +73,7 @@ def is_valid_existing(path: Path) -> bool:
         return False
     if not has_balanced_code_tags(raw):
         return False
-    if ("踩雷" not in raw and "排查" not in raw) or ("邊界" not in raw):
+    if ("踩雷" not in raw and "排查" not in raw) or not any(k in raw for k in ["邊界", "不適用", "決策邊界"]):
         return False
     return True
 
@@ -121,60 +133,6 @@ def plain_text_len(html_frag: str) -> int:
     return len(txt)
 
 
-def build_prompt(series_key: str, series: dict, topic: dict) -> str:
-    must = "\n".join(f"- {m}" for m in topic["must_cover"])
-    refs = "\n".join(f"- {r}" for r in topic["refs"])
-    return f"""你是雅寶圖書館的資深技術編輯。請直接產出完整、不截斷的繁體中文深度教學 HTML 內文，對象是有基礎但常踩坑的工程師與站長。
-
-【系列】{series['name']}
-【主題】{topic['title']}
-【讀者的真實痛點】{topic['pain']}
-【這篇必須講透的重點】
-{must}
-【參考官方文件（只做技術事實與定義核對，嚴禁抄襲原句）】
-{refs}
-
-【輸出格式：直接從 <h2> 開始輸出 HTML 片段，禁止 <!DOCTYPE>、<html>、<head>、<body>、<h1>，禁止 Markdown 的 ```】
-<h2>開頭痛點：為什麼照直覺做會出事</h2>
-<p>...</p>
-
-<h2>核心觀念對照表</h2>
-<table>
-<tr><th>比較維度</th><th>常見誤區做法</th><th>正確產線做法</th><th>關鍵結論</th></tr>
-<tr><td>...</td><td>...</td><td>...</td><td>...</td></tr>
-</table>
-
-<h2>1. 核心原理與機制拆解</h2>
-<p>...</p>
-
-<h2>2. 實務細節與常見誤區</h2>
-<p>...</p>
-
-<h2>3. 完整可複製執行的實戰腳本</h2>
-<p>說明這段腳本解決什麼問題、執行環境要求：</p>
-<pre><code>...</code></pre>
-<div class="ok"><strong>驗證方式：</strong>說明執行後看到什麼輸出代表成功、如何驗證結果正確。</div>
-
-<h2>4. 常見踩雷與排查清單</h2>
-<h3>坑 1：...</h3>
-<p>...</p>
-<h3>坑 2：...</h3>
-<p>...</p>
-<h3>坑 3：...</h3>
-<p>...</p>
-
-<h2>5. 適用與不適用邊界</h2>
-<div class="callout"><strong>決策邊界：</strong>說明什麼情況該用、什麼情況不該用。</div>
-
-【嚴格禁止事項】
-1. 絕對不要輸出任何思考過程、規劃草稿、字數說明或「用戶想要…」「我需要先…」等自言自語。
-2. 全文必須使用台灣繁體中文與台灣常用技術用語（檔案、資料夾、執行、預設、雜湊、排程）。
-3. 嚴禁出現「值得關注」「引發熱議」「總而言之」「綜上所述」「作為一個 AI」等空泛套話。
-4. 程式碼一律寫在 <pre><code>...</code></pre> 中，嚴禁出現 ``` 字元，且每個 <pre>、<code> 標籤必須完整閉合。
-5. 實質教學內容要寫深寫透，有效內文約 2,500～4,200 字，必須完整寫到第 5 節「適用與不適用邊界」，不可中途截斷。
-"""
-
-
 CSS = """body{font-family:system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;margin:0;line-height:1.9;color:#1f2937;background:#fff}
 header{background:#005A9C;padding:14px 20px}
 header a{color:#fff;text-decoration:none;margin-right:18px;font-weight:600}
@@ -202,11 +160,11 @@ footer{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-siz
 footer a{color:#005A9C;margin:0 8px}"""
 
 NAV = """<header>
-<a href="[https://www.ahpal.com/](https://www.ahpal.com/)">雅寶首頁</a><a href="[https://tools.ahpal.com/](https://tools.ahpal.com/)">工具箱</a><a href="[https://wiki.ahpal.com/](https://wiki.ahpal.com/)">百科</a><a href="[https://library.ahpal.com/](https://library.ahpal.com/)">圖書館</a><a href="[https://bbs2.ahpal.com/](https://bbs2.ahpal.com/)">論壇</a>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
 </header>"""
 
 FOOTER = """<footer>
-<a href="[https://www.ahpal.com/](https://www.ahpal.com/)">雅寶首頁</a><a href="[https://tools.ahpal.com/](https://tools.ahpal.com/)">工具箱</a><a href="[https://wiki.ahpal.com/](https://wiki.ahpal.com/)">百科</a><a href="[https://library.ahpal.com/](https://library.ahpal.com/)">圖書館</a><a href="[https://bbs2.ahpal.com/](https://bbs2.ahpal.com/)">論壇</a>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
 <p style="margin-top:10px;">雅寶圖書館 · library.ahpal.com · 深度原創教學</p>
 </footer>"""
 
@@ -214,7 +172,7 @@ FOOTER = """<footer>
 def build_full_html(series_key: str, series: dict, topic: dict, article_html: str, prev_topic=None, next_topic=None) -> str:
     title = topic["title"]
     desc = f"{title}：{topic['pain']}。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。"
-    canonical = f"[https://library.ahpal.com/](https://library.ahpal.com/){series_key}/{topic['slug']}.html"
+    canonical = f"https://library.ahpal.com/{series_key}/{topic['slug']}.html"
     refs_html = "".join(f'<li><a href="{r}" target="_blank" rel="noopener">{r}</a></li>' for r in topic.get("refs", []))
     prev_link = f'<a href="./{prev_topic["slug"]}.html">← 上一課：{prev_topic["title"]}</a>' if prev_topic else '<a href="./">← 返回系列目錄</a>'
     next_link = f'<a href="./{next_topic["slug"]}.html">下一課：{next_topic["title"]} →</a>' if next_topic else '<a href="./">本系列已完結 · 返回目錄 →</a>'
@@ -276,7 +234,7 @@ def update_series_index(series_key: str, series: dict) -> int:
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{series['name']} | 雅寶圖書館</title>
 <meta name="description" content="{series['name']}：{series.get('desc', '')}">
-<link rel="canonical" href="[https://library.ahpal.com/](https://library.ahpal.com/){series_key}/">
+<link rel="canonical" href="https://library.ahpal.com/{series_key}/">
 <style>
 body{{font-family:system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;margin:0;line-height:1.8;color:#1f2937;background:#fff}}
 header{{background:#005A9C;padding:14px 20px}}
@@ -336,7 +294,7 @@ def update_root_index(data: dict):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>雅寶圖書館 · 深度教學 | ahpal.com</title>
 <meta name="description" content="雅寶圖書館（library.ahpal.com）：一個主題一本書的長篇技術與站長實戰深度教學。">
-<link rel="canonical" href="[https://library.ahpal.com/](https://library.ahpal.com/)">
+<link rel="canonical" href="https://library.ahpal.com/">
 <style>
 body{{font-family:system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;margin:0;line-height:1.9;color:#1f2937;background:#fff}}
 header{{background:#005A9C;padding:14px 20px}}
@@ -386,7 +344,7 @@ def _call_part(client, prompt: str, keyword: str, category: str, max_tok: int = 
             keyword=keyword,
             category=category,
         )
-        cleaned = clean_article_html(strip_thinking(raw))
+        cleaned = fix_unclosed_code(clean_article_html(strip_thinking(raw)))
         if has_balanced_code_tags(cleaned) and plain_text_len(cleaned) >= 600 and "```" not in cleaned:
             return cleaned
         if attempt == 0:
@@ -401,7 +359,7 @@ def build_one(client, series_key: str, series: dict, topic: dict, force: bool, p
         logger.info(f"⏭️ 跳過 {series_key}/{slug}（已存在 {out_path.stat().st_size} bytes）")
         return True
 
-    logger.info(f"🚀 生成 {series_key}/{slug}：{topic['title']}")
+    logger.info(f"🚀 生成 {series_key}/{slug}（兩段式）：{topic['title']}")
     must = "\n".join(f"- {m}" for m in topic["must_cover"])
     refs = "\n".join(f"- {r}" for r in topic["refs"])
 
@@ -454,7 +412,7 @@ def build_one(client, series_key: str, series: dict, topic: dict, force: bool, p
     p_len = plain_text_len(article_html)
     h2_cnt = len(re.findall(r"<h2\b", article_html, flags=re.I))
     balanced_ok = has_balanced_code_tags(article_html)
-    has_sections = (("踩雷" in article_html or "排查" in article_html) and any(k in article_html for k in ["邊界", "不適用", "建議"]))
+    has_sections = (("踩雷" in article_html or "排查" in article_html) and any(k in article_html for k in ["邊界", "不適用", "決策邊界"]))
 
     if p_len < MIN_PLAIN_CHARS or h2_cnt < 5 or not balanced_ok or not has_sections:
         logger.warning(f"⚠️ {slug} 合併後未達標（純文字 {p_len} 字、h2={h2_cnt}、code閉合={balanced_ok}、章節完整={has_sections}）")

@@ -1,5 +1,5 @@
 #Requires -Version 5.1
-# run-library-batch.ps1 - é›…å¯¶åœ–æ›¸é¤¨ä¸€éµæ‰¹æ¬¡ç”¢ç·š
+# run-library-batch.ps1 - ¶®Ä_¹Ï®ÑÀ]¤@Áä§å¦¸²£½u
 param(
     [string]$Series = "",
     [string]$Slug = "",
@@ -16,21 +16,21 @@ Set-Location $ProjectRoot$env:PYTHONPATH = "C:\Users\User\ahpal-static;C:\Users\
 
 function Wait-Exit {
     if (-not $NoPause) {
-        Read-Host "æŒ‰ Enter éµé—œé–‰è¦–çª—..." | Out-Null
+        Read-Host "«ö Enter ÁäÃö³¬µøµ¡..." | Out-Null
     }
 }
 
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Cyan
-Write-Host "  ğŸ“š é›…å¯¶åœ–æ›¸é¤¨æ‰¹æ¬¡ç”¢ç·š" -ForegroundColor Cyan
+Write-Host "  ?? ¶®Ä_¹Ï®ÑÀ]§å¦¸²£½u" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 
 if (-not (Test-Path "$ProjectRoot\src\topics_library.json")) {
-    Write-Host "âŒ æ‰¾ä¸åˆ° src\topics_library.json" -ForegroundColor Red
+    Write-Host "? §ä¤£¨ì src\topics_library.json" -ForegroundColor Red
     Wait-Exit; exit 1
 }
 if (-not (Test-Path "$ProjectRoot\src\build_library.py")) {
-    Write-Host "âŒ æ‰¾ä¸åˆ° src\build_library.py" -ForegroundColor Red
+    Write-Host "? §ä¤£¨ì src\build_library.py" -ForegroundColor Red
     Wait-Exit; exit 1
 }
 
@@ -40,53 +40,64 @@ if ($Slug)   { $pyArgs += @("--slug", $Slug) }
 if ($Limit -gt 0) { $pyArgs += @("--limit", $Limit) }
 if ($Force)  {$pyArgs += "--force" }
 
-Write-Host "åŸ·è¡Œï¼špython $($pyArgs -join ' ')" -ForegroundColor Yellow
+Write-Host "°õ¦æ¡Gpython $($pyArgs -join ' ')" -ForegroundColor Yellow
 & python @pyArgs
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "âŒ ç”Ÿæˆå¤±æ•—ï¼ˆExitCode: $LASTEXITCODEï¼‰" -ForegroundColor Red
+    Write-Host "? ¥Í¦¨¥¢±Ñ¡]ExitCode: $LASTEXITCODE¡^" -ForegroundColor Red
     Wait-Exit; exit 1
 }
 
 Write-Host ""
-Write-Host "ğŸ” å“è³ªé–˜é–€æª¢æŸ¥..." -ForegroundColor Cyan
+Write-Host "?? «~½è¹hªùÀË¬d..." -ForegroundColor Cyan
 $lessons = Get-ChildItem -Path$ProjectRoot -Recurse -Filter "lesson-*.html" -File
 $bad = @()
 foreach ($f in $lessons) {$raw = Get-Content $f.FullName -Raw -Encoding UTF8$problems = @()
-    if ($f.Length -lt 12000) {$problems += "æª”æ¡ˆå¤ªå°($($f.Length) bytes)" }
-    if ($raw -notmatch '<link\s+rel="canonical"') { $problems += "ç¼º canonical" }
-    if (([regex]::Matches($raw, '<!DOCTYPE')).Count -gt 1) {$problems += "é›™é‡ DOCTYPE" }
-    if (([regex]::Matches($raw, '<h1')).Count -ne 1) {$problems += "H1 æ•¸é‡ä¸æ˜¯ 1" }
-    if ($raw -match '<p><li>') {$problems += "<p><li> å·¢ç‹€" }
-    if ($raw -match '```') { $problems += "æ®˜ç•™ Markdown ç¨‹å¼ç¢¼å€å¡Šç¬¦è™Ÿ" }
-    if ($raw -match '(ç”¨æˆ·æƒ³è¦|ç”¨æˆ¶æƒ³è¦|ç»“æ„ï¼š|çµæ§‹ï¼š)') { $problems += "æ®˜ç•™è‰ç¨¿è¦åŠƒå­—æ¨£" }
-    if ($raw -match '<[a-zA-Z0-9_-]+(?:\s+[^>]*)?\s*$') { $problems += "çµå°¾æœ‰æœªé–‰åˆæ¨™ç±¤" }
+    if ($f.Length -lt 12000) {$problems += "ÀÉ®×¤Ó¤p($($f.Length) bytes)" }
+    if ($raw -notmatch '<link\s+rel="canonical"') { $problems += "¯Ê canonical" }
+    if (([regex]::Matches($raw, '<!DOCTYPE')).Count -gt 1) {$problems += "Âù­« DOCTYPE" }
+    if (([regex]::Matches($raw, '<h1')).Count -ne 1) {$problems += "H1 ¼Æ¶q¤£¬O 1" }
+    if ($raw -match '<p><li>') {$problems += "<p><li> ±_ª¬" }
+    if ($raw -match '```') { $problems += "´İ¯d Markdown µ{¦¡½X°Ï¶ô²Å¸¹" }
+    if ($raw -match '\[[^\]]+\]\(https?://') { $problems += "´İ¯d Markdown ³sµ²»yªk" }
+    if ($raw -match '(¥Î?·Q­n|¥Î¤á·Q­n|?ÌÛ¡G|µ²ºc¡G)') { $problems += "´İ¯d¯ó½Z³W¹º¦r¼Ë" }
+    if ($raw -match '<[a-zA-Z0-9_-]+(?:\s+[^>]*)?\s*$') { $problems += "µ²§À¦³¥¼³¬¦X¼ĞÅÒ" }
+
     $preOpen = ([regex]::Matches($raw, '<pre\b[^>]*>', 'IgnoreCase')).Count
     $preClose = ([regex]::Matches($raw, '</pre\s*>', 'IgnoreCase')).Count
-    if ($preOpen -ne $preClose) { $problems += "pre æ¨™ç±¤æœªé–‰åˆ($preOpen/$preClose)" }
+    $codeOpen = ([regex]::Matches($raw, '<code\b[^>]*>', 'IgnoreCase')).Count
+    $codeClose = ([regex]::Matches($raw, '</code\s*>', 'IgnoreCase')).Count
+    if ($preOpen -ne $preClose) { $problems += "pre ¼ĞÅÒ¥¼³¬¦X($preOpen/$preClose)" }
+    if ($codeOpen -ne $codeClose) { $problems += "code ¼ĞÅÒ¥¼³¬¦X($codeOpen/$codeClose)" }
+
+    if ($raw -notmatch '(½ò¹p|±Æ¬d)') { $problems += "¯Ê²Ä 4 ¸`½ò¹p/±Æ¬d" }
+    if ($raw -notmatch '(Ãä¬É|¤£¾A¥Î|¨Mµ¦Ãä¬É)') { $problems += "¯Ê²Ä 5 ¸`¾A¥ÎÃä¬É" }
+
     if ($problems.Count -gt 0) {
         $bad += [PSCustomObject]@{ File = $f.Name; Problems = ($problems -join "; ") }
     }
 }
+
 if ($bad.Count -gt 0) {
-    Write-Host "âŒ ä»¥ä¸‹æª”æ¡ˆæœªéå“è³ªé–˜é–€ï¼š" -ForegroundColor Red
+    Write-Host "? ¥H¤UÀÉ®×¥¼¹L«~½è¹hªù¡G" -ForegroundColor Red
     $bad | Format-Table -AutoSize
     Wait-Exit; exit 1
 }
-Write-Host "âœ… å…¨éƒ¨ $($lessons.Count) å€‹ lesson æª”é€šéå“è³ªé–˜é–€" -ForegroundColor Green
+Write-Host "? ¥ş³¡ $($lessons.Count) ­Ó lesson ÀÉ³q¹L«~½è¹hªù" -ForegroundColor Green
 
 Write-Host ""
-Write-Host "ğŸš€ éƒ¨ç½²è‡³ GitHub / Cloudflare Pages..." -ForegroundColor Cyan
+Write-Host "?? ³¡¸p¦Ü GitHub / Cloudflare Pages..." -ForegroundColor Cyan
 $status = cmd /c "git status --porcelain 2>&1" | Out-String
 if (-not $status.Trim()) {
-    Write-Host "â„¹ï¸ ç„¡è®Šæ›´ï¼Œè·³ééƒ¨ç½²" -ForegroundColor Yellow
+    Write-Host "?? µLÅÜ§ó¡A¸õ¹L³¡¸p" -ForegroundColor Yellow
 } else {
     cmd /c "git add -A" | Out-Null
-    $msg = "library: batch update $(Get-Date -Format 'yyyy-MM-dd HH:mm')"
+    $stamp = Get-Date -Format "yyyy-MM-dd_HH-mm"
+    $msg = "library: batch update $stamp"
     cmd /c "git commit -m `"$msg`"" | Out-Null
     cmd /c "git push origin main 2>&1" | Out-String | Write-Host
-    Write-Host "âœ… git push å®Œæˆ" -ForegroundColor Green
+    Write-Host "? git push §¹¦¨" -ForegroundColor Green
 }
 
 Write-Host ""
-Write-Host "âœ… å…¨æµç¨‹å®Œæˆã€‚ç·šä¸Šï¼š[https://library.ahpal.com/](https://library.ahpal.com/)" -ForegroundColor Green
+Write-Host "? ¥ş¬yµ{§¹¦¨¡C½u¤W¡G[https://library.ahpal.com/](https://library.ahpal.com/)" -ForegroundColor Green
 Wait-Exit
