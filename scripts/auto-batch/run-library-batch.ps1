@@ -1,4 +1,4 @@
-﻿# FIXED4 - canonical, download only, do NOT paste via python -c
+# FIXED4 - canonical, download only, do NOT paste via python -c
 #Requires -Version 5.1
 # run-library-batch.ps1 - 雅寶圖書館一鍵批次產線
 param(
@@ -12,7 +12,7 @@ param(
 $OutputEncoding = [System.Text.Encoding]::UTF8
 chcp 65001 | Out-Null
 
-$ProjectRoot = "C:\Users\User\ahpal-library"
+$ProjectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 Set-Location $ProjectRoot
 $env:PYTHONPATH = "C:\Users\User\ahpal-static;C:\Users\User\ahpal-static\src;C:\Users\User\ahpal-library\src"
 
@@ -27,8 +27,8 @@ Write-Host "============================================================" -Foreg
 Write-Host "  📚 雅寶圖書館批次產線" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 
-if (-not (Test-Path "$ProjectRoot\src\topics_library.json")) {
-    Write-Host "❌ 找不到 src\topics_library.json" -ForegroundColor Red
+if (-not (Test-Path "$ProjectRoot\data\topics_library.json")) {
+    Write-Host "❌ 找不到 data\topics_library.json" -ForegroundColor Red
     Wait-Exit; exit 1
 }
 if (-not (Test-Path "$ProjectRoot\src\build_library.py")) {
@@ -97,5 +97,5 @@ if (-not $status.Trim()) {
 }
 
 Write-Host ""
-Write-Host "✅ 全流程完成。線上：https://\1" -ForegroundColor Green
+Write-Host "✅ 全流程完成。線上：https://library.ahpal.com" -ForegroundColor Green
 Wait-Exit

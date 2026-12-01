@@ -23,7 +23,7 @@ from src.logger import get_logger
 
 logger = get_logger("library_build")
 PROJECT_ROOT = Path(AHPAL_LIBRARY)
-TOPICS_FILE = PROJECT_ROOT / "src" / "topics_library.json"
+TOPICS_FILE = PROJECT_ROOT / "data" / "topics_library.json"
 MIN_BYTES = 12000
 MIN_PLAIN_CHARS = 2200
 
