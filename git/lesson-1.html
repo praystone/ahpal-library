@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 1 課：Git 不是資料夾複製——commit、branch、merge 的真正運作方式 | 雅寶圖書館</title>
+<meta name="description" content="第 1 課：Git 不是資料夾複製——commit、branch、merge 的真正運作方式：把 Git 當成手動備份存檔，結果分支開到迷路、每次合併都解衝突解到想重抓整個 repo。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。">
+<link rel="canonical" href="https://library.ahpal.com/git/lesson-1.html">
+<style>
+body{font-family:system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;margin:0;line-height:1.9;color:#1f2937;background:#fff}
+header{background:#005A9C;padding:14px 20px}
+header a{color:#fff;text-decoration:none;margin-right:18px;font-weight:600}
+header a:hover{text-decoration:underline}
+.crumb{max-width:880px;margin:0 auto;padding:16px 20px 0;font-size:14px}
+.crumb a{color:#005A9C}
+.wrap{max-width:880px;margin:0 auto;padding:10px 20px 40px}
+h1{font-size:30px;line-height:1.35}
+h2{margin-top:38px;border-left:5px solid #FF8A00;padding-left:12px}
+h3{margin-top:26px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.6}
+code{font-family:Consolas,"Microsoft JhengHei",monospace}
+p code,li code,td code{background:#f1f5f9;padding:2px 6px;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #e5e7eb;padding:9px;text-align:left;vertical-align:top}
+th{background:#f8fafc}
+.callout{background:#FFF7ED;border:1px solid #FDBA74;border-left:5px solid #FF8A00;padding:14px 18px;border-radius:10px;margin:16px 0}
+.warn{background:#FEF2F2;border:1px solid #FECACA;border-left:5px solid #EF4444;padding:14px 18px;border-radius:10px;margin:16px 0}
+.ok{background:#F0FDF4;border:1px solid #BBF7D0;border-left:5px solid #22C55E;padding:14px 18px;border-radius:10px;margin:16px 0}
+.nav-next{display:flex;justify-content:space-between;gap:12px;margin-top:36px;padding-top:18px;border-top:1px solid #e5e7eb}
+.nav-next a{color:#005A9C;font-weight:600}
+.refs{font-size:15px}
+.refs li{margin:8px 0}
+footer{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-size:14px;color:#64748b}
+footer a{color:#005A9C;margin:0 8px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+<header>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+</header>
+<div class="crumb"><a href="../">圖書館首頁</a> &gt; <a href="./">Git 深度教學</a> &gt; 第 1 課</div>
+<main class="wrap">
+<h1>第 1 課：Git 不是資料夾複製——commit、branch、merge 的真正運作方式</h1>
+<h2>開頭痛點：為什麼照直覺做會出事</h2>
+<p>很多人第一次用 Git，會把它當成「比較聰明的資料夾備份」：改完檔案就複製一份、資料夾名稱加上日期，或是開一個新分支當成「另存新檔」。這個直覺在單人、小規模時看似可行，但只要分支一多、需求一交錯，就會出現兩個典型災難：第一，分支開到迷路，不知道哪個分支才是最新、哪個 commit 已經包含哪些修改；第二，每次合併都在解衝突，解到最後乾脆重新 clone 整個 repo，甚至把整個資料夾刪掉重抓。</p>
+<p>問題的根源不是指令背不熟，而是心智模型錯了。Git 不是用「資料夾複製」來管理版本，而是用「commit 快照」加上「branch 指標」來管理歷史。工作區、暫存區與 commit 是三層不同狀態；branch 只是一個指向某個 commit 的輕量指標，建立分支不會複製整個專案；merge 與 rebase 也不是「哪個比較新」的差別，而是「要不要保留歷史分叉」的選擇。把這三件事分清楚，分支就不會迷路，合併衝突也會從「每次都想重抓 repo」變成「可預期、可區域處理」的日常工作。</p>
+<h2>核心觀念對照表</h2>
+<table>
+<tr><th>比較維度</th><th>常見誤區做法</th><th>正確產線做法</th><th>關鍵結論</th></tr>
+<tr><td>版本控制模型</td><td>把每個版本當成一份完整資料夾備份，用複製貼上保存歷史</td><td>用 commit 保存快照，用 parent 串起歷史，用 branch 指標標記位置</td><td>Git 存的是 commit 與快照，不是一堆資料夾副本</td></tr>
+<tr><td>工作區、暫存區與 commit</td><td>改完檔案直接 commit，或以為 add 就是備份</td><td>先在工作區修改，再用 add 把要提交的內容放進暫存區，最後 commit 形成快照</td><td>暫存區是「下一次 commit 的精確內容」，不是多餘步驟</td></tr>
+<tr><td>branch 的本質</td><td>開分支等於複製整個專案資料夾，分支越多檔案越肥</td><td>branch 只是 refs/heads 下的一個檔案，內容是一個 commit 的 SHA，建立與切換成本極低</td><td>分支是輕量指標，不是資料夾複本</td></tr>
+<tr><td>merge 的歷史</td><td>把 merge 當成「把檔案覆蓋過去」，看到分叉就害怕</td><td>merge 會找共同祖先，進行三方合併，必要時產生 merge commit，保留歷史分叉</td><td>merge 的價值是保留「什麼時候、從哪裡合進來」的上下文</td></tr>
+<tr><td>rebase 的歷史</td><td>在共享分支上 rebase，造成別人歷史錯亂</td><td>只在自己的本地分支 rebase，把 commit 重放到新基底，換取線性歷史</td><td>rebase 會改寫 commit SHA，已推送的共享分支不要 rebase</td></tr>
+<tr><td>個人網站產線</td><td>直接在 main 上改，改壞就重抓 repo，沒有預覽與回退</td><td>main 保持可部署，功能用短命分支，合併前預覽，合併後自動部署</td><td>單人也要有分支邊界，main 是產線不是工作桌</td></tr>
+<tr><td>多人協作</td><td>多人共用一個分支直接 push，衝突在最後一刻才爆</td><td>保護 main，用 feature/fix 分支與 Pull Request，定期同步主線，共享分支不 rebase</td><td>多人協作靠小步合併與明確分支策略，不靠最後一次大合併</td></tr>
+</table>
+<h2>1. 核心原理與機制拆解</h2>
+<p>Git 的日常操作可以拆成三個區域：工作區（working tree）、暫存區（index，也叫 staging area）與 commit 快照。工作區就是你眼前實際看到的檔案；暫存區是一個「下一次 commit 要長什麼樣子」的索引；commit 則是把暫存區的內容寫成 tree 物件，再加上 parent、作者、時間與訊息，形成一個不可變的快照。當你執行 <code>git add</code>，Git 會把工作區的檔案內容寫入物件庫，並更新暫存區指向該內容；當你執行 <code>git commit</code>，Git 會把暫存區的狀態寫成 tree，建立 commit，並把目前 branch 指標往前移到這個新 commit。這也是為什麼「改了檔案但沒 add」不會進 commit，「add 了但後來又改檔案」也不會自動進 commit：commit 只認暫存區當下的內容。</p>
+<p>branch 不是資料夾複本，而是一個「指向某個 commit 的輕量指標」。在 <code>.git/refs/heads/</code> 底下，每個分支通常就是一個文字檔，內容是某個 commit 的 SHA。建立分支時，Git 只是新增一個 ref 檔案，讓它指向目前的 commit；切換分支時，Git 移動 HEAD，並把工作區與暫存區調整到目標 commit 的 tree。這解釋了為什麼開分支幾乎不耗磁碟空間，也解釋了為什麼「分支開到迷路」通常不是空間問題，而是沒有用清楚的命名與合併策略來管理這些指標。</p>
+<p>merge 與 rebase 的差別，可以用「共同祖先」來理解。假設 main 與 feature 從同一個 commit 分開，main 後來多了 C，feature 多了 D。merge 會找到共同祖先，把兩邊的變更做三方合併，若沒有 fast-forward，會產生一個 merge commit，parent 同時指向兩邊，因此歷史會保留分叉。rebase 則是把 feature 上的 D 「重新套用」到 main 的最新 commit 上，產生一個新的 D'，歷史看起來像是一直線，但 D 的 SHA 已經改變。兩者沒有絕對好壞：merge 保留上下文，適合共享分支與需要追溯的產線；rebase 讓歷史乾淨，適合整理自己尚未推送的本地 commit。</p>
+<h2>2. 實務細節與常見誤區</h2>
+<p>第一個常見誤區，是把 <code>git add</code> 當成「存檔」。add 只是把內容放進暫存區，還沒有形成 commit；真正形成版本的是 commit。第二個誤區，是以為開分支會複製整個資料夾，因此不敢開分支，或開了分支卻用複製資料夾的方式「備份」，結果產生一堆不受 Git 管理的副本。第三個誤區，是在共享分支上 rebase。rebase 會改寫 commit SHA，如果該分支已經推送給別人，別人的歷史會與你的歷史分叉，後續合併會非常痛苦。原則是：只 rebase 自己本地、尚未推送、且確定只有自己在用的分支。</p>
+<p>合併衝突也不是 Git 壞掉，而是兩邊修改了同一段內容，Git 無法自動決定保留哪一個。merge 的衝突通常只需要解一次，解完後 <code>git add</code> 再 <code>git commit</code>；rebase 的衝突則可能在重放每一個 commit 時出現，若 commit 數量多，會覺得「怎麼一直解」。實務上可以用小 commit、事先同步主線、開啟 <code>git rerere</code> 記錄衝突解法，或把瑣碎 commit 先用互動式 rebase 整理，來降低重複衝突。另一個常見錯誤，是在 detached HEAD 狀態下直接修改並 commit，切走後找不到 commit；切換分支前先確認 <code>git status</code>，有未提交內容就先 commit 或 stash。</p>
+<p>分支策略要依產線選擇。個人網站這種單人產線，可以讓 main 永遠保持可部署，功能用短命分支（例如 <code>feature/header</code>、<code>fix/footer</code>），完成後合併回 main 並自動部署；若喜歡線性歷史，可以在本地用 rebase 整理後再 fast-forward 合併，但不要對已部署的共享 main 亂改歷史。多人協作則應保護 main，功能分支透過 Pull Request 合併，採用 merge commit 或 squash merge 留下審查脈絡；共享分支不 rebase，定期把 main 合併回自己的功能分支，讓衝突提早、變小、在局部發生，而不是累積到最後一次大爆炸。</p>
+<h2>3. 完整可複製執行的實戰腳本</h2>
+<p>說明這段腳本解決什麼問題、執行環境要求：這段腳本會在暫存目錄建立一個乾淨的 Git repo，依序示範「工作區修改、add 進暫存區、commit 形成快照」的三層狀態，接著建立分支並直接觀察 branch ref 檔案與 commit SHA，證明 branch 只是指標；最後分別演出 merge 保留分叉與 rebase 整理線性歷史的差異。腳本不會碰觸你現有的專案，適合在教學或自我驗證時直接執行。執行環境需要 bash、Git 2.28 以上（使用 <code>git init -b</code> 與 <code>git switch</code>），Linux、macOS 或 Windows WSL 皆可。</p>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(mktemp -d)"
+cd "$ROOT"
+git init -q -b main demo-repo
+cd demo-repo
+git config user.name "Demo User"
+git config user.email "demo@example.com"
+
+echo "=== 1. 工作區、暫存區、commit 三層狀態 ==="
+echo "v1" > site.txt
+git add site.txt
+git commit -q -m "feat: 建立首頁 v1"
+
+echo "--- 工作區已修改，尚未 add ---"
+echo "v2" > site.txt
+git status --short
+git diff --stat
+
+echo "--- add 之後，內容進入暫存區 ---"
+git add site.txt
+git status --short
+git diff --cached --stat
+git ls-files --stage
+
+echo "--- commit 之後，形成快照 ---"
+git commit -q -m "feat: 首頁文案 v2"
+git log --oneline --decorate -n 3
+git cat-file -p HEAD
+
+echo "=== 2. branch 只是指向 commit 的指標 ==="
+git branch feature/header
+echo "--- 兩個分支目前指向同一個 commit ---"
+git rev-parse main feature/header
+echo "--- 直接看 ref 檔案內容 ---"
+cat .git/refs/heads/main
+cat .git/refs/heads/feature/header
+
+git switch -q feature/header
+echo "header" > header.txt
+git add header.txt
+git commit -q -m "feat: 新增頁首"
+
+git switch -q main
+echo "footer" > footer.txt
+git add footer.txt
+git commit -q -m "feat: 新增頁尾"
+
+echo "=== 3. merge 保留歷史分叉 ==="
+git switch -q main
+git merge --no-ff feature/header -m "merge: 合併 feature/header"
+git log --oneline --graph --decorate -n 8
+
+echo "=== 4. rebase 整理線性歷史 ==="
+git switch -q -c feature/seo main
+echo "seo" > seo.txt
+git add seo.txt
+git commit -q -m "feat: 新增 SEO 標記"
+
+git switch -q main
+echo "analytics" > analytics.txt
+git add analytics.txt
+git commit -q -m "feat: 新增流量分析"
+
+git switch -q feature/seo
+git rebase main
+git log --oneline --graph --decorate -n 8
+
+echo "=== 5. fast-forward 合併整理後的分支 ==="
+git switch -q main
+git merge --ff-only feature/seo
+git log --oneline --decorate -n 6
+git status --short
+
+echo "完成，repo 位於：$ROOT/demo-repo"</code></pre>
+<div class="ok"><strong>驗證方式：</strong>執行後先看第一段：修改 <code>site.txt</code> 後，<code>git status --short</code> 應出現類似 <code> M site.txt</code>，代表工作區有變更但尚未進暫存區；執行 <code>git add</code> 後會變成 <code>M  site.txt</code>，而且 <code>git ls-files --stage</code> 會列出暫存區中的 blob SHA；commit 後 <code>git status --short</code> 應該沒有輸出，<code>git log</code> 可看到新的 commit。第二段執行 <code>git rev-parse main feature/header</code> 時，兩個分支應印出相同 SHA，<code>cat .git/refs/heads/main</code> 與 <code>cat .git/refs/heads/feature/header</code> 的內容也相同，這直接證明 branch 只是一個指向 commit 的 ref 檔案，不是資料夾複本。第三段用 <code>git log --graph</code> 會看到 main 與 feature/header 的分叉，以及 merge commit 把兩邊接回來；第四段 rebase 後，feature/seo 的 commit 會重放到 main 最新 commit 之後，圖形呈現一直線，且 commit SHA 與 rebase 前不同；最後 <code>git merge --ff-only</code> 應成功，main 直接前進，<code>git status --short</code> 保持乾淨，代表產線主線與功能分支已正確整合。</div>
+
+<h2>4. 常見踩雷與排查清單</h2>
+
+<h3>坑 1：把 commit 當成「存檔」，暫存區（Staging）被當成多餘的手續</h3>
+<p>最常見的誤解，是以為「改完檔案 → commit」只有兩步，於是 <code>git add .</code> 變成肌肉記憶，暫存區從頭到尾沒被正眼看過。實際上 Git 有三層：<strong>工作區</strong>（你正在編輯的檔案）、<strong>暫存區／Index</strong>（下一次 commit 的預覽長相）、<strong>commit 快照</strong>（不可變的歷史節點）。三層不是形式主義，它讓你「只把這次要講的那個改動放進這次 commit」——這正是日後 <code>git log</code> 讀得懂、<code>git revert</code> 敢按下去的唯一原因。</p>
+<pre>
+工作區 (Working Tree)        暫存區 (Index)              歷史 (commit 快照)
+實際檔案內容      --add-->   下一次 commit 的長相  --commit-->   不可變的樹狀快照
+                  &lt;--restore--                &lt;--reset----
+</pre>
+<p><strong>排查清單：</strong></p>
+<ul>
+  <li><code>git status</code> 的三段（Changes to be committed / Changes not staged / Untracked）分別對應三層，逐段讀完再動手。</li>
+  <li><code>git diff</code> 看「工作區 vs 暫存區」；<code>git diff --staged</code> 看「暫存區 vs 最新 commit」。兩個都看過，才知道自己等下要送出什麼。</li>
+  <li>想拆成兩個 commit：<code>git add -p</code> 逐塊挑選，而不是整個資料夾一次掃進去。</li>
+  <li>整個 repo 亂成一團時，先 <code>git stash push -u</code> 收乾淨再看 <code>git status</code>，不要在髒工作區上判斷分支狀態。</li>
+</ul>
+
+<h3>坑 2：以為開分支會複製整個資料夾，結果分支開到迷路</h3>
+<p>branch 不是資料夾的複本，它只是一個<strong>指向某個 commit 的輕量指標</strong>（本質上就是一個存著 40 字元 SHA 的小檔案），成本近乎為零。切換分支時，Git 只改動 HEAD 指向誰，然後把工作區的檔案換成那個 commit 的內容。<strong>真正讓人迷路的是未 commit 的變更會跟著你走</strong>：帶著一整坨改動切到另一條分支，看起來就像「兩個分支的內容混在一起」，於是誤判成分支爆炸。</p>
+<p><strong>排查清單：</strong></p>
+<ul>
+  <li>用 <code>git log --graph --oneline --decorate --all</code> 建立全局地圖；迷路通常是「沒看圖」而不是「Git 壞了」。</li>
+  <li><code>git branch -vv</code> 確認每條分支落後／領先遠端幾個 commit、上游是誰。</li>
+  <li>切換前先 <code>git status</code>；有未完成的改動就 commit 成 WIP 或 stash，別讓它跨分支流浪。</li>
+  <li>開新分支一律 <code>git switch -c feat/xxx</code> 從明確的起點開，不要從「當前不知道在哪」的狀態開。</li>
+  <li>分支名稱帶用途（<code>feat/</code>、<code>fix/</code>、<code>chore/</code>），合併後 <code>git branch -d</code> 立刻清掉，別讓幾十條死分支堆成迷宮。</li>
+</ul>
+
+<h3>坑 3：合併就解衝突解到崩潰——merge 與 rebase 用錯場合</h3>
+<p>merge 會產生一個<strong>雙親的 merge commit</strong>，把分叉的歷史原樣保留下來；rebase 則是把你的 commit 逐一「搬到」目標分支頂端，<strong>改寫 commit、換掉 hash</strong>，換來一條乾淨的直線。差別不只在美觀：rebase 過程中的衝突是「每個 commit 逐一重演」，同一段程式碼可能被問三次，這正是「解衝突解到想重抓整個 repo」的來源；而 merge 的衝突只解一次，但歷史會多出交錯的節點。</p>
+<pre>
+merge：  A---B---C--------M      M 有兩個 parent，分叉被保留
+              \          /
+               D---E----
+
+rebase： A---B---C---D'---E'     D、E 被重寫成 D'、E'，hash 全部改變
+</pre>
+<p><strong>排查清單：</strong></p>
+<ul>
+  <li>rebase 前先開保命分支：<code>git branch backup/pre-rebase</code>，後悔時不用重抓 repo。</li>
+  <li>解完衝突要 <code>git add</code> 再 <code>git rebase --continue</code>；<strong>不要</strong>在 rebase 中途 commit。</li>
+  <li>想整個放棄：<code>git rebase --abort</code>；merge 則是 <code>git merge --abort</code>。兩者不能互換。</li>
+  <li><strong>已推上共享分支的 commit 絕不 rebase</strong>，否則每個人都得處理被改寫的歷史。</li>
+  <li>同一段衝突反覆出現時開 <code>git rerere</code>，讓 Git 記住你上次怎麼解的。</li>
+</ul>
+
+<h2>5. 適用與不適用邊界</h2>
+
+<p>分支策略沒有「最佳實踐」，只有「配合團隊規模與發佈節奏」。個人網站產線要的是<strong>低儀式、快回饋</strong>；多人協作要的是<strong>可審查、可追溯</strong>。把兩者的規則互換，就會得到「一個人搞得像跨國團隊」或「十個人共用一條 main 互相蓋台」這兩種災難。</p>
+
+<p><strong>個人網站／單人產線：</strong>採主幹開發（trunk-based）。<code>main</code> 即部署分支，功能用短命分支 <code>feat/*</code> 開發，完成後 rebase 到 <code>main</code> 頂端再合併（或直接 fast-forward），保持線性歷史、讓每次部署對得上一個 commit。不需要 <code>develop</code>、<code>release/*</code>、<code>hotfix/*</code> 這套 GitFlow 儀式——那是為了同時維護多個版本才存在的成本。</p>
+
+<p><strong>多人協作：</strong><code>main</code> 設保護規則，一律走 Pull Request；合併用 <code>merge --no-ff</code> 保留「這是一組功能」的歷史脈絡，讓 review 與 revert 有明確的單位。只有在真的有版本節奏（例如對外釋出 v1、v2 並行維護）時，才引入 <code>release/*</code> 與 <code>hotfix/*</code> 長期分支。</p>
+
+<div class="callout"><strong>決策邊界：</strong>當你能一句話說出「這條分支要合回哪裡、由誰合、合完誰會被影響」時，這個分支策略就是適用的；說不出來，就代表分支切得太細或太多。具體判準如下——<strong>該用分支＋PR</strong>：改動會影響部署、需要他人看過、或你想保留「為什麼這樣改」的討論紀錄。<strong>不該用分支</strong>：只是改錯字、調參數、跑一次格式化，這種改動開分支只增加合併成本，直接在主幹上做。<strong>該用 rebase</strong>：整理自己尚未推送的本地 commit、把 feature 分支對齊主幹。<strong>不該用 rebase</strong>：分支已推送且有人在上面工作、或你需要保留的真實分叉（例如長期維護的舊版）。<strong>最後一條硬邊界</strong>：Git 是版本控制，不是備份與同步工具——需要「每半小時自動存一份」請用 Time Machine 或雲端備份；需要同步大型二進位檔請上 Git LFS。把 Git 當資料夾複製在用，之後所有的分支迷路與衝突地獄，都只是這個誤解的利息。</div>
+<h2>參考來源</h2>
+<ul class="refs"><li><a href="https://git-scm.com/book/zh-tw/v2" target="_blank" rel="noopener">https://git-scm.com/book/zh-tw/v2</a></li><li><a href="https://git-scm.com/docs/git-merge" target="_blank" rel="noopener">https://git-scm.com/docs/git-merge</a></li></ul>
+<p>以上來源僅做技術定義與規格核對，正文場景、對照表與產線腳本皆為原創重寫。</p>
+<div class="nav-next"><span><a href="./">← 返回系列目錄</a></span><span><a href="./lesson-2.html">下一課：第 2 課：回滾救命指南——reset、revert、restore 的差別，弄錯一次就救不回來 →</a></span></div>
+</main>
+<footer>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+<p style="margin-top:10px;">雅寶圖書館 · library.ahpal.com · 深度原創教學</p>
+</footer>
+</body>
+</html>

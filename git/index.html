@@ -1,13 +1,71 @@
-﻿<!doctype html><html lang="zh-Hant"><head>
-<!-- Google AdSense 自動廣告 -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348" crossorigin="anonymous"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Git 深度教學 | 雅寶圖書館</title>
-<meta name="description" content="Git 深度教學：備份、回滾、衝突、Pages 部署，一套流程走到底。">
+<meta name="description" content="Git 深度教學：備份、回滾、衝突、Pages 部署，一套靜態站產線版本控制流程走到底。">
 <link rel="canonical" href="https://library.ahpal.com/git/">
-<style>body{font-family:system-ui,"Microsoft JhengHei",sans-serif;margin:0}header{background:#005A9C;padding:14px 20px}header a{color:#fff;text-decoration:none;margin-right:18px}.wrap{max-width:900px;margin:0 auto;padding:28px 20px}.card{border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin:14px 0}a{color:#005A9C}</style></head><body>
-<header><a href="../">圖書館首頁</a><a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://wiki.ahpal.com/">百科</a></header>
-<div class="wrap"><h1>Git 深度教學</h1><p>第二批。備份、回滾、衝突、Pages 部署，一套流程走到底，改壞了能回來。</p>
-<div class="card"><h2>第 1 課：Git 不是備份資料夾</h2><p>工作區、暫存區、儲存庫。為什麼直接複製資料夾備份，遲早會出事。</p><p>狀態：待寫</p></div>
-<div class="card"><h2>第 2 課：commit、回滾、分支</h2><p>commit 怎麼寫才看得懂，改壞了怎麼用 reset / revert 回來，分支怎麼不打架。</p><p>狀態：待寫</p></div>
-<div class="card"><h2>第 3 課：推到 GitHub + 部署到 Pages</h2><p>remote、push、pull、衝突解法，推上去怎麼變成 library.ahpal.com。</p><p>狀態：待寫</p></div>
-<h2>產線</h2><p>寫法：你貼 2-3 個來源 URL → 我寫 <code>comparison.md</code> 給你批 → 你批了，我再寫正文 HTML。來源只對照，不抄。</p></div></body></html>
+<style>
+body{font-family:system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;margin:0;line-height:1.8;color:#1f2937;background:#fff}
+header{background:#005A9C;padding:14px 20px}
+header a{color:#fff;text-decoration:none;margin-right:18px;font-weight:600}
+.crumb{max-width:880px;margin:0 auto;padding:16px 20px 0;font-size:14px}
+.crumb a{color:#005A9C}
+.wrap{max-width:880px;margin:0 auto;padding:10px 20px 40px}
+h1{font-size:30px}
+.card{border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px;margin:16px 0}
+.card.done{border-left:5px solid #22C55E}
+.card.pending{border-left:5px solid #94a3b8;background:#f8fafc}
+.card h2{margin:0 0 8px;font-size:20px}
+.card h2 a{color:#005A9C;text-decoration:none}
+.status-ok{color:#15803d;font-weight:600;margin-bottom:0}
+.status-wait{color:#64748b;margin-bottom:0}
+a{color:#005A9C}
+footer{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-size:14px;color:#64748b}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+<header>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+</header>
+<div class="crumb"><a href="../">圖書館首頁</a> &gt; Git 深度教學</div>
+<main class="wrap">
+<h1>📗 Git 深度教學</h1>
+<p>備份、回滾、衝突、Pages 部署，一套靜態站產線版本控制流程走到底。</p>
+<p><strong>系列進度：</strong>已上線 1 / 5 課。</p>
+<div class="card done">
+<h2><a href="./lesson-1.html">第 1 課：Git 不是資料夾複製——commit、branch、merge 的真正運作方式</a></h2>
+<p>把 Git 當成手動備份存檔，結果分支開到迷路、每次合併都解衝突解到想重抓整個 repo。</p>
+<p class="status-ok">✅ 已上線 · <a href="./lesson-1.html">閱讀完整長文 →</a></p>
+</div>
+<div class="card pending">
+<h2>第 2 課：回滾救命指南——reset、revert、restore 的差別，弄錯一次就救不回來</h2>
+<p>推錯檔案或改壞產線腳本想退回上一版，結果誤下 git reset --hard 把未存檔心血全砍光。</p>
+<p class="status-wait">⏳ 排程建置中</p>
+</div>
+<div class="card pending">
+<h2>第 3 課：衝突拆解實戰——看懂衝突標記與自動化產線的防衝突守則</h2>
+<p>一執行 git pull 或 merge 就跳出 CONFLICT，不知道該留哪邊，直接暴力覆蓋導致程式碼倒退。</p>
+<p class="status-wait">⏳ 排程建置中</p>
+</div>
+<div class="card pending">
+<h2>第 4 課：Cloudflare Pages 部署全流程——為什麼 git push 成功了網站卻沒更新</h2>
+<p>終端機顯示 git push 成功，但開網頁還是舊版、或 Cloudflare Pages 亮紅燈卻找不到原因。</p>
+<p class="status-wait">⏳ 排程建置中</p>
+</div>
+<div class="card pending">
+<h2>第 5 課：大倉瘦身與忽略規則——.gitignore 與 20,000 檔上限管理實務</h2>
+<p>把備份檔、快取檔、測試輸出全推進 Git，導致 repo 肥大、推送變慢甚至逼近 Pages 檔案上限。</p>
+<p class="status-wait">⏳ 排程建置中</p>
+</div>
+
+</main>
+<footer>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+<p style="margin-top:10px;">雅寶圖書館 · library.ahpal.com · 深度原創教學</p>
+</footer>
+</body>
+</html>
