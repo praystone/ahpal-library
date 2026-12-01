@@ -175,3 +175,7 @@ scripts/*.md
 
 # 垃圾桶（舊版腳本，不要推上 GitHub）
 META-gab-垃圾桶/
+*.adsense-bak
+*.bak_adsense
+__pycache__/
+1111*
