@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 6 課：模組與函式——為什麼腳本越寫越長，該怎麼拆成可維護的產線工具 | 雅寶圖書館</title>
+<meta name="description" content="第 6 課：模組與函式——為什麼腳本越寫越長，該怎麼拆成可維護的產線工具：一支腳本寫超過 1500 行，改一個共用功能就要全檔搜尋替換，一改就連環爆。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。">
+<link rel="canonical" href="https://library.ahpal.com/powershell/lesson-6.html">
+<style>
+body{font-family:system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;margin:0;line-height:1.9;color:#1f2937;background:#fff}
+header{background:#005A9C;padding:14px 20px}
+header a{color:#fff;text-decoration:none;margin-right:18px;font-weight:600}
+header a:hover{text-decoration:underline}
+.crumb{max-width:880px;margin:0 auto;padding:16px 20px 0;font-size:14px}
+.crumb a{color:#005A9C}
+.wrap{max-width:880px;margin:0 auto;padding:10px 20px 40px}
+h1{font-size:30px;line-height:1.35}
+h2{margin-top:38px;border-left:5px solid #FF8A00;padding-left:12px}
+h3{margin-top:26px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.6}
+code{font-family:Consolas,"Microsoft JhengHei",monospace}
+p code,li code,td code{background:#f1f5f9;padding:2px 6px;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #e5e7eb;padding:9px;text-align:left;vertical-align:top}
+th{background:#f8fafc}
+.callout{background:#FFF7ED;border:1px solid #FDBA74;border-left:5px solid #FF8A00;padding:14px 18px;border-radius:10px;margin:16px 0}
+.warn{background:#FEF2F2;border:1px solid #FECACA;border-left:5px solid #EF4444;padding:14px 18px;border-radius:10px;margin:16px 0}
+.ok{background:#F0FDF4;border:1px solid #BBF7D0;border-left:5px solid #22C55E;padding:14px 18px;border-radius:10px;margin:16px 0}
+.nav-next{display:flex;justify-content:space-between;gap:12px;margin-top:36px;padding-top:18px;border-top:1px solid #e5e7eb}
+.nav-next a{color:#005A9C;font-weight:600}
+.refs{font-size:15px}
+.refs li{margin:8px 0}
+footer{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-size:14px;color:#64748b}
+footer a{color:#005A9C;margin:0 8px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+<header>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+</header>
+<div class="crumb"><a href="../">圖書館首頁</a> &gt; <a href="./">PowerShell 深度教學</a> &gt; 第 6 課</div>
+<main class="wrap">
+<h1>第 6 課：模組與函式——為什麼腳本越寫越長，該怎麼拆成可維護的產線工具</h1>
+<h2>開頭痛點：為什麼照直覺做會出事</h2>
+<p>一支腳本從 200 行長到 1500 行，通常不是因為需求變複雜，而是因為「先求能跑」：共用功能被複製貼上到第 3 支、第 4 支腳本，日期處理、路徑組法、API 呼叫各有一份「幾乎一樣」的版本。某天要改一個共用邏輯，你只能全檔搜尋取代，運氣好改完沒事，運氣不好就是連環爆——某支腳本剛好依賴舊行為、某支腳本剛好傳了字串進去而新版本要的是物件、某支腳本剛好靠全域變數傳值，於是你改 A 壞 B，修 B 又炸 C。</p>
+<p>根本原因不是「腳本太長」，而是<strong>沒有介面邊界</strong>。函式沒有參數型別驗證，錯誤型別要傳到函式深處才會爆；共用邏輯散落在同一支檔案裡，誰是公開的、誰是內部實作，完全看不出來；狀態用 <code>$script:</code> 或 <code>$env:</code> 隨手傳來傳去，依賴關係藏在暗處。這一課要做的，就是把「一支什麼都做的腳本」拆成一條有規格的產線：參數是規格書、模組是機台、<code>Export-ModuleMember</code> 是出貨口、作用域是廠區界線。</p>
+<h2>核心觀念對照表</h2>
+<table>
+<tr><th>比較維度</th><th>常見誤區做法</th><th>正確產線做法</th><th>關鍵結論</th></tr>
+<tr><td>參數契約</td><td>不用 <code>param()</code>，在函式內用 <code>if</code> 檢查 <code>$args</code></td><td><code>param()</code> 宣告型別，加上 <code>[Parameter(Mandatory)]</code>、<code>[ValidateSet()]</code>、<code>[ValidateRange()]</code></td><td>驗證發生在呼叫當下，錯誤不會拖到三層之後才爆</td></tr>
+<tr><td>共用邏輯</td><td>同一段程式碼複製到多支腳本，各改各的</td><td>抽成 <code>.psm1</code> 的私有函式，只匯出必要項目</td><td>改一處、全部生效，回歸範圍可控</td></tr>
+<tr><td>公開介面</td><td>模組內所有函式自動曝光，連內部輔助函式都被呼叫</td><td>用 <code>Export-ModuleMember</code> 白名單，manifest 再寫 <code>FunctionsToExport</code></td><td>公開面越小，改版越不會踩到別人</td></tr>
+<tr><td>除錯資訊</td><td><code>Write-Host</code> 印滿畫面，產線輸出被雜訊淹沒</td><td><code>[CmdletBinding()]</code> 進階函式 + <code>Write-Verbose</code>，要排查時才加 <code>-Verbose</code></td><td>平時安靜、需要時有路可查</td></tr>
+<tr><td>作用域</td><td>把 <code>$script:</code>、<code>$env:</code> 當成跨函式傳遞通道</td><td>參數進、物件出；狀態由呼叫端持有並顯式傳入</td><td>依賴看得見，函式才測得動</td></tr>
+<tr><td>拆檔時機</td><td>憑感覺拆，一支腳本拆成二十個小檔互相匯入</td><td>以「被重用次數、是否需要單獨測試、是否需要版號」為門檻</td><td>沒有重用就別拆，先把函式邊界整理乾淨</td></tr>
+<tr><td>路徑相依</td><td>相對路徑依賴呼叫者當下所在目錄</td><td>模組內一律用 <code>$PSScriptRoot</code> 組絕對路徑</td><td>從哪個目錄呼叫結果都一致</td></tr>
+</table>
+<h2>1. 核心原理與機制拆解</h2>
+<p><strong>參數繫結就是你的規格書。</strong>PowerShell 在呼叫函式的瞬間就會進行參數繫結：先做型別轉換，再跑驗證屬性。寫 <code>[string]$Path</code>，傳陣列進來會被轉成字串；寫 <code>[int]$Top</code>，傳 <code>'abc'</code> 會直接拋出轉換錯誤。再加上 <code>[ValidateSet('Summary','Detail')]</code> 與 <code>[ValidateRange(1,1000)]</code>，不合法的值根本進不到函式本體，這是「fail fast」最便宜的實作方式。</p>
+<p><strong><code>[CmdletBinding()]</code> 把函式升級成進階函式。</strong>加上它之後，函式自動獲得 <code>-Verbose</code>、<code>-ErrorAction</code>、<code>-WarningAction</code>、<code>-WhatIf</code>、<code>-Confirm</code> 等通用參數，並且可以使用 <code>begin</code>／<code>process</code>／<code>end</code> 三段式區塊，正式支援管線輸入。<code>Write-Verbose</code> 的訊息只有在 <code>-Verbose</code> 或 <code>$VerbosePreference</code> 開啟時才輸出，這正是產線腳本該有的行為：預設安靜，需要時才打開。</p>
+<p><strong>模組是「載入一次、共用執行個體」的容器。</strong><code>.psm1</code> 是模組主體，<code>Import-Module</code> 時整份檔案會被執行一次，函式定義進入模組的工作階段狀態（module session state）。沒有寫 <code>Export-ModuleMember</code> 時，模組內所有函式預設都會被匯出；一旦你寫了 <code>Export-ModuleMember</code>，匯出清單就完全以它為準——這是把「內部輔助函式」藏起來的關鍵開關。私有函式仍然可以被模組內的公開函式呼叫，只是模組外看不到、也呼叫不到。</p>
+<p><strong>作用域是三層不同的廠區。</strong>函式內宣告的變數是<strong>區域（Local）</strong>，函式結束就消失；<code>$script:</code> 是<strong>腳本或模組層級</strong>，在同一個模組執行個體內共用，適合放模組初始化後不變的常數，不適合放會隨呼叫次數漂移的狀態；<code>$env:</code> 是<strong>行程（Process）層級</strong>的環境變數，會被同一個行程中的其他程式碼看到、也會被啟動的子行程繼承，但它不會自動寫回使用者或系統設定。三者的邊界很清楚：能用參數傳的就用參數傳，能回傳物件的就回傳物件，<code>$script:</code> 與 <code>$env:</code> 只在「真的需要跨呼叫共享」時才登場。</p>
+<h2>2. 實務細節與常見誤區</h2>
+<p><strong>誤區一：<code>param()</code> 位置放錯。</strong><code>param()</code> 必須是函式主體的第一個敘述（註解與屬性除外），放在 <code>Write-Host</code> 之後就完全不生效，函式會變成吃 <code>$args</code> 的傳統函式，所有型別驗證形同虛設。同理，<code>[CmdletBinding()]</code> 必須寫在 <code>param()</code> 之前。</p>
+<p><strong>誤區二：寫了 <code>Export-ModuleMember</code> 卻放錯位置。</strong>它是執行時期的 Cmdlet，必須在被匯出的函式「定義完成之後」呼叫，慣例是放在 <code>.psm1</code> 最末尾。放在檔案開頭，函式都還沒定義，匯出清單自然是空的，模組匯入後叫什麼都找不到。</p>
+<p><strong>誤區三：把 <code>$script:</code> 當全域垃圾桶。</strong>模組內的 <code>$script:</code> 是「該模組執行個體」的狀態。同一個模組被匯入兩次（例如不同路徑、不同版本），會是兩個互不相干的執行個體，狀態不共享；而函式與函式之間靠 <code>$script:</code> 傳值，會讓呼叫順序變成一種隱形契約，單元測試幾乎無法撰寫。</p>
+<p><strong>誤區四：用 <code>$env:</code> 存執行期狀態。</strong><code>$env:TEMP</code>、<code>$env:COMPUTERNAME</code> 這類「讀取環境事實」是正確用法；但把自己的進度、旗標寫進 <code>$env:</code>，等於在行程層級開了一個誰都能改的全域欄位，而且腳本結束後殘留與否取決於行程邊界，行為難以預期。</p>
+<p><strong>誤區五：模組內用相對路徑。</strong>模組被匯入後，呼叫者的當前目錄可能是任何地方。任何 <code>.\config.json</code> 都會指向錯誤位置，務必用 <code>$PSScriptRoot</code> 組出絕對路徑。</p>
+<p><strong>什麼時候該拆？</strong>出現以下任一條件再拆：同一段邏輯被第 3 支腳本用到；需要單獨對它寫 Pester 測試；需要版號與變更紀錄；需要對其他同事發布。相反地，一次性的遷移腳本、只跑一次的報表、少於 300 行且無重用，留在單檔反而最穩——拆成模組要付匯入路徑、manifest 維護、載入順序的成本，沒有對應收益就是負債。</p>
+<h2>3. 完整可複製執行的實戰腳本</h2>
+<p>說明：這段腳本會在目前目錄下建立 <code>modules\LabTools</code> 模組（含 <code>.psm1</code> 與 <code>.psd1</code>），把共用邏輯集中成私有函式 <code>ConvertTo-NormalizedPath</code>，只公開 <code>Get-LabReport</code> 與 <code>Test-LabPrereq</code>，最後用一連串呼叫驗證參數驗證、匯出介面與作用域行為。執行環境需求：Windows PowerShell 5.1 或 PowerShell 7 以上，對目前目錄有寫入權限。</p>
+<pre><code># 檔名：Build-LabTools.ps1
+[CmdletBinding()]
+param(
+    [ValidateNotNullOrEmpty()]
+    [string]$ModuleRoot = (Join-Path -Path (Get-Location).Path -ChildPath 'modules')
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+$modulePath = Join-Path -Path $ModuleRoot -ChildPath 'LabTools'
+if (-not (Test-Path -LiteralPath $modulePath)) {
+    New-Item -Path $modulePath -ItemType Directory -Force | Out-Null
+}
+---------- 1. 產生模組主體 .psm1 ----------
+$psm1 = @'
+Set-StrictMode -Version Latest
+私有函式：不對外匯出，只給模組內部使用
+function ConvertTo-NormalizedPath {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [ValidateNotNullOrEmpty()]
+        [string]$Path
+    )
+    return [System.IO.Path]::GetFullPath($Path)
+}
+
+function Get-LabReport {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory, ValueFromPipeline)]
+        [ValidateNotNullOrEmpty()]
+        [string[]]$Path,
+
+        [ValidateSet('Summary', 'Detail')]
+        [string]$Mode = 'Summary',
+
+        [ValidateRange(1, 1000)]
+        [int]$Top = 10
+    )
+    begin {
+        Write-Verbose "Get-LabReport 啟動：Mode=$Mode，Top=$Top"
+        $collected = [System.Collections.Generic.List[object]]::new()
+    }
+    process {
+        foreach ($item in $Path) {
+            $full = ConvertTo-NormalizedPath -Path $item
+            $exists = Test-Path -LiteralPath $full -PathType Leaf
+            $bytes = 0
+            if ($exists) {
+                $bytes = (Get-Item -LiteralPath $full).Length
+            }
+            $collected.Add([pscustomobject]@{
+                Path   = $full
+                Exists = $exists
+                Bytes  = $bytes
+            })
+        }
+    }
+    end {
+        if ($Mode -eq 'Summary') {
+            [pscustomobject]@{
+                Mode      = 'Summary'
+                Total     = $collected.Count
+                Missing   = @($collected | Where-Object { -not $_.Exists }).Count
+                TotalSize = ($collected | Measure-Object -Property Bytes -Sum).Sum
+            }
+        }
+        else {
+            $collected |
+                Sort-Object -Property Bytes -Descending |
+                Select-Object -First $Top
+        }
+    }
+}
+
+function Test-LabPrereq {
+    [CmdletBinding()]
+    param(
+        [ValidateRange(5, 7)]
+        [int]$MinimumMajorVersion = 5
+    )
+    [pscustomobject]@{
+        Ok           = ($PSVersionTable.PSVersion.Major -ge $MinimumMajorVersion)
+        PSVersion    = $PSVersionTable.PSVersion.ToString()
+        RequireMajor = $MinimumMajorVersion
+    }
+}
+必須放在所有函式定義之後：白名單匯出，私有函式不外流
+Export-ModuleMember -Function Get-LabReport, Test-LabPrereq
+'@
+
+$psm1Path = Join-Path $modulePath 'LabTools.psm1'
+Set-Content -LiteralPath $psm1Path -Value $psm1 -Encoding UTF8
+---------- 2. 產生模組資訊清單 .psd1 ----------
+$psd1 = @'
+@{
+    RootModule        = 'LabTools.psm1'
+    ModuleVersion     = '1.0.0'
+    GUID              = 'b3f1c2d4-5e6a-4b7c-8d9e-0f1a2b3c4d5e'
+    Author            = 'Lab'
+    Description       = '第 6 課示範模組：函式、模組與作用域'
+    PowerShellVersion = '5.1'
+    FunctionsToExport = @('Get-LabReport', 'Test-LabPrereq')
+    CmdletsToExport   = @()
+    VariablesToExport = @()
+    AliasesToExport   = @()
+}
+'@
+
+$psd1Path = Join-Path $modulePath 'LabTools.psd1'
+Set-Content -LiteralPath $psd1Path -Value $psd1 -Encoding UTF8
+---------- 3. 匯入並驗證公開介面 ----------
+Import-Module -Name $psd1Path -Force -Verbose
+
+Write-Host "=== 模組匯出的函式 ==="
+Get-Command -Module LabTools | Select-Object -ExpandProperty Name
+
+Write-Host "=== 私有函式不應被找到 ==="
+if (Get-Command -Name ConvertTo-NormalizedPath -ErrorAction SilentlyContinue) {
+    Write-Host '失敗：私有函式外流了'
+}
+else {
+    Write-Host '正確：ConvertTo-NormalizedPath 未匯出'
+}
+---------- 4. 準備測試資料（$env:TEMP 是合法的環境變數讀取） ----------
+$tempDir = Join-Path -Path $env:TEMP -ChildPath ('labtools-' + [guid]::NewGuid().ToString('N'))
+New-Item -Path $tempDir -ItemType Directory -Force | Out-Null
+Set-Content -LiteralPath (Join-Path $tempDir 'a.log') -Value ('x' * 120)
+Set-Content -LiteralPath (Join-Path $tempDir 'b.log') -Value ('y' * 40)
+
+$targets = @(
+    (Join-Path $tempDir 'a.log'),
+    (Join-Path $tempDir 'b.log'),
+    (Join-Path $tempDir 'missing.log')
+)
+
+Write-Host "=== 摘要模式 ==="
+$summary = Get-LabReport -Path $targets -Mode Summary
+$summary | Format-List
+
+Write-Host "=== 明細模式（只取前 1 筆） ==="
+Get-LabReport -Path $targets -Mode Detail -Top 1 | Format-Table -AutoSize
+
+Write-Host "=== 管線輸入 ==="
+$targets | Get-LabReport -Mode Summary | Format-List
+---------- 5. 驗證參數型別把關 ----------
+Write-Host "=== ValidateSet 攔截 ==="
+try {
+    Get-LabReport -Path $targets -Mode 'Unknown' -ErrorAction Stop
+}
+catch {
+    Write-Host ('已攔截：' + $_.Exception.GetType().Name)
+}
+
+Write-Host "=== ValidateRange 攔截 ==="
+try {
+    Get-LabReport -Path $targets -Top 0 -ErrorAction Stop
+}
+catch {
+    Write-Host</code></pre>
+
+<h2>4. 常見踩雷與排查清單</h2>
+
+<h3>坑 1：param() 什麼都沒驗，髒資料一路流到產線</h3>
+<p>最常見的起手式是 <code>function Get-OldLog { param($Path, $Days) ... }</code>——沒有型別、沒有 <code>[Parameter(Mandatory)]</code>、沒有範圍限制。PowerShell 的型別轉換是「安靜地幫你轉」，字串 <code>"7"</code> 和整數 <code>7</code> 都能當天數，<code>$null</code> 被 <code>[string]</code> 一轉就變成空字串，於是 <code>Test-Path ""</code> 回 false，錯誤訊息卻指向三層之後的 <code>Get-ChildItem</code>，你會花半小時追一個其實在入口就該擋掉的問題。更隱蔽的是 <code>[ValidateSet]</code> 預設不分大小寫、<code>[ValidatePattern]</code> 是整串比對而非部分比對，兩者行為都和直覺有落差。</p>
+<p>加上 <code>[CmdletBinding()]</code> 之後，函式就升級成進階函式，才拿得到 <code>-Verbose</code>、<code>-ErrorAction</code>、<code>$PSCmdlet</code> 與 <code>$PSBoundParameters</code>。沒有它，你在函式裡寫 <code>Write-Verbose</code> 永遠不會輸出，除錯時等於兩眼一抹黑。驗證寫在入口，比在函式深處補 if 判斷便宜十倍：</p>
+<pre><code>function Get-OldLog {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [ValidateNotNullOrEmpty()]
+        [string]$Path,
+
+        [ValidateRange(1, 365)]
+        [int]$Days = 30,
+
+        [ValidateSet('Info', 'Warn', 'Error')]
+        [string]$Level = 'Info'
+    )
+
+    Write-Verbose "掃描 $Path，保留 $Days 天，等級 $Level"
+這裡開始才是真正的邏輯
+}</code></pre>
+<p>排查動作：<code>Get-Help Get-OldLog -Full</code> 看參數說明是否完整；在函式開頭印 <code>$PSBoundParameters | Format-Table</code>，確認呼叫端實際傳進來的是什麼型別；不確定轉換結果時用 <code>$Path.GetType().FullName</code> 直接看。若排程工作會在無人值守的環境呼叫，還要確認 <code>Mandatory</code> 參數沒有漏傳，否則工作在半夜直接失敗，而你只看得到一行沒頭沒尾的提示。</p>
+
+<h3>坑 2：忘了 Export-ModuleMember，內部 helper 變成公開介面</h3>
+<p><code>.psm1</code> 裡的函式預設會全部被匯出。很多人埋頭把共用邏輯搬進模組，卻沒寫 <code>Export-ModuleMember</code>，於是 <code>Invoke-InternalRetry</code>、<code>Convert-PathSafe</code> 這些純內部工具全都出現在 <code>Get-Command -Module CorpTools</code> 的清單裡。當下沒事，三個月後有人直接呼叫它，它的簽名就再也不能改了——你以為在重構私有實作，實際上在破壞公開介面。反向的雷也常見：寫了 <code>Export-ModuleMember -Function Get-DiskReport</code> 卻漏掉另一個該公開的函式，使用者找不到指令，第一反應是「模組沒載入」，而不是「匯出清單漏寫」。</p>
+<p>還有一個高頻陷阱：在 <code>.psm1</code> 最外層直接寫可執行語句（連線資料庫、寫初始化日誌、設定計數器）。<code>Import-Module</code> 時會執行一次，之後每次 <code>Import-Module -Force</code> 重載又跑一次，於是日誌重複、連線洩漏、計數器被歸零。初始化應該包成函式，由呼叫端明確決定何時呼叫。</p>
+<pre><code># CorpTools.psm1
+function Invoke-InternalRetry { param($ScriptBlock) ... }   # 內部用
+function Get-DiskReport      { param([string]$ComputerName) ... }
+function Clear-OldBackup     { param([int]$Days = 30) ... }
+只放行這兩個，其餘一律不出口
+Export-ModuleMember -Function Get-DiskReport, Clear-OldBackup</code></pre>
+<p>排查動作：<code>Get-Command -Module CorpTools</code> 逐一核對匯出清單是否符合預期；<code>Get-Module CorpTools | Select-Object -ExpandProperty ExportedFunctions</code> 確認實際暴露的介面；改完模組後用 <code>Import-Module .\CorpTools.psm1 -Force -Verbose</code> 重載，別在舊工作階段裡測試新程式碼——這是「我這台明明改了卻沒生效」的頭號原因。</p>
+
+<h3>坑 3：把 $script: 當全域、把 $env: 當設定檔</h3>
+<p>函式內的 <code>$x = 1</code> 是區域變數，改不到呼叫者的 <code>$x</code>，這點多數人知道。真正的坑在於：<code>$script:</code> 在 <code>.ps1</code> 裡指的是「這支腳本」，在 <code>.psm1</code> 裡指的卻是「這個模組」——兩者不是同一個範圍。把單檔腳本的寫法原封不動搬進模組，模組裡的 <code>$script:Config</code> 讀到的是模組自己的空值，主腳本設定的那份根本看不到，於是「設定明明有給，函式裡卻是空的」。至於 <code>$env:</code>，它是行程級別的，函式裡改了 <code>$env:TEMP</code> 或 <code>$env:PSModulePath</code> 而忘記還原，同一個行程後面的所有步驟都會歪掉；而且它只在當前行程有效，排程工作跑完就消失，不能拿來當持久設定。</p>
+<p>邊界要記清楚：跨函式傳值用參數；模組內的共享狀態用 <code>$script:</code>，並且在 <code>Import-Module -Force</code> 後預期它會被重置；<code>$env:</code> 只留給「真的要跨行程、跨工具鏈」的設定，例如給子行程的 <code>PATH</code> 或憑證路徑。要讓函式回寫呼叫者的變數，得用 <code>[ref]</code> 或 <code>$PSCmdlet.SessionState.PSVariable.Set()</code>，不要靠猜作用域。</p>
+<pre><code># 錯誤示範：以為改了呼叫者的值，其實只改了區域副本
+function Set-ReportPath {
+    param([string]$NewPath)
+    $ReportPath = $NewPath        # 呼叫端完全沒感覺
+}
+正確：明確回傳，或明確指定範圍
+function Set-ReportPath {
+    param([string]$NewPath)
+    return $NewPath               # 由呼叫端決定要不要指派
+}</code></pre>
+<p>排查動作：<code>Get-Variable -Name ReportPath -Scope 1</code> 往上一層找；在可疑位置印 <code>$MyInvocation.ScriptName</code> 確認自己到底在哪個檔案被執行；測試模組時養成「關掉再開新工作階段」的習慣，避免舊的 <code>$script:</code> 狀態干擾判斷。</p>
+
+<h2>5. 適用與不適用邊界</h2>
+<p>拆模組不是「檔案變多就比較專業」，它換來的是介面穩定性與可測試性，代價是載入順序、版本一致性與多一層除錯距離。判斷訊號很清楚：同一段邏輯被第二支腳本用到、內部 helper 需要被藏起來、要交給別人或排程跨機器引用、單檔超過約 800 到 1500 行、或同一個函式已經被複製貼上第三次——這些出現任兩項，就該抽 <code>.psm1</code>。反之，一次性遷移腳本、還在天天改邏輯的實驗品、只有一支排程在用的工具，留在單檔最快：改完直接跑，不必 <code>Import-Module -Force</code>，不會遇到「我這台會過、那台不會過」的版本錯配。過渡期可以先用 dot-source（<code>. .\lib\Common.ps1</code>）撐著，但要記得它會把函式灌進呼叫者作用域，遲早會撞名。</p>
+<div class="callout"><strong>決策邊界：</strong>需要被兩支以上腳本共用、需要控制公開介面、需要獨立版本與測試，就抽成 <code>.psm1</code> 並用 <code>Export-ModuleMember</code> 明列出口；只有一支腳本在用、邏輯還在劇烈變動、或拆了之後每次除錯都要處理重載與載入順序，就留在單檔，先把 <code>param()</code> 驗證與 <code>[CmdletBinding()]</code> 補齊。設定值跨行程才用 <code>$env:</code>，模組內共享狀態才用 <code>$script:</code>，其餘一律走參數——邊界畫錯，拆得再漂亮也只是把 1500 行的混亂分散成五個資料夾的混亂。</div>
+<h2>參考來源</h2>
+<ul class="refs"><li><a href="https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_functions" target="_blank" rel="noopener">https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_functions</a></li><li><a href="https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_modules" target="_blank" rel="noopener">https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.core/about/about_modules</a></li></ul>
+<p>以上來源僅做技術定義與規格核對，正文場景、對照表與產線腳本皆為原創重寫。</p>
+<div class="nav-next"><span><a href="./lesson-5.html">← 上一課：第 5 課：字串與跳脫——雙引號、單引號、here-string 的差別，為什麼路徑與 HTML 永遠拼錯</a></span><span><a href="./">本系列已完結 · 返回目錄 →</a></span></div>
+</main>
+<footer>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+<p style="margin-top:10px;">雅寶圖書館 · library.ahpal.com · 深度原創教學</p>
+</footer>
+</body>
+</html>

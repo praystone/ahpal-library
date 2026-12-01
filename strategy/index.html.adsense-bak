@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>站長策略 | 雅寶圖書館</title>
+<meta name="description" content="站長策略：工具箱 + 百科 + 圖書館怎麼分工，怎麼過 AdSense / GSC。">
+<link rel="canonical" href="https://library.ahpal.com/strategy/">
+<style>body{font-family:system-ui,"Microsoft JhengHei",sans-serif;margin:0}header{background:#005A9C;padding:14px 20px}header a{color:#fff;text-decoration:none;margin-right:18px}.wrap{max-width:900px;margin:0 auto;padding:28px 20px}.card{border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin:14px 0}a{color:#005A9C}</style></head><body>
+<header><a href="../">圖書館首頁</a><a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://wiki.ahpal.com/">百科</a></header>
+<div class="wrap"><h1>站長策略</h1><p>第三批。工具箱 + 百科 + 圖書館怎麼分工，怎麼過 AdSense / GSC，不互相吃容量。</p>
+<div class="card"><h2>第 1 課：八個站怎麼串成一個家</h2><p>首站、工具箱、百科、圖書館、論壇各自負責什麼，導覽怎麼串才不亂。</p><p>狀態：待寫</p></div>
+<div class="card"><h2>第 2 課：原創 vs 批次，怎麼配</h2><p>批次 AI 內容的塑膠味怎麼去，原創手寫內容放哪裡才有價值。</p><p>狀態：待寫</p></div>
+<div class="card"><h2>第 3 課：AdSense / GSC 怎麼過</h2><p>靜態導覽、canonical、sitemap、原創長文，審核要看的其實就這幾件。</p><p>狀態：待寫</p></div>
+<h2>產線</h2><p>寫法：你貼 2-3 個來源 URL → 我寫 <code>comparison.md</code> 給你批 → 你批了，我再寫正文 HTML。來源只對照，不抄。</p></div></body></html>

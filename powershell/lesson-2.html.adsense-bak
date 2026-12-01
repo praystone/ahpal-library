@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 2 課：檔案、備份、回滾——Copy-Item 與 robocopy 的差別，什麼時候用哪個 | 雅寶圖書館</title>
+<meta name="description" content="第 2 課：檔案、備份、回滾——Copy-Item 與 robocopy 的差別，什麼時候用哪個：備份腳本寫了，但跑完發現目標檔案莫名消失、或是跑到一半斷掉導致整個資料夾被覆蓋。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。">
+<link rel="canonical" href="https://library.ahpal.com/powershell/lesson-2.html">
+<style>
+body{font-family:system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;margin:0;line-height:1.9;color:#1f2937;background:#fff}
+header{background:#005A9C;padding:14px 20px}
+header a{color:#fff;text-decoration:none;margin-right:18px;font-weight:600}
+header a:hover{text-decoration:underline}
+.crumb{max-width:880px;margin:0 auto;padding:16px 20px 0;font-size:14px}
+.crumb a{color:#005A9C}
+.wrap{max-width:880px;margin:0 auto;padding:10px 20px 40px}
+h1{font-size:30px;line-height:1.35}
+h2{margin-top:38px;border-left:5px solid #FF8A00;padding-left:12px}
+h3{margin-top:26px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.6}
+code{font-family:Consolas,"Microsoft JhengHei",monospace}
+p code,li code,td code{background:#f1f5f9;padding:2px 6px;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #e5e7eb;padding:9px;text-align:left;vertical-align:top}
+th{background:#f8fafc}
+.callout{background:#FFF7ED;border:1px solid #FDBA74;border-left:5px solid #FF8A00;padding:14px 18px;border-radius:10px;margin:16px 0}
+.warn{background:#FEF2F2;border:1px solid #FECACA;border-left:5px solid #EF4444;padding:14px 18px;border-radius:10px;margin:16px 0}
+.ok{background:#F0FDF4;border:1px solid #BBF7D0;border-left:5px solid #22C55E;padding:14px 18px;border-radius:10px;margin:16px 0}
+.nav-next{display:flex;justify-content:space-between;gap:12px;margin-top:36px;padding-top:18px;border-top:1px solid #e5e7eb}
+.nav-next a{color:#005A9C;font-weight:600}
+.refs{font-size:15px}
+.refs li{margin:8px 0}
+footer{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-size:14px;color:#64748b}
+footer a{color:#005A9C;margin:0 8px}
+</style>
+</head>
+<body>
+<header>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+</header>
+<div class="crumb"><a href="../">圖書館首頁</a> &gt; <a href="./">PowerShell 深度教學</a> &gt; 第 2 課</div>
+<main class="wrap">
+<h1>第 2 課：檔案、備份、回滾——Copy-Item 與 robocopy 的差別，什麼時候用哪個</h1>
+<h2>開頭痛點：為什麼照直覺做會出事</h2>
+<p>多數人第一次寫備份腳本，直觉就是「把來源複製到目標」，於是寫出 <code>Copy-Item -Path C:\Data\* -Destination D:\Backup -Recurse -Force</code>，測試時看到檔案出現就收工。上線兩週後才發現：目標資料夾裡有一批舊版檔案不見了、某次網路斷線後目標只剩一半、更慘的是有人把 <code>/MIR</code> 加進排程，結果來源路徑打錯指到一個空資料夾，執行完目標端整批備份被清空。</p>
+<p>這些災難不是「複製指令寫錯」，而是三個沒有被分開處理的問題被混在一起：<strong>複製範圍</strong>（要同步還是只增不減）、<strong>覆蓋策略</strong>（目標端多出來的檔案該留還是該刪）、<strong>完整性驗證</strong>（複製完憑什麼說它是對的）。<code>Copy-Item</code> 與 <code>robocopy</code> 在這三件事上的預設行為完全不同，選錯工具再補 <code>-Force</code>，等於把安全網拆掉還加速前進。本課先把機制拆開，再給一支自帶安全閘門、可 dry run、可驗證的腳本。</p>
+
+<h2>核心觀念對照表</h2>
+<table>
+  <tr>
+    <th>比較維度</th>
+    <th>常見誤區做法</th>
+    <th>正確產線做法</th>
+    <th>關鍵結論</th>
+  </tr>
+  <tr>
+    <td>複製引擎的選擇</td>
+    <td>不管檔案數量，一律 <code>Copy-Item -Recurse</code> 備份整顆目錄</td>
+    <td>單檔或少量檔案用 <code>Copy-Item</code>；整棵目錄樹、上萬個檔案用 <code>robocopy</code></td>
+    <td><code>Copy-Item</code> 走 PowerShell 物件管線逐項處理，沒有重試、沒有進度、沒有校驗</td>
+  </tr>
+  <tr>
+    <td>目標端多出來的檔案</td>
+    <td>以為 <code>/MIR</code> 只是「完整複製」，比較安全</td>
+    <td>要保留目標端既有檔案用 <code>/E</code>；確定要做镜像同步才用 <code>/MIR</code></td>
+    <td><code>/MIR</code> = <code>/E</code> + <code>/PURGE</code>，會刪掉目標端來源沒有的檔案</td>
+  </tr>
+  <tr>
+    <td>覆蓋行為</td>
+    <td>怕報錯就無腦加 <code>-Force</code></td>
+    <td>先用 dry run 看清楚「會被覆蓋的清單」，確認版本方向再覆蓋</td>
+    <td><code>-Force</code> 是靜默覆蓋，會連唯讀檔一起蓋掉，出事沒有提示</td>
+  </tr>
+  <tr>
+    <td>中斷與失敗</td>
+    <td>跑到一半斷線，直接重跑，目標已半套</td>
+    <td>設定 <code>/R:3 /W:5</code> 限制重試，必要時加 <code>/Z</code> 支援續傳</td>
+    <td>robocopy 預設重試 1,000,000 次、每次等 30 秒，看起來就像「卡死」</td>
+  </tr>
+  <tr>
+    <td>事前確認</td>
+    <td>直接執行，出事再還原</td>
+    <td><code>Copy-Item -WhatIf</code>；<code>robocopy /L</code> 只列不做</td>
+    <td>沒有 dry run 的備份腳本等於沒有安全網</td>
+  </tr>
+  <tr>
+    <td>事後驗證</td>
+    <td>看到「複製完成」或退出碼 0 就收工</td>
+    <td>用 <code>Get-FileHash</code> 逐檔比對來源與目標的 SHA256</td>
+    <td>複製成功 ≠ 內容一致；雜湊相同才叫備份完成</td>
+  </tr>
+  <tr>
+    <td>退出碼判讀</td>
+    <td>在 CI 裡用 <code>if ($LASTEXITCODE)</code> 判斷失敗</td>
+    <td>只把 <code>-ge 8</code> 視為失敗，0–7 屬於正常變更</td>
+    <td>robocopy 的 1、2、3 都代表「有做事」，不是錯誤</td>
+  </tr>
+</table>
+
+<h2>1. 核心原理與機制拆解</h2>
+<p><strong>Copy-Item 的機制：</strong>它是 PowerShell Cmdlet，輸入是 <code>FileSystemInfo</code> 物件，<code>-Recurse</code> 的作用是把目錄展開成子項目後逐項複製，每一項都走一次管線。這造成兩個實務後果：第一，目標資料夾已存在時的行為很容易誤判——<code>Copy-Item C:\Data -Destination D:\Backup -Recurse</code> 若 <code>D:\Backup</code> 已存在，結果會是 <code>D:\Backup\Data\...</code>，多包一層；要「把內容倒進目標」得寫 <code>C:\Data\*</code>。第二，<code>-Force</code> 的語意是「覆蓋現有唯讀/隱藏檔案且不詢問」，它不會刪除目標端多餘的檔案，所以單純用 <code>Copy-Item</code> 不會讓目標檔案消失——會消失，通常是腳本裡另外寫了 <code>Remove-Item</code> 清空目標，或混用了 <code>robocopy /MIR</code>。<code>Copy-Item</code> 沒有內建日誌、重試與校驗，中斷就是留下半套檔案。</p>
+<p><strong>robocopy 的機制：</strong>它是獨立行程，以「目錄樹同步」為單位工作，內建多執行緒、重試等待、日誌與退出碼。<code>/E</code> 表示複製所有子目錄（含空目錄；<code>/S</code> 則不含空目錄），只增不刪。<code>/MIR</code> 是 <code>/E</code> 加 <code>/PURGE</code> 的等價組合，執行完目標端會與來源端「一模一樣」：來源沒有的檔案與目錄，在目標端會被刪除。這就是「跑完目標檔案莫名消失」最常見的成因；若來源路徑打錯、指向一個存在但空的資料夾（例如網路磁碟掛載失敗但掛載點還在），<code>/MIR</code> 會把目標端清空。另一個誤區是退出碼：robocopy 的 0（無變更）、1（有複製）、2（有額外項目被處理）、3（1+2）都屬正常，只有 8 以上才是失敗。</p>
+<p><strong>兩者的本質差異：</strong><code>Copy-Item</code> 回答的是「把這些項目複製過去」，<code>robocopy</code> 回答的是「讓目標端長得跟來源端一樣」。前者沒有「一致性」概念，後者有，而且一致性包含刪除。搞懂這句話，就不會再用 <code>/MIR</code> 做「只增不減」的歸檔備份。</p>
+
+<h2>2. 實務細節與常見誤區</h2>
+<p><strong>誤區一：把 <code>-WhatIf</code> 當成完整 dry run。</strong><code>Copy-Item</code> 支援 <code>-WhatIf</code>，但它只回報「正在執行操作」，不會列出逐檔清單，目錄大時你根本看不出哪個檔案會被覆蓋。要看清單，得自己 <code>Get-ChildItem</code> 枚舉比對，或直接用 <code>robocopy /L</code>。<code>robocopy</code> 不支援 PowerShell 的 <code>-WhatIf</code>，<code>/L</code> 是它唯一的空跑模式；搭配 <code>/MIR /L</code> 時，日誌中標示 <code>*EXTRA File</code> 與 <code>*EXTRA Dir</code> 的項目，就是正式執行時會被刪掉的目標檔案——這份清單必須人工看過。</p>
+<p><strong>誤區二：忽略重試預設值。</strong>robocopy 預設 <code>/R:1000000 /W:30</code>，遇到被鎖定的檔案會重試一百萬次、每次等 30 秒，排程工作看起來像「跑到一半斷掉」其實是卡在重試。產線腳本一律明寫 <code>/R:3 /W:5</code>；跨網路且檔案大時加 <code>/Z</code>（可重啟模式）讓中斷後能續傳。</p>
+<p><strong>誤區三：日誌寫在目標資料夾裡。</strong>把 log 放在備份目標內，下一次 <code>/MIR</code> 會把它當成「來源沒有的額外檔案」刪掉，而且會讓目標端永遠無法與來源一致。日誌應放在目標之外（例如 <code>$env:TEMP\backup-logs</code>），並用 <code>/LOG+</code> 附加而非 <code>/LOG</code> 覆寫，保留歷史。</p>
+<p><strong>誤區四：用退出碼 0 當成功條件。</strong>robocopy 有變更時退出碼是 1，在 CI 或排程中若用「非 0 即失敗」判斷，會把正常備份誤判為失敗。<strong>誤區五：雜湊比對沒做路徑映射。</strong><code>Get-FileHash</code> 只回傳單檔雜湊，必須按「相對路徑」把來源檔對到目標檔再比，並且要單獨處理「目標檔案不存在」的情況，否則會誤報成雜湊不符。另外 <code>-Recurse</code> 遇到 junction 或符號連結可能繞圈，robocopy 端應加 <code>/XJ</code> 排除。</p>
+
+<h2>3. 完整可複製執行的實戰腳本</h2>
+<p>說明這段腳本解決什麼問題、執行環境要求：</p>
+<p>腳本把「備份」拆成四個階段：<strong>前置檢查</strong>（來源存在、來源非空）、<strong>安全閘門</strong>（來源為空時直接中止，避免 <code>/MIR</code> 清空目標）、<strong>dry run 與正式執行</strong>（預設只跑 <code>/L</code>，加 <code>-Execute</code> 才真的寫入）、<strong>事後雜湊驗證</strong>（逐檔 SHA256 比對）。適用於 Windows PowerShell 5.1 或 PowerShell 7，需具備來源讀取與目標寫入權限；<code>robocopy.exe</code> 為 Windows 內建。日誌刻意放在目標資料夾之外，避免被下一次鏡像同步刪除。</p>
+<pre><code>#Requires -Version 5.1
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$Source,
+    [Parameter(Mandatory)][string]$Destination,
+    [switch]$Execute
+)
+
+$ErrorActionPreference = 'Stop'
+1) 前置檢查：來源必須存在且為目錄
+if (-not (Test-Path -LiteralPath $Source -PathType Container)) {
+    throw "來源目錄不存在，中止：$Source"
+}
+$srcRoot = (Get-Item -LiteralPath $Source).FullName.TrimEnd('\')
+
+if (-not (Test-Path -LiteralPath $Destination -PathType Container)) {
+    New-Item -ItemType Directory -Path $Destination -Force | Out-Null
+}
+$dstRoot = (Get-Item -LiteralPath $Destination).</code></pre>
+
+<h2>4. 常見踩雷與排查清單</h2>
+
+<h3>坑 1：Copy-Item 的 -Recurse 與 -Force 不是「備份模式」，而是「照抄＋覆蓋」</h3>
+<p>Copy-Item 的基本用法是 <code>Copy-Item -Path &lt;來源&gt; -Destination &lt;目標&gt;</code>；加上 <code>-Recurse</code> 只代表遞迴複製子目錄，不會幫你清除目標端多出來的舊檔案。真正的陷阱在於路徑語意：<code>Copy-Item C:\Data -Destination D:\Backup -Recurse</code> 與 <code>Copy-Item C:\Data\* -Destination D:\Backup -Recurse</code> 的結果可能不同，前者容易變成 <code>D:\Backup\Data</code>，後者才是把內容倒進 <code>D:\Backup</code>。再加上 <code>-Force</code> 會直接覆蓋唯讀、隱藏或同名的目標檔案，等於拆掉「覆蓋前確認」這道煞車；若腳本後面還有清理邏輯，或 Destination 指錯，就會出現「跑完目標檔案莫名消失」的錯覺。排查時先 <code>Resolve-Path</code> 確認來源與目標，再用 <code>-WhatIf</code> 看實際清單。</p>
+<pre><code># 先看實際會複製什麼，不落地
+Copy-Item -Path 'C:\Data\*' -Destination 'D:\Backup' -Recurse -Force -WhatIf
+確認來源與目標都解析到預期路徑
+Resolve-Path 'C:\Data'
+Resolve-Path 'D:\Backup'</code></pre>
+
+<h3>坑 2：robocopy /E 是「補齊」，/MIR 是「鏡像＋刪除目標端多餘檔」</h3>
+<p><code>robocopy /E</code> 會複製所有子目錄（含空目錄），但不會刪除目標端有、來源端沒有的檔案，適合「只增不減」的累積式備份。<code>/MIR</code> 等於鏡像模式，會讓目標端與來源端一致，來源端沒有的檔案在目標端會被刪掉；這就是為什麼 <code>/MIR</code> 會清掉目標端舊檔，若來源與目標寫反，甚至會直接清空備份碟。要保留歷史版本，不要用 <code>/MIR</code>；要讓兩邊完全一致，才用 <code>/MIR</code>，而且正式跑之前一定先用 <code>/L</code> 做 dry run。</p>
+<pre><code># 只列出動作，不實際複製或刪除
+robocopy 'C:\Data' 'D:\Backup\Data' /MIR /L /NJH /NJS /NP /NDL /NC
+確認無誤再執行；若要保留目標端舊檔，改用 /E 而非 /MIR
+robocopy 'C:\Data' 'D:\Backup\Data' /E /COPY:DAT /R:2 /W:2 /LOG+:D:\Backup\robocopy.log</code></pre>
+
+<h3>坑 3：跑到一半斷掉、沒做驗證，就把「有跑完」當成「備份成功」</h3>
+<p>Copy-Item 或 robocopy 中斷時可能留下半套檔案；若下一次又用 <code>/MIR</code>，會把目標端尚未複製完的狀態當成基準繼續覆蓋或刪除。robocopy 一定要檢查退出碼：0–7 通常代表成功或有可忽略的差異，8 以上代表有檔案或目錄複製失敗；Copy-Item 則要用 <code>try/catch</code> 接住例外。備份後請用 <code>Get-FileHash</code> 比對來源與目標的 SHA256，確認不是「檔案有出現但內容不完整」。排查順序：先 dry run 看清單，再正式複製，最後比對檔數、大小與雜湊；只要有一筆 Missing 或 HashMismatch，就不要宣稱備份成功。</p>
+<pre><code>$src = 'C:\Data'
+$dst = 'D:\Backup\Data'
+備份後比對：以相對路徑配對，逐一比對 SHA256
+$srcFiles = Get-ChildItem -LiteralPath $src -Recurse -File -Force
+$mismatch = foreach ($f in $srcFiles) {
+    $rel = $f.FullName.Substring($src.Length).TrimStart('\')
+    $target = Join-Path $dst $rel
+
+    if (-not (Test-Path -LiteralPath $target)) {
+        [pscustomobject]@{ RelativePath = $rel; Status = 'Missing'; SourceHash = $null; TargetHash = $null }
+        continue
+    }
+
+    $h1 = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash
+    $h2 = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
+
+    if ($h1 -ne $h2) {
+        [pscustomobject]@{ RelativePath = $rel; Status = 'HashMismatch'; SourceHash = $h1; TargetHash = $h2 }
+    }
+}
+
+$mismatch | Format-Table -AutoSize
+robocopy 退出碼檢查：8 以上代表有檔案/目錄複製失敗
+robocopy 'C:\Data' 'D:\Backup\Data' /E /COPY:DAT /R:2 /W:2 /LOG+:D:\Backup\robocopy.log
+if ($LASTEXITCODE -ge 8) { throw "robocopy 失敗，退出碼：$LASTEXITCODE" }</code></pre>
+
+<h2>5. 適用與不適用邊界</h2>
+<div class="callout"><strong>決策邊界：</strong>如果只是少量檔案、同一台機器內複製、需要保留目標端舊檔，或你要在腳本中逐一控制每個檔案，使用 <code>Copy-Item</code> 搭配 <code>-WhatIf</code> 與 <code>try/catch</code> 即可；但它不適合大量檔案、長路徑、需要中斷續傳、重試、日誌與退出碼判定的備份工作。若是資料夾層級的備份，<code>robocopy /E</code> 適合「累積補齊、不刪舊檔」；只有當目標端必須和來源端完全一致、且你已確認可接受刪除目標多餘檔時，才使用 <code>/MIR</code>，並先用 <code>/L</code> dry run。不該用的情況：把 <code>/MIR</code> 當成版本備份、把備份目標指向唯一副本、沒有先看 dry run 清單、或跑完沒有用 <code>Get-FileHash</code> 驗證就刪除來源。</div>
+<h2>參考來源</h2>
+<ul class="refs"><li><a href="https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.management/copy-item" target="_blank" rel="noopener">https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.management/copy-item</a></li><li><a href="https://learn.microsoft.com/zh-tw/windows-server/administration/windows-commands/robocopy" target="_blank" rel="noopener">https://learn.microsoft.com/zh-tw/windows-server/administration/windows-commands/robocopy</a></li></ul>
+<p>以上來源僅做技術定義與規格核對，正文場景、對照表與產線腳本皆為原創重寫。</p>
+<div class="nav-next"><span><a href="./lesson-1.html">← 上一課：第 1 課：PowerShell 不是 CMD — 管線、物件、編碼與執行原則</a></span><span><a href="./lesson-3.html">下一課：第 3 課：產線排程與 Log——Register-ScheduledTask 與每日自動執行的正確姿勢 →</a></span></div>
+</main>
+<footer>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+<p style="margin-top:10px;">雅寶圖書館 · library.ahpal.com · 深度原創教學</p>
+</footer>
+</body>
+</html>

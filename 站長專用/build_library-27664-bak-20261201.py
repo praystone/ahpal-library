@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 # src/build_library.py - ahpal-library 深度教學自動化產線（參謀長防截斷定版（已修 markdown 連結 + 截斷檢查））
 import os
 import sys
@@ -130,7 +130,9 @@ def _md_headings_to_html(raw: str) -> str:
 def clean_article_html(raw: str) -> str:
     raw = _md_headings_to_html(raw)
     raw = re.sub(r"<!DOCTYPE[^>]*>", "", raw, flags=re.I)
-    raw = re.sub(r"<head[^>]*>.*?</head>", "", raw, flags=re.I | re.S)
+    raw = re.sub(r"<head[^>
+<!-- Google AdSense 自動廣告 -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348" crossorigin="anonymous"></script>]*>.*?</head>", "", raw, flags=re.I | re.S)
     raw = re.sub(r"<script[^>]*>.*?</script>", "", raw, flags=re.I | re.S)
     raw = re.sub(r"<style[^>]*>.*?</style>", "", raw, flags=re.I | re.S)
     raw = re.sub(r"</?html[^>]*>", "", raw, flags=re.I)

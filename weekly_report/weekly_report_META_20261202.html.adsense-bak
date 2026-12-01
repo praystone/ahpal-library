@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<title>每週網站健檢週報 — Meta 版 · 20261202</title>
+<style>
+/* 董事會長輩版：米紙底、深咖啡字、大字距、不刺眼 */
+*{box-sizing:border-box}
+body{font-family:"Microsoft JhengHei","PingFang TC",system-ui,sans-serif;background:#FAF5EC;color:#2B2118;margin:0;padding:28px 16px;font-size:19px;line-height:1.95}
+.wrap{max-width:960px;margin:0 auto}
+.top{background:#FFFDF8;border:2px solid #E8DCC8;border-radius:16px;padding:28px 30px}
+h1{font-size:30px;line-height:1.4;margin:0 0 8px;color:#4A2F14}
+.sub{font-size:17px;color:#6B5A44;margin:0}
+.kpi{display:flex;gap:14px;margin:18px 0}
+.kpi div{flex:1;background:#FFF3D6;border:1px solid #E8DCC8;border-radius:12px;padding:16px 10px;text-align:center}
+.kpi b{font-size:34px;display:block;color:#7A3E00;line-height:1.2}
+.kpi span{font-size:16px;color:#6B5A44}
+.card{background:#FFFDF8;border:2px solid #E8DCC8;border-radius:16px;padding:24px 28px;margin:18px 0}
+h2{font-size:23px;color:#7A3E00;margin:0 0 14px;padding-left:14px;border-left:6px solid #D97706}
+table{width:100%;border-collapse:collapse;font-size:18px}
+th,td{border:1px solid #E8DCC8;padding:11px 10px;text-align:left}
+th{background:#F5EBD3;color:#4A2F14}
+.ok{color:#276738;font-weight:700} .bad{color:#A83232;font-weight:700}
+li{margin:10px 0} li b{color:#4A2F14} li span{color:#5A4A36}
+.note{background:#FFF3D6;border-radius:10px;padding:14px 18px;font-size:18px}
+.foot{text-align:center;color:#8A7A64;font-size:15px;margin-top:10px}
+@media(max-width:640px){body{font-size:18px;padding:14px} .kpi{flex-direction:column} .card,.top{padding:20px}}
+</style></head><body><div class="wrap">
+<div class="top"><h1>每週網站健檢週報 — Meta 版</h1>
+<p class="sub">報告日期：2026-12-02　·　工具：check_sitemap_meta.py（Meta 版 v2.1）<br>Gemini 版請看它自己的檔案，本份不合併、不代筆</p>
+<div class="kpi"><div><b>27,933</b><span>總收錄</span></div><div><b>63</b><span>抽查</span></div><div><b>1</b><span>異常</span></div></div></div>
+
+<div class="card"><h2>一、匯整</h2><table><tr><th>站</th><th>收錄</th><th>抽查</th><th>異常</th></tr><tr><td>www.ahpal.com</td><td>0</td><td>0</td><td class='ok'>0</td></tr><tr><td>library.ahpal.com</td><td>9</td><td>9</td><td class='ok'>0</td></tr><tr><td>wiki.ahpal.com</td><td>1,578</td><td>10</td><td class='ok'>0</td></tr><tr><td>tools.ahpal.com</td><td>186</td><td>10</td><td class='ok'>0</td></tr><tr><td>novels.ahpal.com</td><td>3,324</td><td>10</td><td class='ok'>0</td></tr><tr><td>memories.ahpal.com</td><td>10,761</td><td>10</td><td class='ok'>0</td></tr><tr><td>bbs2.ahpal.com</td><td>12,071</td><td>10</td><td class='ok'>0</td></tr><tr><td>farm.ahpal.com</td><td>1</td><td>1</td><td class='ok'>0</td></tr><tr><td>pet.ahpal.com</td><td>3</td><td>3</td><td class='bad'>1</td></tr></table>
+<p class="note">上一輪 24 個異常 → 本輪 1 個異常。減少的 23 個是誤報修正，不是修了 23 個站，這句要寫清楚，不能冒充政績。</p></div>
+
+<div class="card"><h2>二、糾錯（我自己認）</h2><ul>
+<li><b>wiki 6 個連線失敗，是我的錯</b><br><span>中文網址沒先編碼就請求。v2.1 修好，本輪 10 / 10 全過。</span></li>
+<li><b>tools 3 個殘留關鍵字，是我的錯</b><br><span>把 JS 變數名當成異常。v2.1 只掃可見文字，本輪全過。</span></li>
+<li><b>memories 10 個空頁，是我的錯</b><br><span>200 字門檻打到天生短頁。v2.1 改 100 字，本輪全過。</span></li>
+<li><b>farm / pet「載入中」不是內容壞掉</b><br><span>是 JS 骨架頁，v2.1 降級為警告，不計異常。</span></li></ul></div>
+
+<div class="card"><h2>三、檢討（還剩的真問題）</h2><ul>
+<li><b>唯一真異常：pet.ahpal.com 首頁 15 字</b><br><span>請用瀏覽器開一次確認：有內容就是渲染問題，我下版修；沒內容就是要補首頁。</span></li>
+<li><b>唯一未完成：www.ahpal.com</b><br><span>14 個子 Sitemap 還沒展開，寫成未完成，不冒充過關，下週第一優先修。</span></li>
+<li><b>警告：farm 1 個、pet 2 個</b><br><span>JS 骨架頁警告，人工確認渲染正常就好，不用急著改程式。</span></li></ul></div>
+
+<div class="card"><h2>四、總整理（給董事會）</h2>
+<p><b>結論：</b>分站都過了，誤報我認了也修了，剩下 pet 首頁確認 ＋ www 展開這兩件事。</p>
+<p>下週：① 修 www 展開　② 確認 pet 首頁　③ 保持同一個 seed 可重現抽查，數字可對帳。</p></div>
+<p class="foot">Meta 版 · 每週固定留存 .md 與 .html，方便橫向追蹤</p>
+</div></body></html>

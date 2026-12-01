@@ -1,0 +1,104 @@
+=== 每週網站抽查與 Sitemap 健檢報告（Meta 版 v2.1）===
+
+--- www.ahpal.com ---
+Sitemap: https://www.ahpal.com/sitemap.xml | 子 Sitemap: 14 | 收錄: 0 | 抽查: 0
+  小結: 抽查 0，異常 0
+
+--- library.ahpal.com ---
+Sitemap: https://library.ahpal.com/sitemap.xml | 子 Sitemap: 0 | 收錄: 9 | 抽查: 9
+1. [200/OK] https://library.ahpal.com/powershell/ | 標題: PowerShell 深度教學 | 雅寶圖書館 | 正文約 843 字
+2. [200/OK] https://library.ahpal.com/powershell/lesson-2.html | 標題: 第 2 課：檔案、備份、回滾——Copy-Item 與 robocopy 的差別，什麼時候用哪個 | 雅寶圖書館 | 正文約 6735 字
+3. [200/OK] https://library.ahpal.com/ | 標題: 雅寶圖書館 · 深度教學 | ahpal.com | 正文約 667 字
+4. [200/OK] https://library.ahpal.com/powershell/lesson-3.html | 標題: 第 3 課：產線排程與 Log——Register-ScheduledTask 與每日自動執行的正確姿勢 | 雅寶圖書館 | 正文約 11680 字
+5. [200/OK] https://library.ahpal.com/git/ | 標題: Git 深度教學 | 雅寶圖書館 | 正文約 361 字
+6. [200/OK] https://library.ahpal.com/powershell/lesson-5.html | 標題: 第 5 課：字串與跳脫——雙引號、單引號、here-string 的差別，為什麼路徑與 HTML 永遠拼錯 | 雅寶圖書 | 正文約 10575 字
+7. [200/OK] https://library.ahpal.com/strategy/ | 標題: 站長策略 | 雅寶圖書館 | 正文約 334 字
+8. [200/OK] https://library.ahpal.com/powershell/lesson-4.html | 標題: 第 4 課：錯誤處理——Try/Catch 與 $ErrorActionPreference 的差別，為什麼腳本炸了卻沒 | 正文約 12620 字
+9. [200/OK] https://library.ahpal.com/powershell/lesson-1.html | 標題: 第 1 課：PowerShell 不是 CMD — 管線、物件、編碼與執行原則 | 雅寶圖書館 | 正文約 10650 字
+  小結: 抽查 9，異常 0
+
+--- wiki.ahpal.com ---
+Sitemap: https://wiki.ahpal.com/sitemap.xml | 子 Sitemap: 0 | 收錄: 1578 | 抽查: 10
+1. [200/OK] https://wiki.ahpal.com/secret-toolkit/天柱山/ | 標題: 天柱山 · 山岳 · 安徽 | 中華祕境探索 | 雅寶工具箱 | 正文約 843 字
+2. [200/OK] https://wiki.ahpal.com/terms/心理測驗/ | 標題: 心理測驗 · 術語庫 | 正文約 475 字
+3. [200/OK] https://wiki.ahpal.com/terms/牛脂/ | 標題: 牛脂 · 術語庫 | 正文約 454 字
+4. [200/OK] https://wiki.ahpal.com/culture-tree/intangible/ | 標題: 🧵 非物質文化遺產分支體系 | 雅寶百科全書 | 正文約 581 字
+5. [200/OK] https://wiki.ahpal.com/songs-en/hotel-california/ | 標題: Hotel California · 加州旅館 · Eagles | 雅寶英文歌曲 | 正文約 2953 字
+6. [200/OK] https://wiki.ahpal.com/terms/藻類/ | 標題: 藻類 · 術語庫 | 正文約 442 字
+7. [200/OK] https://wiki.ahpal.com/literature-en/ | 標題: 📖 英美文學 | 雅寶百科全書 | 正文約 1332 字
+8. [200/OK] https://wiki.ahpal.com/literature-en/burns-a-red-red-rose/ | 標題: 一朵紅紅的玫瑰 · 彭斯 · 英美文學 | 雅寶百科全書 | 正文約 1627 字
+9. [200/OK] https://wiki.ahpal.com/festival-toolkit/清明節/ | 標題: 清明節 · 歲時節慶 · 全國 | 中華節慶年曆 | 雅寶工具箱 | 正文約 646 字
+10. [200/OK] https://wiki.ahpal.com/terms/琥珀；琥珀色/ | 標題: 琥珀；琥珀色 · 術語庫 | 正文約 443 字
+  小結: 抽查 10，異常 0
+
+--- tools.ahpal.com ---
+Sitemap: https://tools.ahpal.com/sitemap.xml | 子 Sitemap: 0 | 收錄: 186 | 抽查: 10
+1. [200/OK] https://tools.ahpal.com/bible-psalm117/ | 標題: 詩篇第 117 篇 · 已移至百科全書 | 雅寶工具箱 AHPAL.COM | 正文約 383 字
+2. [200/OK] https://tools.ahpal.com/tvet-estimator/ | 標題: 🎓 統測落點分析 | 雅寶工具箱 | 正文約 1409 字
+3. [200/OK] https://tools.ahpal.com/fable-robot-nanny/ | 標題: 📖 機器人保母 · 已移至百科全書 | 雅寶工具箱 AHPAL.COM | 正文約 249 字
+4. [200/OK] https://tools.ahpal.com/fable-index/ | 標題: 📖 寓言故事 · 已移至百科全書 | 雅寶工具箱 AHPAL.COM | 正文約 266 字
+5. [200/OK] https://tools.ahpal.com/text-to-speech/ | 標題: 文字轉語音 | 雅寶工具箱 AHPAL.COM | 正文約 1545 字
+6. [200/OK] https://tools.ahpal.com/timezone-converter/ | 標題: 時區換算器 | 雅寶工具箱 AHPAL.COM | 正文約 1497 字
+7. [200/OK] https://tools.ahpal.com/food-toolkit/ | 標題: 🍜 中華美食 · 已移至百科全書 | 雅寶工具箱 AHPAL.COM | 正文約 252 字
+8. [200/OK] https://tools.ahpal.com/multiplication-table/ | 標題: 九九乘法表 · 免費線上教育工具 | 雅寶工具箱 | 正文約 1372 字
+9. [200/OK] https://tools.ahpal.com/image-converter/ | 標題: 圖像格式轉換器 | 雅寶工具箱 AHPAL.COM | 正文約 744 字
+10. [200/OK] https://tools.ahpal.com/essay-ai-eyes/ | 標題: 📝 AI 眼中的人類 · 已移至百科全書 | 雅寶工具箱 AHPAL.COM | 正文約 258 字
+  小結: 抽查 10，異常 0
+
+--- novels.ahpal.com ---
+Sitemap: https://novels.ahpal.com/sitemap.xml | 子 Sitemap: 0 | 收錄: 3324 | 抽查: 10
+1. [200/OK] https://novels.ahpal.com/novels/jian-dao-tong-shen/0205/ | 標題: 第四章 絕望 ~ 第十三章 終入通神為強者 — AHPAL 小說網 | 正文約 32559 字
+2. [200/OK] https://novels.ahpal.com/novels/xian-ni/0163/ | 標題: 第十三卷燈火闌珊第2073章洞府界 ~ 第十三卷 燈火闌珊 第2086章 輪迴就在那裡 — AHPAL 小說網 | 正文約 43888 字
+3. [200/OK] https://novels.ahpal.com/novels/jian-shen-chong-sheng/0262/ | 標題: 第2611節 ~ 第2620節 — AHPAL 小說網 | 正文約 28640 字
+4. [200/OK] https://novels.ahpal.com/novels/guo-jing-xiao-bing/0148/ | 標題: 第1471節 ~ 第1480節 — AHPAL 小說網 | 正文約 30083 字
+5. [200/OK] https://novels.ahpal.com/novels/jian-dao-tong-shen/0139/ | 標題: 第三十八章 生死大機緣 ~ 第四十七章 劍碎虛空（下） — AHPAL 小說網 | 正文約 33058 字
+6. [200/OK] https://novels.ahpal.com/novels/cong-ling-kai-shi/0227/ | 標題: 第二十二卷 第一百八十八章 戰後 ~ 第二十二卷 第一百九十七章 巨獸啊巨獸 — AHPAL 小說網 | 正文約 79882 字
+7. [200/OK] https://novels.ahpal.com/novels/jian-dao-du-shen/0023/ | 標題: 第十七卷：西虎大域 34 仗劍闖平天（上） ~ 第十八卷：劍王 1 造化秘令 — AHPAL 小說網 | 正文約 44010 字
+8. [200/OK] https://novels.ahpal.com/novels/jie-jie-jin-yao/0003/ | 標題: 第21節 ~ 第30節 — AHPAL 小說網 | 正文約 31930 字
+9. [200/OK] https://novels.ahpal.com/novels/xian-ni/0149/ | 標題: 第十二卷 仙罡第十陽 第1910章 道魔宗劫！ ~ 第十二卷 仙罡第十陽 第1922章 第一個故人 — AHPAL 小說 | 正文約 37924 字
+10. [200/OK] https://novels.ahpal.com/novels/xian-ni/0025/ | 標題: 第266章 雪域修士 ~ 第281章 榮譽 — AHPAL 小說網 | 正文約 48516 字
+  小結: 抽查 10，異常 0
+
+--- memories.ahpal.com ---
+Sitemap: https://memories.ahpal.com/sitemap.xml | 子 Sitemap: 0 | 收錄: 10761 | 抽查: 10
+1. [200/OK] https://memories.ahpal.com/members/38836/ | 標題: k2345644 — AHPAL 回憶館 | 正文約 133 字
+2. [200/OK] https://memories.ahpal.com/bbs/recipe/thread-13369/ | 標題: 韓式泡菜(2) — AHPAL 回憶館 | 正文約 142 字
+3. [200/OK] https://memories.ahpal.com/bbs/recipe/thread-17995/ | 標題: 豬肉丸子 — AHPAL 回憶館 | 正文約 133 字
+4. [200/OK] https://memories.ahpal.com/members/21524/ | 標題: TWpriscila — AHPAL 回憶館 | 正文約 137 字
+5. [200/OK] https://memories.ahpal.com/bbs/recipe/thread-14188/ | 標題: 菜脯炒肉末 — AHPAL 回憶館 | 正文約 136 字
+6. [200/OK] https://memories.ahpal.com/bbs/recipe/thread-17420/ | 標題: 墨魚皮 — AHPAL 回憶館 | 正文約 130 字
+7. [200/OK] https://memories.ahpal.com/bbs/recipe/thread-14686/ | 標題: 黃瓜炒蝦仁 — AHPAL 回憶館 | 正文約 136 字
+8. [200/OK] https://memories.ahpal.com/bbs/recipe/thread-16268/ | 標題: 沙茶羊肉鍋(1) — AHPAL 回憶館 | 正文約 145 字
+9. [200/OK] https://memories.ahpal.com/members/20415/ | 標題: YBidalia — AHPAL 回憶館 | 正文約 133 字
+10. [200/OK] https://memories.ahpal.com/members/21116/ | 標題: roomyovewly — AHPAL 回憶館 | 正文約 139 字
+  小結: 抽查 10，異常 0
+
+--- bbs2.ahpal.com ---
+Sitemap: https://bbs2.ahpal.com/sitemap.xml | 子 Sitemap: 0 | 收錄: 12071 | 抽查: 10
+1. [200/OK] https://bbs2.ahpal.com/bbs/editorial/thread-34449/ | 標題: 法輪功散佈虛假視頻，連法國媒體都看不下去了？ — AHPAL 回憶館 · BBS2 | 正文約 332 字
+2. [200/OK] https://bbs2.ahpal.com/bbs/language/thread-12475/ | 標題: ㄧ般書信的寫法與email的書寫方式，是不是有差異？ — AHPAL 回憶館 · BBS2 | 正文約 347 字
+3. [200/OK] https://bbs2.ahpal.com/bbs/funny-pics/thread-8934/ | 標題: 老公我今夜不行 [1P] — AHPAL 回憶館 · BBS2 | 正文約 300 字
+4. [200/OK] https://bbs2.ahpal.com/bbs/editorial/thread-37642/ | 標題: 上流贵族的穿戴品质不会说谎 — AHPAL 回憶館 · BBS2 | 正文約 302 字
+5. [200/OK] https://bbs2.ahpal.com/bbs/beauty/thread-30536/ | 標題: 晶美診所 水滴隆乳填充給我美胸好CUP！ — AHPAL 回憶館 · BBS2 | 正文約 330 字
+6. [200/OK] https://bbs2.ahpal.com/bbs/beauty/thread-33256/ | 標題: 心血管疾病成十大死因之首 靜脈雷射可促進體內循環代謝 — AHPAL 回憶館 · BBS2 | 正文約 353 字
+7. [200/OK] https://bbs2.ahpal.com/bbs/workplace/thread-40885/ | 標題: 提供畢業門檻多益分數.求職必備 — AHPAL 回憶館 · BBS2 | 正文約 312 字
+8. [200/OK] https://bbs2.ahpal.com/bbs/essay/thread-21744/ | 標題: 情傷 — AHPAL 回憶館 · BBS2 | 正文約 272 字
+9. [200/OK] https://bbs2.ahpal.com/bbs/essay/thread-19618/ | 標題: 緣份是人生中一道美麗的風景線 — AHPAL 回憶館 · BBS2 | 正文約 305 字
+10. [200/OK] https://bbs2.ahpal.com/bbs/language/thread-12540/ | 標題: [求助]寫英語履歷有哪些重點？ — AHPAL 回憶館 · BBS2 | 正文約 314 字
+  小結: 抽查 10，異常 0
+
+--- farm.ahpal.com ---
+Sitemap: https://farm.ahpal.com/sitemap.xml | 子 Sitemap: 0 | 收錄: 1 | 抽查: 1
+1. [200/OK] https://farm.ahpal.com/ | 標題: 🌾 雅寶農場 v2.8 | 正文約 1188 字 | 警告: JS 骨架頁（載入中/placeholder 在 JS 裡），人工確認渲染後是否正常
+  小結: 抽查 1，異常 0
+
+--- pet.ahpal.com ---
+Sitemap: https://pet.ahpal.com/sitemap.xml | 子 Sitemap: 0 | 收錄: 3 | 抽查: 3
+1. [200/OK] https://pet.ahpal.com/pet-index/ | 標題: 🦞 雅寶打怪場 v2.19 · 單頁密集式 | 雅寶社區 AHPAL.COM | 正文約 1916 字 | 警告: JS 骨架頁（載入中/placeholder 在 JS 裡），人工確認渲染後是否正常
+2. [200/OK] https://pet.ahpal.com/wall/ | 標題: 🏆 雅寶戰績牆 v2.19 · 排行榜與留言 | 雅寶社區 AHPAL.COM | 正文約 235 字 | 警告: JS 骨架頁（載入中/placeholder 在 JS 裡），人工確認渲染後是否正常
+3. [200/異常] https://pet.ahpal.com/ | 標題: 🦞 雅寶打怪場 | 正文約 15 字 | 內容太少(15字 < 門檻 200) | 警告: JS 骨架頁（載入中/placeholder 在 JS 裡），人工確認渲染後是否正常
+  小結: 抽查 3，異常 1
+
+==================================================
+總收錄: 27933（9 站）
+抽查: 63 / 異常: 1

@@ -259,6 +259,18 @@ FOOTER = """<footer>
 </footer>"""
 
 
+ADSENSE_SCRIPT = """<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348"
+     crossorigin="anonymous"></script>"""
+
+
+def _inject_adsense_head(html_str: str) -> str:
+    if "ca-pub-8637791667872348" in html_str or "adsbygoogle.js" in html_str:
+        return html_str
+    if "</head>" in html_str:
+        return html_str.replace("</head>", ADSENSE_SCRIPT + "\n</head>", 1)
+    return html_str
+
+
 def build_full_html(series_key: str, series: dict, topic: dict, article_html: str, prev_topic=None, next_topic=None) -> str:
     title = topic["title"]
     desc = f"{title}：{topic['pain']}。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。"
@@ -268,7 +280,7 @@ def build_full_html(series_key: str, series: dict, topic: dict, article_html: st
     next_link = f'<a href="./{next_topic["slug"]}.html">下一課：{next_topic["title"]} →</a>' if next_topic else '<a href="./">本系列已完結 · 返回目錄 →</a>'
     lesson_label = topic["slug"].replace("lesson-", "第 ") + " 課"
 
-    return f"""<!doctype html>
+    return _inject_adsense_head(f"""<!doctype html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -293,7 +305,7 @@ def build_full_html(series_key: str, series: dict, topic: dict, article_html: st
 </main>
 {FOOTER}
 </body>
-</html>"""
+</html>""")
 
 
 def update_series_index(series_key: str, series: dict) -> int:
@@ -317,7 +329,7 @@ def update_series_index(series_key: str, series: dict) -> int:
 <p class="status-wait">⏳ 排程建置中</p>
 </div>\n'''
 
-    html = f"""<!doctype html>
+    html = _inject_adsense_head(f"""<!doctype html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -355,7 +367,7 @@ footer{{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-si
 </main>
 {FOOTER}
 </body>
-</html>"""
+</html>""")
     (series_dir / "index.html").write_text(html, encoding="utf-8")
     logger.info(f"✅ 更新 {series_key}/index.html（{done}/{len(series['topics'])} 已上線）")
     return done
@@ -377,7 +389,7 @@ def update_root_index(data: dict):
 <p><a href="./{series_key}/">進入 {series['name']} 目錄 →</a></p>
 </section>\n'''
 
-    html = f"""<!doctype html>
+    html = _inject_adsense_head(f"""<!doctype html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -419,7 +431,7 @@ footer{{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-si
 </main>
 {FOOTER}
 </body>
-</html>"""
+</html>""")
     (PROJECT_ROOT / "index.html").write_text(html, encoding="utf-8")
     logger.info(f"✅ 更新根目錄 index.html（全館進度 {total_done}/{total_all} 課）")
 

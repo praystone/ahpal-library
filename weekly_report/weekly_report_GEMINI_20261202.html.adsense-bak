@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每週網站健檢週報 — Gemini 版 (20261202)</title>
+<style>
+  body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 28px; line-height: 1.65; }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  .header { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 24px 28px; margin-bottom: 20px; }
+  .header h1 { margin: 0 0 8px 0; color: #38bdf8; font-size: 24px; }
+  .meta { color: #94a3b8; font-size: 13px; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+  .kpi { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; text-align: center; }
+  .kpi .num { font-size: 28px; font-weight: 700; color: #fbbf24; }
+  .kpi .lbl { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
+  .section { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 22px 26px; margin-bottom: 18px; }
+  .section h2 { margin: 0 0 14px 0; color: #38bdf8; font-size: 18px; border-left: 4px solid #fbbf24; padding-left: 10px; }
+  .card { background: #0f172a; border: 1px solid #334155; border-left: 4px solid #38bdf8; border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
+  .card.warn { border-left-color: #f97316; }
+  ol { margin: 8px 0 0 20px; padding: 0; }
+  li { margin: 8px 0; }
+  pre { background: #0b1120; border: 1px solid #334155; border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 12.5px; color: #cbd5e1; }
+  @media (max-width: 700px) { .kpis { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>每週網站健檢週報 — Gemini 版</h1>
+    <div class="meta">報告人：Gemini AI（獨立對董事會負責）｜日期：2026-12-02｜工具：src/check_sitemap_GEMINI.py</div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="num">27933</div>
+      <div class="lbl">Gemini 抽查工具收錄數</div>
+    </div>
+    <div class="kpi">
+      <div class="num">63</div>
+      <div class="lbl">本輪抽查樣本數</div>
+    </div>
+    <div class="kpi">
+      <div class="num">0</div>
+      <div class="lbl">抽查異常數</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>一、匯整</h2>
+    <p>Gemini 抽查工具本輪收錄 <strong>27933</strong> 筆、抽查 <strong>63</strong> 筆、異常 <strong>0</strong> 筆；全站對照基準（9 站合計 27,933 筆 / 抽查 63 筆）中，8 個分站抽查通過，<strong>[pet.ahpal.com/](https://pet.ahpal.com/) 首頁 15 字</strong>為實質異常，<strong>[www.ahpal.com](https://www.ahpal.com) 14 個子 Sitemap</strong> 待展開。</p>
+  </div>
+
+  <div class="section">
+    <h2>二、糾錯</h2>
+    <div class="card"><strong>前端動態載入不等同內容損壞</strong>：farm、pet、tools 等互動或工具頁在原始 HTML 中若含「載入中」或 placeholder，屬於前端 JS 渲染特性，應與真正連線失敗或空頁分開看待。</div>
+<div class="card"><strong>大量短文不應稀釋核心內容評估</strong>：memories 與 bbs2 存量龐大，抽查時容易遇到 130～350 字的舊存檔或會員頁；評估 SEO 與廣告體質時，應把高價值原創與核心知識頁拉出來獨立檢視。</div>
+<div class="card"><strong>腳本與報表檔名維持清楚歸屬</strong>：Gemini 版與 Meta 版各自維持獨立腳本與週報檔名，避免混用覆蓋造成判讀混淆。</div>
+  </div>
+
+  <div class="section">
+    <h2>三、檢討</h2>
+    <div class="card warn"><strong>[www.ahpal.com](https://www.ahpal.com) 子 Sitemap 尚未展開成功</strong>：主站是全站門面與搜尋／廣告審核重心，14 個子 Sitemap 尚未展開完成前，主站文章仍不在有效抽查覆蓋內。</div>
+<div class="card warn"><strong>[pet.ahpal.com/](https://pet.ahpal.com/) 首頁正文偏短（15 字）</strong>：需確認是前端渲染時序問題還是首頁內容不足，避免爬蟲抓到過薄的首頁內容。</div>
+<div class="card warn"><strong>工作區歷史備份與多版腳本共存</strong>：ahpal-library 目錄內仍有備份與歷史腳本，排程與交接時需明確指定目標檔名。</div>
+  </div>
+
+  <div class="section">
+    <h2>四、總整理</h2>
+    <ol>
+      <li>雙軌並行、各自負責：Gemini 版與 Meta 版維持各自獨立分析與檔案歸屬，不互相覆蓋、不替對方背書。</li>
+<li>先補齊主站與首頁盲點：優先打通 [www.ahpal.com](https://www.ahpal.com) 子 Sitemap 展開，並確認 [pet.ahpal.com/](https://pet.ahpal.com/) 首頁渲染狀況。</li>
+<li>每週固定留存 .html 與 .md 週報，方便橫向追蹤每週異常數變化與修正進度。</li>
+    </ol>
+  </div>
+
+  <div class="section">
+    <h2>五、抽查原始輸出</h2>
+    <pre>=== 每週網站抽查與 Sitemap 健檢報告（Gemini 版 v1.3）===
+產生時間: 2026-12-02 01:28:33
+總收錄網址數（各站去重加總）: 27933（跨站去重: 27933）
+本次抽查樣本數: 63（正常 63 / 異常 0）
+
+--- www.ahpal.com ---
+Sitemap: https://www.ahpal.com/sitemap.xml | 子 Sitemap: 14 | 收錄: 0 | 抽查: 0
+  小結: 抽查 0，正常 0，異常 0
+
+--- library.ahpal.com ---
+Sitemap: https://library.ahpal.com/sitemap.xml | 子 Sitemap: 0 | 收錄: 9 | 抽查: 9
+  1. [200 OK] https://library.ahpal.com/powershell/
+  2. [200 OK] https://library.ahpal.com/powershell/lesson-2.html
+  3. [200 OK] https://library.ahpal.com/
+  4. [200 OK] https://library.ahpal.com/powershell/lesson-3.html
+  5. [200 OK] https://library.ahpal.com/git/
+  6. [200 OK] https://library.ahpal.com/powershell/lesson-5.html
+  7. [200 OK] https://library.ahpal.com/strategy/
+  8. [200 OK] https://library.ahpal.com/powershell/lesson-4.html
+  9. [200 OK] https://library.ahpal.com/powershell/lesson-1.html
+  小結: 抽查 9，正常 9，異常 0
+
+--- wiki.ahpal.com ---
+Sitemap: https://wiki.ahpal.com/sitemap.xml | 子 Sitemap: 0 | 收錄: 1578 | 抽查: 10
+  1. [200 OK] https://wiki.ahpal.com/secret-toolkit/天柱山/
+  2. [200 OK] https://wiki.ahpal.com/terms/心理測驗/
+  3. [200 OK] https://wiki.ahpal.com/terms/牛脂/
+  4. [200 OK] https://wiki.ahpal.com/culture-tree/intangible/
+  5. [200 OK] https://wiki.ahpal.com/songs-en/hotel-california/
+  6. [200 OK] https://wiki.ahpal.com/terms/藻類/
+  7. [200 OK] https://wiki.ahpal.com/literature-en/
+  8. [200 OK] https://wiki.ahpal.com/literature-en/burns-a-red-red-rose/
+  9. [200 OK] https://wiki.ahpal.com/festival-toolkit/清明節/
+  10. [200 OK] https://wiki.ahpal.com/terms/琥珀；琥珀色/
+  小結: 抽查 10，正常 10，異常 0
+
+--- tools.ahpal.com ---
+Sitemap: https://tools.ahpal.com/sitemap.xml | 子 Sitemap: 0 | 收錄: 186 | 抽查: 10
+  1. [200 OK] https://tools.ahpal.com/bible-psalm117/
+  2. [200 OK] https://tools.ahpal.com/tvet-estimator/
+  3. [200 OK] https://tools.ahpal.com/fable-robot-nanny/
+  4. [200 OK] https://tools.ahpal.com/fable-index/
+  5. [200 OK] https://tools.ahpal.com/text-to-speech/
+  6. [200 OK] https://tools.ahpal.com/timezone-converter/
+  7. [200 OK] https://tools.ahpal.com/food-toolkit/
+  8. [200 OK] https://tools.ahpal.com/multiplication-table/
+  9. [200 OK] https://tools.ahpal.com/image-converter/
+  10. [200 OK] https://tools.ahpal.com/essay-ai-eyes/
+  小結: 抽查 10，正常 10，異常 0
+
+--- novels.ahpal.com ---
+Sitemap: https://novels.ahpal.com/sitemap.xml | 子 Sitemap: 0 | 收錄: 3324 | 抽查: 10
+  1. [200 OK] https://novels.ahpal.com/novels/jian-dao-tong-shen/0205/
+  2. [200 OK] https://novels.ahpal.com/novels/xian-ni/0163/
+  3. [200 OK] https://novels.ahpal.com/novels/jian-shen-chong-sheng/0262/
+  4. [200 OK] https://novels.ahpal.com/novels/guo-jing-xiao-bing/0148/
+  5. [200 OK] https://novels.ahpal.com/novels/jian-dao-tong-shen/0139/
+  6. [200 OK] https://novels.ahpal.com/novels/cong-ling-kai-shi/0227/
+  7. [200 OK] https://novels.ahpal.com/novels/jian-dao-du-shen/0023/
+  8. [200 OK] https://novels.ahpal.com/novels/jie-jie-jin-yao/0003/
+  9. [200 OK] https://novels.ahpal.com/novels/xian-ni/0149/
+  10. [200 OK] https://novels.ahpal.com/novels/xian-ni/0025/
+  小結: 抽查 10，正常 10，異常 0
+
+--- memories.ahpal.com ---
+Sitemap: https://memories.ahpal.com/sitemap.xml | 子 Sitemap: 0 | 收錄: 10761 | 抽查: 10
+  1. [200 OK] https://memories.ahpal.com/members/38836/
+  2. [200 OK] https://memories.ahpal.com/bbs/recipe/thread-13369/
+  3. [200 OK] https://memories.ahpal.com/bbs/recipe/thread-17995/
+  4. [200 OK] https://memories.ahpal.com/members/21524/
+  5. [200 OK] https://memories.ahpal.com/bbs/recipe/thread-14188/
+  6. [200 OK] https://memories.ahpal.com/bbs/recipe/thread-17420/
+  7. [200 OK] https://memories.ahpal.com/bbs/recipe/thread-14686/
+  8. [200 OK] https://memories.ahpal.com/bbs/recipe/thread-16268/
+  9. [200 OK] https://memories.ahpal.com/members/20415/
+  10. [200 OK] https://memories.ahpal.com/members/21116/
+  小結: 抽查 10，正常 10，異常 0
+
+--- bbs2.ahpal.com ---
+Sitemap: https://bbs2.ahpal.com/sitemap.xml | 子 Sitemap: 0 | 收錄: 12071 | 抽查: 10
+  1. [200 OK] https://bbs2.ahpal.com/bbs/editorial/thread-34449/
+  2. [200 OK] https://bbs2.ahpal.com/bbs/language/thread-12475/
+  3. [200 OK] https://bbs2.ahpal.com/bbs/funny-pics/thread-8934/
+  4. [200 OK] https://bbs2.ahpal.com/bbs/editorial/thread-37642/
+  5. [200 OK] https://bbs2.ahpal.com/bbs/beauty/thread-30536/
+  6. [200 OK] https://bbs2.ahpal.com/bbs/beauty/thread-33256/
+  7. [200 OK] https://bbs2.ahpal.com/bbs/workplace/thread-40885/
+  8. [200 OK] https://bbs2.ahpal.com/bbs/essay/thread-21744/
+  9. [200 OK] https://bbs2.ahpal.com/bbs/essay/thread-19618/
+  10. [200 OK] https://bbs2.ahpal.com/bbs/language/thread-12540/
+  小結: 抽查 10，正常 10，異常 0
+
+--- farm.ahpal.com ---
+Sitemap: https://farm.ahpal.com/sitemap.xml | 子 Sitemap: 0 | 收錄: 1 | 抽查: 1
+  1. [200 OK] https://farm.ahpal.com/
+  小結: 抽查 1，正常 1，異常 0
+
+--- pet.ahpal.com ---
+Sitemap: https://pet.ahpal.com/sitemap.xml | 子 Sitemap: 0 | 收錄: 3 | 抽查: 3
+  1. [200 OK] https://pet.ahpal.com/pet-index/
+  2. [200 OK] https://pet.ahpal.com/wall/
+  3. [200 OK] https://pet.ahpal.com/
+  小結: 抽查 3，正常 3，異常 0
+
+==================================================
+分析建議：請確認抽查網址狀態碼是否皆為 200 OK；若某站收錄為 0，請檢查其 Sitemap 結構或子檔路徑。</pre>
+  </div>
+</div>
+</body>
+</html>
