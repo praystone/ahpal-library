@@ -42,146 +42,131 @@ footer a{color:#005A9C;margin:0 8px}
 <main class="wrap">
 <h1>第 2 課：檔案、備份、回滾——Copy-Item 與 robocopy 的差別，什麼時候用哪個</h1>
 <h2>開頭痛點：為什麼照直覺做會出事</h2>
-<p>會踩到這個坑，通常不是因為不會寫迴圈，而是把「複製」與「同步」當成同一件事。站長最常見的起手式是這一行：</p>
-<pre><code>Copy-Item -Path D:\Web -Destination E:\Backup -Recurse -Force</code></pre>
-<p>第一次跑看起來很成功，第二次跑就變成 <code>E:\Backup\Web\Web</code>，第三次變成 <code>E:\Backup\Web\Web\Web</code>。原因是 <code>Copy-Item</code> 的語意是「把這個項目放到那個位置」，當 <code>E:\Backup</code> 這個資料夾已經存在時，它會把來源資料夾整個放進去，而不是把內容合併進去。接著你會發現另一個問題：網站上早就刪掉的舊 <code>.aspx</code>、舊圖片、舊 <code>web.config.bak</code>，在備份區活得好好的，因為 <code>Copy-Item</code> 只會做加法，從來不刪東西。於是你告訴自己「要用同步工具」，改成 <code>robocopy /MIR</code>，結果某天來源磁碟沒掛上、或路徑打錯一個字，<code>/MIR</code> 忠實地把目標端清空，連同三個月前唯一還原得回去的那份備份一起消失。第三種情境更悶：檔案跑到一半網路斷線、或被防毒鎖檔，<code>robocopy</code> 回傳錯誤但你沒檢查 <code>$LASTEXITCODE</code>，排程工作顯示「成功」，實際上目標端是一半新一半舊的混血資料夾，真要回滾時才發現根本拼不回去。</p>
-<p>這三件事的共同根源是同一個：你沒有在動手前先取得「這次會發生什麼」的清單，也沒有在動手後取得「結果是否與來源一致」的證明。以下把 <code>Copy-Item</code> 與 <code>robocopy</code> 的機制拆開，並給一支可以直接排程的腳本，把預演、執行、驗證三段補齊。</p>
+<p>「我寫了一個備份腳本，跑完之後目標資料夾裡的舊檔全沒了。」「跑到一半網路斷了，重跑一次反而把整個資料夾蓋掉。」這兩句話幾乎每隔幾週就會出現在維運的求救訊息裡。它們的成因通常不是磁碟壞掉，也不是權限出問題，而是兩個動詞被混用了：<strong>複製（copy）</strong>與<strong>鏡像（mirror）</strong>。複製的意思是「把來源的東西搬一份過去」，鏡像的意思是「讓目標長得跟來源一模一樣」——而「長得一模一樣」在程式語言裡的實作方式，就是<strong>把目標端多出來的東西刪掉</strong>。很多人的備份腳本之所以會「目標檔案莫名消失」，就是在心裡想要的是前者，手上敲的卻是後者。</p>
+<p>第二個常見事故是「跑到一半斷掉導致整個資料夾被覆蓋」。這件事跟複製工具的語意無關，而是跟<strong>重試策略與中斷處理</strong>有關。robocopy 的預設重試次數是一百萬次、每次間隔 30 秒，只要有一個檔案被 Office 或資料庫鎖住，整支腳本就會在那裡卡住，排程器看到「還在跑」就不會啟動下一次，等到有人手動終止、或主機重開，備份就是一份殘缺的半成品。更糟的是，如果你把這份半成品當成「最新備份」拿去還原，那就是二次災難。</p>
+<p>這篇要把 Copy-Item 與 robocopy 的語意差異、各自的坑、以及如何用 dry run（試跑）與雜湊比對把「備份」這件事從「跑完沒報錯」升級成「跑完能證明內容一致」。全文的範例都可以直接貼進 PowerShell 5.1 或 7.x 執行。</p>
 
 <h2>核心觀念對照表</h2>
 <table>
+<thead>
 <tr><th>比較維度</th><th>常見誤區做法</th><th>正確產線做法</th><th>關鍵結論</th></tr>
-<tr><td>複製語意</td><td>認為 <code>Copy-Item -Recurse</code> 等於「把內容同步過去」</td><td>把 <code>Copy-Item</code> 視為逐項複製，把 <code>robocopy</code> 視為目錄樹比對後複製</td><td>只有 <code>robocopy</code> 具備「比對來源與目標」的模型</td></tr>
-<tr><td>目標端多餘檔案</td><td>以為複製過去就會自然清掉舊檔</td><td>需要刪除時明確使用 <code>/MIR</code> 或 <code>/E /PURGE</code>，並先預演</td><td><code>Copy-Item</code> 永不刪除；<code>/MIR</code> 會刪</td></tr>
-<tr><td>資料夾巢狀</td><td>重複執行 <code>Copy-Item -Recurse</code> 到已存在的目標</td><td>目標端用「每次帶時間戳的版本資料夾」，或改用 <code>robocopy</code> 對齊層級</td><td>目標資料夾存在與否，決定 <code>Copy-Item</code> 的行為</td></tr>
-<tr><td>中斷處理</td><td>直接覆蓋正式備份目錄，斷線即半套</td><td>先寫入 <code>.staging</code> 暫存目錄，驗證通過後再更名切換</td><td>備份要有「還沒完成就不可見」的隔離區</td></tr>
-<tr><td>屬性與時間戳</td><td>假設複製後時間戳、屬性都會一致</td><td><code>robocopy</code> 明確指定 <code>/COPY:DAT /DCOPY:T</code></td><td>時間戳是後續增量比對的依據，必須保留</td></tr>
-<tr><td>預演機制</td><td>直接跑正式指令，出事再想辦法</td><td><code>Copy-Item -WhatIf</code>、<code>robocopy /L</code></td><td>沒有預演清單就等於盲寫</td></tr>
-<tr><td>結果驗證</td><td>只看「有沒有錯誤訊息」</td><td>比對檔案清單、大小，必要時 <code>Get-FileHash</code> 比對 SHA256</td><td>沒有雜湊就沒有完整性證明</td></tr>
-<tr><td>退出碼</td><td>忽略 <code>$LASTEXITCODE</code></td><td><code>robocopy</code> 0–7 視為成功語意，8 以上才失敗</td><td>排程腳本必須自己判斷退出碼</td></tr>
-<tr><td>大量小檔案</td><td>用 <code>Copy-Item</code> 逐檔複製</td><td><code>robocopy /MT:8</code> 加上日誌</td><td>檔案數破萬時效能差距以倍數計</td></tr>
+</thead>
+<tbody>
+<tr>
+<td>工具選擇</td>
+<td>備份資料夾一律用 <code>Copy-Item -Recurse</code>，覺得「不就是複製」</td>
+<td>大量檔案、需要增量與重試，用 <code>robocopy</code>；單檔或少數檔案才用 <code>Copy-Item</code></td>
+<td>兩者的語意與容錯能力不同，不能互換</td>
+</tr>
+<tr>
+<td>目標端多餘檔案</td>
+<td>用 <code>robocopy /MIR</code> 當成「同步」的萬用解</td>
+<td>備份用途預設用 <code>/E</code>；只有在明確要「讓目標等於來源」時才用 <code>/MIR</code></td>
+<td><code>/MIR</code> 等於 <code>/E</code> 加上 <code>/PURGE</code>，會刪除目標端來源沒有的檔案</td>
+</tr>
+<tr>
+<td>Copy-Item 的目標判斷</td>
+<td><code>Copy-Item C:\A D:\B -Recurse</code> 反覆執行</td>
+<td>先把路徑算清楚，或改用 <code>robocopy</code> 處理整個目錄樹</td>
+<td>目標若已存在資料夾，Copy-Item 會把來源「塞進去」，每跑一次就疊一層</td>
+</tr>
+<tr>
+<td>試跑機制</td>
+<td>直接對正式資料夾執行，出事了再看日誌</td>
+<td>robocopy 加 <code>/L</code>、Copy-Item 加 <code>-WhatIf</code>，先看會動哪些檔案</td>
+<td>試跑成本幾乎為零，跳過試跑就是拿資料賭運氣</td>
+</tr>
+<tr>
+<td>失敗重試</td>
+<td>沿用 robocopy 預設值 <code>/R:1000000 /W:30</code></td>
+<td>明確指定 <code>/R:2 /W:5</code> 之類的短重試，並讓排程器接手下一輪</td>
+<td>無上限重試會讓備份「卡死」而不是「失敗」，比失敗更難察覺</td>
+</tr>
+<tr>
+<td>完成驗證</td>
+<td>看檔案數量差不多就收工</td>
+<td>用 <code>Get-FileHash</code> 逐一比對來源與目標的 SHA256</td>
+<td>檔案大小相同不代表內容相同；雜湊才是內容層級的證據</td>
+</tr>
+<tr>
+<td>退出碼</td>
+<td>腳本跑完沒跳紅色錯誤就當成功</td>
+<td>檢查 <code>$LASTEXITCODE</code>，robocopy 0–7 為成功語意、8 以上才是錯誤</td>
+<td>robocopy 的「成功」也會回傳非 0，不能用「非 0 即失敗」判斷</td>
+</tr>
+</tbody>
 </table>
 
 <h2>1. 核心原理與機制拆解</h2>
-<p><strong>Copy-Item 是 provider 導向的 Cmdlet，不是同步引擎。</strong>它的工作是「取得一個項目，複製到指定位置」，這個項目可以是檔案、登錄機碼、憑證存放區。對資料夾而言，它預設只處理資料夾本身，所以不加 <code>-Recurse</code> 時，你會得到一個空的目標資料夾，而且不會有任何錯誤訊息告訴你「子檔案沒複製」。加了 <code>-Recurse</code> 之後，它才會遞迴列舉子項目逐一複製。</p>
-<p>第二個機制是 <strong>Destination 的判定規則</strong>。<code>Copy-Item -Path D:\Web -Destination E:\Backup</code>，如果 <code>E:\Backup</code> 不存在，它會建立 <code>E:\Backup</code> 並把 <code>Web</code> 的內容放進去；如果 <code>E:\Backup</code> 已存在，它會建立 <code>E:\Backup\Web</code> 再放內容。也就是說，同一行指令的行為取決於目標資料夾當下是否存在，這在排程環境裡是災難，因為第一次與第二次執行的語意不同。</p>
-<p><strong>-Force 不是「強制覆蓋整個資料夾」。</strong>它處理的是「唯讀檔案、隱藏檔案、系統檔案」這類預設會被略過的項目，並且允許覆寫唯讀的目標檔案。它不會幫你刪掉目標端多出來的檔案，也不會讓 <code>Copy-Item</code> 變成鏡像。很多人加了 <code>-Force</code> 發現舊檔還在，誤以為是快取，其實是工具本來就沒有刪除職責。</p>
-<p><strong>Copy-Item 沒有交易（transaction）。</strong>它是逐項複製，第 800 個檔案失敗時，前 799 個已經落在目標端。對「正式備份目錄」直接操作時，你得到的是一個部分更新的資料夾，這正是標題說的「跑到一半斷掉導致整個資料夾被覆蓋」——嚴格說不是被整個覆蓋，而是被局部覆蓋，但對還原來說結果一樣糟。</p>
-<p><strong>robocopy 的模型完全不同。</strong>它是獨立的執行檔，工作是「比對來源與目標的目錄樹，決定要複製哪些、略過哪些」。<code>/E</code> 的意思是複製所有子目錄，包含空目錄；它只做加法與更新，不會刪除目標端多出來的東西。<code>/MIR</code> 則是 <code>/E</code> 加上 <code>/PURGE</code> 的等價組合，也就是「讓目標端成為來源端的鏡像」：來源沒有的檔案與資料夾，在目標端會被刪除。這是 <code>/MIR</code> 的設計意圖，不是 bug，但它是備份場景最容易誤傷的參數——當來源路徑寫錯、網路磁碟沒掛上、或權限不足導致列舉結果為空時，<code>/MIR</code> 會非常認真地把目標清空。</p>
-<p>此外 <code>robocopy</code> 補上了 <code>Copy-Item</code> 缺的產線能力：<code>/R:2 /W:5</code> 控制重試次數與等待秒數（預設是 100 萬次、30 秒，遇到鎖檔會黏住）、<code>/MT:8</code> 多執行緒、<code>/LOG</code> 寫日誌、<code>/L</code> 只列出不動手、<code>/Z</code> 支援重啟續傳、<code>/B</code> 使用備份模式處理權限不足的檔案、<code>/XJ</code> 排除 junction 避免目錄迴圈。它的退出碼是位元組合：0 代表沒有任何變更、1 代表有檔案被複製、2 代表目標端有來源沒有的額外項目（未刪除）、3 是 1+2、4 代表有不符項目、8 以上才是真正的失敗。這個「0 到 7 都算成功語意」的設計，讓它在 CI 或排程系統裡常被誤判為失敗，因此腳本必須自己攔截。</p>
+<p><strong>Copy-Item 是物件層級的複製指令。</strong>它的工作模型很單純：給它一個來源路徑集合，它逐一把檔案讀出來、在目標寫一份。它不維護狀態、不記錄「上次複製到哪裡」、也沒有內建的重試與續傳。它的優點是與 PowerShell 的管線、<code>-WhatIf</code>、<code>-Filter</code>、<code>-Include</code> 整合得好，適合「我知道要複製哪幾個檔案」的場景；缺點是遇到整棵目錄樹時，行為會隨著「目標資料夾存不存在」而改變，這正是大部分人踩雷的起點。</p>
+<p>具體來說，<code>Copy-Item -Path C:\Data -Destination D:\Backup -Recurse</code> 的結果取決於 <code>D:\Backup</code> 當下是否存在。若不存在，PowerShell 會建立 <code>D:\Backup</code> 這個資料夾並把 <code>C:\Data</code> 的內容放進去；若已存在，它會把整個 <code>Data</code> 資料夾「塞進」<code>D:\Backup</code>，變成 <code>D:\Backup\Data\...</code>。於是同一支腳本第一次跑是對的，第二次跑就多一層，第三次再多一層，最後你會在備份碟上看到 <code>Backup\Data\Data\Data</code> 這種東西，或者在最外層找不到原本預期的檔案。</p>
+<p><code>-Recurse</code> 本身也有語意上的陷阱：它只負責「往下遞迴」，不代表「目標端的舊檔會被清掉」，也不代表「隱藏檔案會被帶上」。要複製隱藏屬性的檔案、或要覆蓋目標端的唯讀檔，必須加上 <code>-Force</code>；但 <code>-Force</code> 的作用是「解除阻擋」，不是「強制同步」，加了它也不會幫你刪掉目標端多出來的檔案。很多人把 <code>-Force</code> 誤解成「強制覆蓋一切、讓目標等於來源」，這是觀念上的根本錯位。</p>
+<p><strong>robocopy 是完全不同的物種。</strong>它是檔案系統層級、以「目錄樹比對」為核心的同步引擎。它的運作方式是掃描來源樹與目標樹，對每一個檔案做「是否需要複製」的判斷；預設的判斷依據是<strong>檔案大小與最後寫入時間</strong>，兩者都相同就跳過。這讓它天生具備增量備份的能力——第二次執行只搬有變動的檔案，這也是它在備份場景幾乎是預設答案的原因。</p>
+<p>而 robocopy 的「殺傷力」來自參數組合。<code>/E</code> 的意思是「複製所有子目錄，包含空目錄」，它只做加法，不會刪除目標端的任何東西；<code>/MIR</code> 則等價於 <code>/E</code> 加上 <code>/PURGE</code>，也就是「複製所有子目錄，並且刪除目標端在來源端已不存在的檔案與目錄」。換句話說，<code>/MIR</code> 不是「更強的複製」，而是「把目標變成來源的鏡子」。如果你把備份目標指向一個同時存放其他備份、其他專案、或別人資料的資料夾，跑一次 <code>/MIR</code> 就會把那些東西全部清掉，而且 robocopy 不會問你、不會提示、不會給第二次機會，除非你有開啟資源回收筒或使用 <code>/L</code> 先看過清單。</p>
+<p>還有一個機制必須理解：<strong>robocopy 的退出碼不是「成功／失敗」的二分法</strong>。0 代表「沒有任何檔案需要複製」、1 代表「有檔案被複製」、2 代表「目標端有來源沒有的額外項目」、3 是 1+2，4 代表「有不匹配的項目」、5 是 4+1、6 是 4+2、7 是三者相加；<strong>8 以上才是真正的錯誤</strong>（例如無法存取、磁碟滿、參數錯誤）。這代表在 CI/CD 或排程腳本裡用「<code>$LASTEXITCODE -ne 0</code> 就丟例外」的寫法會誤判——robocopy 明明成功複製了檔案（回傳 1），你的腳本卻宣告備份失敗，於是下一次排程又重跑，或者更糟：有人為了讓腳本「綠燈」而把錯誤檢查整段刪掉。</p>
 
 <h2>2. 實務細節與常見誤區</h2>
-<p><strong>Copy-Item 的路徑與選項細節。</strong>結尾的反斜線不影響巢狀判定，判定依據是「目標資料夾是否存在」。若你要的是「把內容合併進既有資料夾」，正確写法是明確指定目標子路徑，或改用 <code>robocopy</code>。<code>Copy-Item</code> 預設不会複製資料夾的 ACL 與擁有者，檔案的建立時間通常會變成複製當下的時間（最後寫入時間則傾向保留），這對「用時間戳判斷哪些檔案是新的」的增量腳本是個陷阱，所以正式備份請用 <code>robocopy /COPY:DAT /DCOPY:T</code> 明確要求複製資料、屬性與時間戳。</p>
-<p><strong>Copy-Item 適合管線，不適合大批次。</strong>它可以直接吃 <code>Get-ChildItem</code> 的輸出，做「只複製三天內修改過的檔案」這種小範圍操作很順手；但每個項目都是一次獨立的檔案 API 呼叫，破萬個小檔案時會非常慢，而且沒有進度、沒有日誌、沒有重試。</p>
-<p><strong>robocopy 的引號與結尾斜線。</strong>在 PowerShell 呼叫外部執行檔時，含空白的路徑務必用引號包住；建議把參數組成陣列再用 splatting 傳遞，避免自己拼字串時漏引號。來源與目標建議都不要加結尾反斜線，兩端層級保持一致，行為最可預測。若某個來源路徑在舊版行為下加了反斜線代表「複製內容而非資料夾本身」，混用會讓備份層級突然少一層。</p>
-<p><strong>排除清單要寫在參數陣列裡。</strong><code>/XD</code> 排除目錄、<code>/XF</code> 排除檔案樣式。<code>/XF ~$* *.tmp</code> 可以濾掉 Office 暫存檔與半成品；<code>/XD $RECYCLE.BIN "System Volume Information"</code> 避免把資源回收筒也備份進去。<code>/XO</code> 排除較舊的來源檔案，適合「只補新檔」的場合，但它與 <code>/MIR</code> 併用時語意容易混淆，建議二選一。</p>
-<p><strong>預演一定要看「統計摘要」而不是只看有沒有錯誤。</strong><code>robocopy /L</code> 會列出「將要複製」的檔案與最後的統計表，你要確認的是：來源檔案數是否合理（不是 0、不是只有 3 個）、目標端「額外」項目數量是否符合預期（如果你用 <code>/MIR</code>，這些就是要被刪掉的）。來源端檔案數為 0 是最危險的訊號，通常代表磁碟沒掛上或路徑錯了。</p>
-<p><strong>驗證不能只比檔案數。</strong>檔案數與大小相同，內容仍可能不同（例如文字檔被換行轉換、二進位檔被截斷）。<code>Get-FileHash -Algorithm SHA256</code> 才是可靠比對。但對整個網站目錄全量算雜湊很吃 I/O，實務上是兩段式：先比對相對路徑清單與檔案大小，只有大小相同但你不放心、或屬於設定檔與程式碼的關鍵檔案，才進一步算雜湊。若是每日備份，可以只對「本次 robocopy 實際複製的檔案」算雜湊，成本最低且針對性最高。</p>
-<p><strong>排程環境的坑。</strong>工作排程器執行 PowerShell 時，預設工作目錄不是腳本所在目錄，相對路徑會失效，一律用絕對路徑。<code>robocopy</code> 要用完整路徑或確定 PATH 內含 <code>System32</code>。網路磁碟在服務帳戶下不一定看得到，請用 UNC 路徑（<code>\\nas\backup</code>）而非 <code>Z:\</code>。日誌要用 <code>/LOG+</code> 累加並自行做輪替，否則單一 log 檔會長到開不起來。</p>
+<p><strong>第一，重試參數沒有設。</strong>robocopy 的預設是 <code>/R:1000000 /W:30</code>，也就是「失敗重試一百萬次、每次等 30 秒」。理論上它終究會放棄，但實務上等同於永不結束。備份腳本一定要明確給 <code>/R:2 /W:5</code> 這類短重試，讓「這個檔案這次搬不動」變成一件很快會被記錄下來、並由下一輪排程處理的事，而不是讓整支腳本停在原地。若要做到「重試之間可以續傳」，可加上 <code>/Z</code>（可重啟模式），代價是速度較慢。</p>
+<p><strong>第二，路徑結尾的反斜線會被忽略。</strong>robocopy 對來源與目標路徑的處理有一個廣為流傳的誤解：有人以為在目標後面加 <code>\</code> 就可以避免「把來源資料夾塞進去」。實際上 robocopy 本來就不會把來源資料夾本身複製進去，它複製的是<em>內容</em>；會發生層級疊加的是 <code>Copy-Item</code>，不是 robocopy。把這兩個工具的行為搞混，就會寫出「加了一堆反斜線但仍然出錯」的腳本。</p>
+<p><strong>第三，隱藏與系統檔案。</strong>robocopy 預設會處理這些檔案，而 <code>Copy-Item</code> 在沒有 <code>-Force</code> 的情況下，遇到目標端已存在的隱藏檔或唯讀檔會直接報錯中止。備份腳本如果只複製「看得見的檔案」，還原時才發現設定檔少了幾個，這種事在實際事故裡並不少見。要複製完整目錄樹，<code>Copy-Item</code> 請搭配 <code>-Force</code>，而且清點檔案時要用 <code>Get-ChildItem -Force</code>，否則你連「少了幾個」都算不出來。</p>
+<p><strong>第四，權限與時間戳。</strong>robocopy 的 <code>/COPY:DAT</code> 會保留資料、屬性與時間戳；若需要連 ACL 一起帶走，要用 <code>/COPY:DATSOU</code> 或直接 <code>/COPYALL</code>。但這也意味著：如果你只是要「複製檔案內容」，卻用了 <code>/COPYALL</code>，遇到目標端沒有權限設定 ACL 的情況就會失敗。備份用途通常 <code>/COPY:DAT</code> 加上 <code>/DCOPY:T</code> 就夠了，後者讓目錄的修改時間也保留，還原後目錄排序才不會亂掉。</p>
+<p><strong>第五，連結與交錯點。</strong>目錄樹裡如果有 junction（目錄交錯點）或符號連結，遞迴掃描可能會繞進意想不到的地方，甚至形成循環。備份腳本請加上 <code>/XJ</code> 排除 junction，避免把別顆磁碟的內容一起拖進來，也避免遞迴深度爆炸。</p>
+<p><strong>第六，把「跑完沒報錯」當成「備份正確」。</strong>複製成功只代表「呼叫沒有回傳錯誤」，不代表「目標的位元內容與來源一致」。網路傳輸中斷、磁碟寫入錯誤、防毒軟體攔截，都可能讓某個檔案只寫了一半卻沒有回報失敗。內容層級的驗證要靠 <code>Get-FileHash</code>：對來源與目標同一相對路徑的檔案各自算 SHA256，再逐一比對。這個步驟會讓備份時間增加（尤其大檔案），但它是唯一能回答「我這份備份能不能還原」的方法。</p>
+<p><strong>第七，直接把備份寫進「還在使用中的資料夾」。</strong>備份目標若同時是別的流程的來源或工作目錄，任何同步工具的刪除語意都會造成連鎖反應。備份目標應該是<em>專用</em>的，且腳本要在執行前檢查來源與目標不互為父子路徑——目標位於來源底下時，<code>/MIR</code> 會把剛複製過去的內容當成「來源沒有的額外項目」再刪掉，形成自我吞噬。</p>
 
 <h2>3. 完整可複製執行的實戰腳本</h2>
-<p>這段腳本解決三件事：執行前先做 dry run 並擋掉明顯危險的參數組合、執行後檢查 <code>robocopy</code> 退出碼、最後用相對路徑清單加 SHA256 雜湊比對來源與目標。預設行為是「只預演」，要真正寫入必須加 <code>-Apply</code>，這個設計是刻意的，避免手滑。環境需求：Windows PowerShell 5.1 或 PowerShell 7、<code>robocopy</code>（Windows 內建）、來源與目標可為本機路徑或 UNC 路徑、執行帳號需對兩端有讀寫權限。</p>
-<pre><code>[CmdletBinding()]
+<p>下面這支腳本解決三個問題：（一）預設只做 dry run，不會在你不確定的時候動到目標；（二）用 <code>/E</code> 而非 <code>/MIR</code>，避免備份目標端多餘的歷史備份被清掉；（三）複製完成後用 SHA256 逐一比對，並把缺少、內容不符、目標多出的檔案分別列出。執行環境需求：Windows PowerShell 5.1 或 PowerShell 7.x、<code>robocopy.exe</code>（Windows 內建）、對來源有讀取權限、對目標與日誌目錄有寫入權限。</p>
+<pre><code>&lt;#
+    Backup-Verified.ps1
+    用途：目錄備份 + 試跑 + 雜湊驗證
+    範例：
+        .\Backup-Verified.ps1 -Source 'D:\WebApp' -Destination 'E:\Backup\WebApp'
+        .\Backup-Verified.ps1 -Source 'D:\WebApp' -Destination 'E:\Backup\WebApp' -Apply
+#&gt;
+[CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Source,
     [Parameter(Mandatory)][string]$Destination,
-    [string]$LogDir = 'D:\BackupLogs',
-    [string[]]$ExcludeDir = @('$RECYCLE.BIN', 'System Volume Information'),
-    [string[]]$ExcludeFile = @('~$*', '*.tmp'),
-    [switch]$HashCheck,
+    [string]$LogRoot = 'E:\BackupLogs',
     [switch]$Apply
 )
 
+Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-function Resolve-FullPath {
-    param([string]$Path)
-    if (-not (Test-Path -LiteralPath $Path)) { throw "路徑不存在：$Path" }
-    return (Resolve-Path -LiteralPath $Path).ProviderPath.TrimEnd('\')
+# ---------- 1. 前置檢查 ----------
+if (-not (Test-Path -LiteralPath $Source -PathType Container)) {
+    throw "來源不存在或不是資料夾：$Source"
 }
 
-$src = Resolve-FullPath $Source
-$dst = Resolve-FullPath $Destination
+$srcFull = (Resolve-Path -LiteralPath $Source).ProviderPath.TrimEnd('\')
+$dstFull = [System.IO.Path]::GetFullPath($Destination).TrimEnd('\')
 
-# 安全檢查：不允許根目錄、不允許互相包含
-if ($src -match '^[A-Za-z]:$' -or $dst -match '^[A-Za-z]:$') { throw '來源或目標不可為磁碟根目錄。' }
-if ($dst.StartsWith($src + '\')) { throw '目標不可位於來源之內，會造成遞迴複製。' }
-if ($src.StartsWith($dst + '\')) { throw '來源不可位於目標之內。' }
+if ($dstFull -eq $srcFull) {
+    throw '來源與目標相同，停止執行。'
+}
+if ($dstFull.StartsWith($srcFull + '\')) {
+    throw "目標位於來源底下（$dstFull），同步時會自我覆蓋，停止執行。"
+}
+if ($srcFull.StartsWith($dstFull + '\')) {
+    throw "來源位於目標底下（$srcFull），刪除語意會波及來源，停止執行。"
+}
 
-$srcCount = (Get-ChildItem -LiteralPath $src -Recurse -File -Force -ErrorAction SilentlyContinue).Count
-if ($srcCount -eq 0) { throw "來源檔案數為 0，可能磁碟未掛載或路徑錯誤，中止作業：$src" }
+if (-not (Test-Path -LiteralPath $dstFull)) {
+    New-Item -ItemType Directory -Path $dstFull -Force | Out-Null
+}
+if (-not (Test-Path -LiteralPath $LogRoot)) {
+    New-Item -ItemType Directory -Path $LogRoot -Force | Out-Null
+}
 
-if (-not (Test-Path -LiteralPath $LogDir)) { New-Item -ItemType Directory -Path $LogDir -Force | Out-Null }
-$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$log   = Join-Path $LogDir ("backup-{0}.log" -f $stamp)
+$stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
+$log   = Join-Path $LogRoot "robocopy_$stamp.log"
 
-# /E 複製所有子目錄（含空目錄）但不刪除目標端多餘檔案
+# ---------- 2. 組裝 robocopy 參數 ----------
+# 注意：這裡刻意使用 /E 而不是 /MIR。/MIR 會刪除目標端多餘的檔案。
 $rcArgs = @(
-    $src, $dst,
-    '/E', '/COPY:DAT', '/DCOPY:T',
-    '/R:2', '/W:5', '/MT:8',
-    '/XJ', '/NP', '/NJH', '/NJS', '/TEE',
-    ('/LOG+:' + $log)
-)
-foreach ($d in $ExcludeDir)  { $rcArgs += '/XD'; $rcArgs += $d }
-foreach ($f in $ExcludeFile) { $rcArgs += '/XF'; $rcArgs += $f }
-
-# 第一階段：預演
-$previewArgs = $rcArgs + '/L'
-Write-Host '=== DRY RUN（不會寫入任何檔案）===' -ForegroundColor Cyan
-&amp; robocopy @previewArgs | Out-Null
-$previewCode = $LASTEXITCODE
-if ($previewCode -ge 8) { throw "預演失敗，robocopy 退出碼 $previewCode，詳見 $log" }
-Write-Host "預演完成，退出碼 $previewCode。來源檔案數：$srcCount。日誌：$log"
-
-if (-not $Apply) {
-    Write-Host '目前為預演模式，未寫入。確認無誤後加上 -Apply 再執行。' -ForegroundColor Yellow
-    return
-}
-
-# 第二階段：實際執行
-Write-Host '=== 開始複製 ===' -ForegroundColor Cyan
-&amp; robocopy @rcArgs | Out-Null
-$code = $LASTEXITCODE
-if ($code -ge 8) { throw "複製失敗，robocopy 退出碼 $code，詳見 $log" }
-Write-Host "複製完成，退出碼 $code（0-7 為成功語意）。"
-
-# 第三階段：清單與雜湊比對
-function Get-TreeManifest {
-    param([string]$Root, [bool]$WithHash)
-    $map = @{}
-    Get-ChildItem -LiteralPath $Root -Recurse -File -Force -ErrorAction SilentlyContinue | ForEach-Object {
-        $rel = $_.FullName.Substring($Root.Length).TrimStart('\')
-        $hash = $null
-        if ($WithHash) { $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }
-        $map[$rel] = [pscustomobject]@{ Size = $_.Length; Hash = $hash }
-    }
-    return $map
-}
-
-$doHash = $HashCheck.IsPresent
-$srcMap = Get-TreeManifest -Root $src -WithHash $doHash
-$dstMap = Get-TreeManifest -Root $dst -WithHash $doHash
-
-$missing = @(); $sizeDiff = @(); $hashDiff = @()
-foreach ($k in $srcMap.Keys) {
-    if (-not $dstMap.ContainsKey($k)) { $missing += $k; continue }
-    if ($srcMap[$k].Size -ne $dstMap[$k].Size) { $sizeDiff += $k; continue }
-    if ($doHash -and $srcMap[$k].Hash -ne $dstMap[$k].Hash) { $hashDiff += $k }
-}
-
-Write-Host ("比對結果：來源 {0} 檔，目標 {1} 檔，缺少 {2}，大小不符 {3}，雜湊不符 {4}" -f `
-    $srcMap.Count, $dstMap.Count, $missing.Count, $sizeDiff.Count, $hashDiff.Count)
-
-if ($missing.Count -or $sizeDiff.Count -or $hashDiff.Count) {
-    ($missing + $sizeDiff + $hashDiff) | Select-Object -First 20 | ForEach-Object { Write-Host "  差異：$_" -ForegroundColor Red }
-    throw '備份驗證未通過，請檢查上方差異清單與日誌。'
-}
-Write-Host '驗證通過：來源與目標的檔案清單與大小一致。' -ForegroundColor Green</code></pre>
-<div class="ok"><strong>驗證方式：</strong>先執行不帶 <code>-Apply</code> 的版本，你應該看到「DRY RUN」標題、來源檔案數、預演退出碼，以及最後一行提示尚未寫入；此時目標資料夾不會有任何變化。加上 <code>-Apply</code> 後，畫面會出現「複製完成，退出碼 0 到 7」，接著是「比對結果：來源 N 檔，目標 N 檔，缺少 0，大小不符 0，雜湊不符 0」，最後一行綠色「驗證通過」。若要確認雜湊真的在比對，加上 <code>-HashCheck</code>，腳本會對每個檔案算 SHA256，檔案多時會明顯變慢，這是正常的。反向測試：故意把來源某個檔案在複製後改名，重跑腳本應在「缺少」計數看到非零並以紅色列出差異，且 <code>throw</code> 讓退出碼非零，排程工作才會正確標示失敗。日誌檔會出現在 <code>-LogDir</code> 指定的位置，內容是 <code>robocopy</code> 的完整統計表，可用來核對「額外」項目數量。</div>
-
-<h2>4. 常見踩雷與排查清單</h2>
-<h3>坑 1：用 /MIR 備份，結果目標端被清空</h3>
-<p>徵兆是目標資料夾只剩幾個檔，或整個空了，日誌裡出現大量「已刪除」的紀錄。<code>/MIR</code> 等於 <code>/E</code> 加 <code
+    "`"$srcFull`""
+    "`"$dstFull`
 <h2>參考來源</h2>
 <ul class="refs"><li><a href="https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.management/copy-item" target="_blank" rel="noopener">https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.management/copy-item</a></li><li><a href="https://learn.microsoft.com/zh-tw/windows-server/administration/windows-commands/robocopy" target="_blank" rel="noopener">https://learn.microsoft.com/zh-tw/windows-server/administration/windows-commands/robocopy</a></li></ul>
 <p>以上來源僅做技術定義與規格核對，正文場景、對照表與產線腳本皆為原創重寫。</p>

@@ -59,6 +59,7 @@ foreach ($f in $lessons) {$raw = Get-Content $f.FullName -Raw -Encoding UTF8$pro
     if ($raw -match '<p><li>') {$problems += "<p><li> 巢狀" }
     if ($raw -match '```') { $problems += "殘留 Markdown 程式碼區塊符號" }
     if ($raw -match '(用户想要|用戶想要|结构：|結構：)') { $problems += "殘留草稿規劃字樣" }
+    if ($raw -match '<[a-zA-Z0-9_-]+(?:\s+[^>]*)?\s*$') { $problems += "結尾有未閉合標籤" }
     if ($problems.Count -gt 0) {
         $bad += [PSCustomObject]@{ File = $f.Name; Problems = ($problems -join "; ") }
     }

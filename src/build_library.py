@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# src/build_library.py - ahpal-library 深度教學自動化產線（參謀長強化版）
+# src/build_library.py - ahpal-library 深度教學自動化產線（參謀長防截斷定版）
 import os
 import sys
 import json
@@ -47,6 +47,10 @@ def is_valid_existing(path: Path) -> bool:
         return False
     if any(m in raw for m in DRAFT_MARKERS):
         return False
+    if re.search(r"<[a-zA-Z0-9_-]+(?:\s+[^>]*)?$", raw.strip()):
+        return False
+    if len(re.findall(r"<h2\b", raw, flags=re.I)) < 4:
+        return False
     return True
 
 
@@ -55,7 +59,6 @@ def strip_thinking(raw: str) -> str:
     raw = re.sub(r"```[a-zA-Z0-9_-]*\s*", "", raw)
     raw = raw.replace("```", "")
 
-    # 移除非標籤行的思考/規劃句
     cleaned_lines = []
     for ln in raw.splitlines():
         s = ln.strip()
@@ -85,7 +88,6 @@ def clean_article_html(raw: str) -> str:
     raw = re.sub(r"```[a-zA-Z0-9_-]*\s*", "", raw)
     raw = raw.replace("```", "")
 
-    # 若第一個 <h2> 之前有長段草稿說明，直接裁切到第一個 <h2>
     first_h2 = raw.find("<h2")
     if first_h2 > 0:
         prefix = raw[:first_h2]
@@ -93,7 +95,9 @@ def clean_article_html(raw: str) -> str:
         if len(prefix_plain) > 80 or any(m in prefix_plain for m in DRAFT_MARKERS):
             raw = raw[first_h2:]
 
-    # 修正 <p><li> 巢狀與重複 <p><p>
+    # 移除尾端被截斷的不完整起始標籤（例如結尾剩 "<code"）
+    raw = re.sub(r"<[a-zA-Z0-9_-]+(?:\s+[^>]*)?$", "", raw.strip()).strip()
+
     raw = re.sub(r"<p>\s*(<li>.*?</li>)\s*</p>", r"<ul>\1</ul>", raw, flags=re.S)
     for _ in range(3):
         raw = re.sub(r"<p>\s*<p>(.*?)</p>\s*</p>", r"<p>\1</p>", raw, flags=re.S)
@@ -156,8 +160,8 @@ def build_prompt(series_key: str, series: dict, topic: dict) -> str:
 1. 絕對不要輸出任何思考過程、規劃草稿、字數說明或「用戶想要…」「我需要先…」等自言自語。
 2. 全文必須使用台灣繁體中文與台灣常用技術用語（檔案、資料夾、執行、預設、雜湊、排程）。
 3. 嚴禁出現「值得關注」「引發熱議」「總而言之」「綜上所述」「作為一個 AI」等空泛套話。
-4. 程式碼一律寫在 <pre><code>...</code></pre> 中，嚴禁出現 ``` 字元。
-5. 實質教學內容要寫深寫透，有效內文至少 2,500 字以上。
+4. 程式碼一律寫在 <pre><code>...</code></pre> 中，嚴禁出現 ``` 字元，且每個標籤必須完整閉合。
+5. 實質教學內容要寫深寫透，有效內文至少 2,500 字以上，並務必寫完第 5 節「適用與不適用邊界」。
 """
 
 
@@ -376,7 +380,7 @@ def build_one(client, series_key: str, series: dict, topic: dict, force: bool, p
         try:
             raw_resp = client.generate_with_responses_api(
                 prompt=prompt,
-                instructions="你是雅寶圖書館的資深技術編輯，直接輸出乾淨的繁體中文 HTML 內文，不要任何思考獨白與 Markdown 圍欄。",
+                instructions="你是雅寶圖書館的資深技術編輯，直接輸出完整的繁體中文 HTML 內文，不要任何思考獨白與 Markdown 圍欄，且不可截斷。",
                 enable_reasoning=False,
                 max_tokens=8192,
                 keyword=f"library_{series_key}_{slug}",
@@ -391,8 +395,9 @@ def build_one(client, series_key: str, series: dict, topic: dict, force: bool, p
 
         article_html = clean_article_html(strip_thinking(raw_resp))
         p_len = plain_text_len(article_html)
-        if p_len < MIN_PLAIN_CHARS or "<h2" not in article_html or "```" in article_html:
-            logger.warning(f"⚠️ 內容未達標（純文字字數 {p_len} < {MIN_PLAIN_CHARS} 或結構/圍欄異常），{'重試一次' if attempt == 0 else '放棄，不輸出半成品'}")
+        h2_cnt = len(re.findall(r"<h2\b", article_html, flags=re.I))
+        if p_len < MIN_PLAIN_CHARS or h2_cnt < 4 or "```" in article_html:
+            logger.warning(f"⚠️ 內容未達標（純文字 {p_len} 字、h2={h2_cnt} 或圍欄異常），{'重試一次' if attempt == 0 else '放棄，不輸出半成品'}")
             if attempt == 0:
                 time.sleep(3)
                 continue
@@ -406,7 +411,7 @@ def build_one(client, series_key: str, series: dict, topic: dict, force: bool, p
 
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(full_html, encoding="utf-8")
-        logger.info(f"✅ 已寫入 {out_path}（{byte_len} bytes，純文字 {p_len} 字）")
+        logger.info(f"✅ 已寫入 {out_path}（{byte_len} bytes，純文字 {p_len} 字，h2={h2_cnt}）")
         return True
 
     return False
