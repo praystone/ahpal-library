@@ -34,6 +34,7 @@ DRAFT_MARKERS = [
     "不要第", "不要思考", "内容细节", "內容細節", "不要参考", "不要參考",
     "不要代码围栏", "不要程式碼圍欄", "HTML 必须是", "HTML 必須是",
     "不要第 4 节", "不要第 4 節", "不要第 5 节", "不要第 5 節",
+    "开始", "開始。", "不能写", "不能寫", "内容要", "內容要", "成对闭合", "成對閉合", "所有 pre",
 ]
 
 
@@ -137,6 +138,12 @@ def clean_article_html(raw: str) -> str:
     raw = re.sub(r"</?h1[^>]*>", "", raw, flags=re.I)
     raw = re.sub(r"```[a-zA-Z0-9_-]*\s*", "", raw)
     raw = raw.replace("```", "")
+
+    # 刪除把指令寫進標題的壞 <h2>（例如：开始。不能写第4、5节...），strip_thinking 只刪非標籤行，刪不到這種
+    def _h2_is_draft(m):
+        inner = re.sub(r"<[^>]+>", "", m.group(0))
+        return any(mk in inner for mk in DRAFT_MARKERS) or "。" in inner and ("不能" in inner or "开始" in inner or "內容要" in inner or "内容要" in inner)
+    raw = re.sub(r"<h2[^>]*>.*?</h2>", lambda m: "" if _h2_is_draft(m) else m.group(0), raw, flags=re.I | re.S)
 
     # 只要有 <h2>，一律從第一個 <h2> 開始裁：前言、提綱、內容細節清單全部丟掉
     # （上一輪 p1 第二次就是前面塞了一大段簡體規劃文，後面才有 HTML）
@@ -460,11 +467,14 @@ def _call_part(client, prompt: str, keyword: str, category: str, max_tok: int = 
             _why.append(f"純文字={plain_text_len(cleaned)}<600")
         if _h2 < min_h2:
             _why.append(f"h2={_h2}<{min_h2}，h2清單={_h2_titles}，h3清單={_h3_titles}")
+        _bad_h2 = [x for x in _h2_titles if any(mk in x for mk in DRAFT_MARKERS)]
+        if _bad_h2:
+            _why.append(f"h2含思考文={_bad_h2}")
         if "```" in cleaned:
             _why.append("殘留```圍欄")
         if _why:
             logger.warning(f"⚠ {keyword} 第 {attempt + 1} 次未達標：{'; '.join(_why)}；h2={_h2}；h2清單={_h2_titles}；h3清單={_h3_titles}；pre開閉={_pre_cnt}；code開閉={_code_cnt}；開頭200字={cleaned[:200]!r}")
-        if has_balanced_code_tags(cleaned, require_pre=require_pre) and plain_text_len(cleaned) >= 600 and "```" not in cleaned and _h2 >= min_h2:
+        if has_balanced_code_tags(cleaned, require_pre=require_pre) and plain_text_len(cleaned) >= 600 and "```" not in cleaned and _h2 >= min_h2 and not _bad_h2:
             return cleaned
         logger.warning(f"⚠ {keyword} 第 {attempt + 1} 次未達標（平衡={has_balanced_code_tags(cleaned)}、純文字={plain_text_len(cleaned)}、有圍欄={chr(96)*3 in cleaned}），已自動補齊尾端 code/pre 再重驗")
         logger.warning(f"⚠ {keyword} 第 {attempt + 1} 次未達標（平衡={has_balanced_code_tags(cleaned)}、純文字={plain_text_len(cleaned)}），重試" if attempt == 0 else f"⚠ {keyword} 兩次都未達標，放棄")
@@ -520,12 +530,12 @@ def build_one(client, series_key: str, series: dict, topic: dict, force: bool, p
 <h2>5. 適用與不適用邊界</h2>
 <div class="callout"><strong>決策邊界：</strong>說明什麼情況該用、什麼情況不該用。</div>"""
 
-    part1 = _call_part(client, p1_prompt, f"library_{series_key}_{slug}_p1", series["name"], 8192, require_pre=False, min_h2=2)  # p1 至少要有 3 個 h2，否則直接重試，不要浪費一次 p2 再合併才發現
+    part1 = _call_part(client, p1_prompt, f"library_{series_key}_{slug}_p1", series["name"], 8192, require_pre=False, min_h2=5)  # p1 至少要有 3 個 h2，否則直接重試，不要浪費一次 p2 再合併才發現
     if not part1:
         logger.warning(f"⚠ {slug} 前半段未達標，放棄")
         return False
     time.sleep(1.5)
-    part2 = _call_part(client, p2_prompt, f"library_{series_key}_{slug}_p2", series["name"], 6000)
+    part2 = _call_part(client, p2_prompt, f"library_{series_key}_{slug}_p2", series["name"], 6000, min_h2=2)
     if not part2:
         logger.warning(f"⚠ {slug} 後半段未達標，放棄")
         return False
