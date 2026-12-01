@@ -376,6 +376,24 @@ footer{{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-si
     logger.info(f"✅ 更新根目錄 index.html（全館進度 {total_done}/{total_all} 課）")
 
 
+def _call_part(client, prompt: str, keyword: str, category: str, max_tok: int = 4096) -> str:
+    for attempt in range(2):
+        raw = client.generate_with_responses_api(
+            prompt=prompt,
+            instructions="你是雅寶圖書館的資深技術編輯。只輸出指定的繁體中文 HTML 片段，禁止任何思考獨白、規劃字數說明與 ``` 圍欄，所有 <pre> 與 <code> 必須成對閉合。",
+            enable_reasoning=False,
+            max_tokens=max_tok,
+            keyword=keyword,
+            category=category,
+        )
+        cleaned = clean_article_html(strip_thinking(raw))
+        if has_balanced_code_tags(cleaned) and plain_text_len(cleaned) >= 600 and "```" not in cleaned:
+            return cleaned
+        if attempt == 0:
+            time.sleep(2)
+    return ""
+
+
 def build_one(client, series_key: str, series: dict, topic: dict, force: bool, prev_topic=None, next_topic=None) -> bool:
     slug = topic["slug"]
     out_path = PROJECT_ROOT / series_key / f"{slug}.html"
@@ -384,53 +402,74 @@ def build_one(client, series_key: str, series: dict, topic: dict, force: bool, p
         return True
 
     logger.info(f"🚀 生成 {series_key}/{slug}：{topic['title']}")
-    prompt = build_prompt(series_key, series, topic)
+    must = "\n".join(f"- {m}" for m in topic["must_cover"])
+    refs = "\n".join(f"- {r}" for r in topic["refs"])
 
-    for attempt in range(2):
-        try:
-            raw_resp = client.generate_with_responses_api(
-                prompt=prompt,
-                instructions="你是雅寶圖書館的資深技術編輯，直接輸出完整、不截斷的繁體中文 HTML 內文，不要任何思考獨白與 Markdown 圍欄。",
-                enable_reasoning=False,
-                max_tokens=8192,
-                keyword=f"library_{series_key}_{slug}",
-                category=series["name"],
-            )
-        except Exception as e:
-            logger.error(f"❌ API 失敗（嘗試 {attempt + 1}/2）：{e}")
-            if attempt == 0:
-                time.sleep(5)
-                continue
-            return False
+    p1_prompt = f"""請針對主題「{topic['title']}」（痛點：{topic['pain']}）產出前半段 HTML 教學內容：
+必講重點：
+{must}
+參考規格（僅核對事實）：
+{refs}
 
-        article_html = clean_article_html(strip_thinking(raw_resp))
-        p_len = plain_text_len(article_html)
-        h2_cnt = len(re.findall(r"<h2\b", article_html, flags=re.I))
-        balanced_ok = has_balanced_code_tags(article_html)
-        has_sections = (("踩雷" in article_html or "排查" in article_html) and any(k in article_html for k in ["邊界", "不適用", "建議"]))
+請直接輸出以下段落（不要寫第 4 節與第 5 節）：
+<h2>開頭痛點：為什麼照直覺做會出事</h2>
+<p>...</p>
+<h2>核心觀念對照表</h2>
+<table><tr><th>比較維度</th><th>常見誤區做法</th><th>正確產線做法</th><th>關鍵結論</th></tr>...</table>
+<h2>1. 核心原理與機制拆解</h2>
+<p>...</p>
+<h2>2. 實務細節與常見誤區</h2>
+<p>...</p>
+<h2>3. 完整可複製執行的實戰腳本</h2>
+<p>...</p>
+<pre><code>...</code></pre>
+<div class="ok"><strong>驗證方式：</strong>...</div>"""
 
-        if p_len < MIN_PLAIN_CHARS or h2_cnt < 5 or not balanced_ok or not has_sections or "```" in article_html:
-            logger.warning(
-                f"⚠️ 內容未達標（純文字 {p_len} 字、h2={h2_cnt}、code閉合={balanced_ok}、章節完整={has_sections}），"
-                f"{'重試一次' if attempt == 0 else '放棄，不輸出半成品'}"
-            )
-            if attempt == 0:
-                time.sleep(3)
-                continue
-            return False
+    p2_prompt = f"""請針對主題「{topic['title']}」（痛點：{topic['pain']}）產出後半段 HTML 教學內容：
+必講重點：
+{must}
 
-        full_html = build_full_html(series_key, series, topic, article_html, prev_topic, next_topic)
-        byte_len = len(full_html.encode("utf-8"))
-        if byte_len < MIN_BYTES:
-            logger.warning(f"⚠️ HTML 太小（{byte_len} bytes），放棄 {slug}")
-            return False
+請直接輸出以下段落（不要重複前半段）：
+<h2>4. 常見踩雷與排查清單</h2>
+<h3>坑 1：...</h3>
+<p>...</p>
+<h3>坑 2：...</h3>
+<p>...</p>
+<h3>坑 3：...</h3>
+<p>...</p>
+<h2>5. 適用與不適用邊界</h2>
+<div class="callout"><strong>決策邊界：</strong>...</div>"""
 
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(full_html, encoding="utf-8")
-        logger.info(f"✅ 已寫入 {out_path}（{byte_len} bytes，純文字 {p_len} 字，h2={h2_cnt}）")
-        return True
+    part1 = _call_part(client, p1_prompt, f"library_{series_key}_{slug}_p1", series["name"], 4096)
+    if not part1:
+        logger.warning(f"⚠️ {slug} 前半段未達標，放棄")
+        return False
+    time.sleep(1.5)
+    part2 = _call_part(client, p2_prompt, f"library_{series_key}_{slug}_p2", series["name"], 4096)
+    if not part2:
+        logger.warning(f"⚠️ {slug} 後半段未達標，放棄")
+        return False
 
-    return False
+    article_html = f"{part1}\n\n{part2}".strip()
+    p_len = plain_text_len(article_html)
+    h2_cnt = len(re.findall(r"<h2\b", article_html, flags=re.I))
+    balanced_ok = has_balanced_code_tags(article_html)
+    has_sections = (("踩雷" in article_html or "排查" in article_html) and any(k in article_html for k in ["邊界", "不適用", "建議"]))
+
+    if p_len < MIN_PLAIN_CHARS or h2_cnt < 5 or not balanced_ok or not has_sections:
+        logger.warning(f"⚠️ {slug} 合併後未達標（純文字 {p_len} 字、h2={h2_cnt}、code閉合={balanced_ok}、章節完整={has_sections}）")
+        return False
+
+    full_html = build_full_html(series_key, series, topic, article_html, prev_topic, next_topic)
+    byte_len = len(full_html.encode("utf-8"))
+    if byte_len < MIN_BYTES:
+        logger.warning(f"⚠️ HTML 太小（{byte_len} bytes），放棄 {slug}")
+        return False
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(full_html, encoding="utf-8")
+    logger.info(f"✅ 已寫入 {out_path}（{byte_len} bytes，純文字 {p_len} 字，h2={h2_cnt}）")
+    return True
 
 
 def main():
