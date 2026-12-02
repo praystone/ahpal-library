@@ -8,6 +8,54 @@ import time
 import argparse
 from pathlib import Path
 
+# ==== HARD STRUCTURE CHECK (added by gate_hardening_patch.py) ====
+import re as _re
+
+_THINKING_BLACKLIST = (
+    "内容需要", "需要构思", "只输出", "要繁体", "开头的段落", "现在来写表格",
+    "然后补充", "行数：", "嗯，行", "第 1 节的拆解", "然后：", "可能会用多个",
+    "好。现在来写", "然后做", "先把「按了 push",
+)
+
+def assert_structurally_complete(html: str, keyword: str = "") -> None:
+    """硬性結構檢查：任一項不過就 raise，拒絕寫入/放行。"""
+    reasons = []
+    # 1. 必須以 </html> 結尾（擋截斷）
+    if not html.rstrip().lower().endswith("</html>"):
+        reasons.append("檔案未以 </html> 結尾（疑似截斷）")
+    # 2. 模板必備錨點
+    for anchor in ("<footer", "nav-next", "參考來源", "<h1"):
+        if anchor not in html:
+            reasons.append(f"缺少模板錨點：{anchor}")
+    # 3. h2 清單非空且 >= 5
+    h2s = _re.findall(r"<h2[^>]*>(.*?)</h2>", html, _re.S)
+    h2_titles = [_re.sub(r"<[^>]+>", "", t).strip() for t in h2s]
+    if len(h2s) < 5:
+        reasons.append(f"h2 只有 {len(h2s)} 個（<5）")
+    if not any(h2_titles):
+        reasons.append("h2 清單為空（解析失效或內容損壞）")
+    # 4. 開頭 300 字不得殘留思考獨白
+    head_plain = _re.sub(r"<[^>]+>", "", html[:400]).strip()
+    for bad in _THINKING_BLACKLIST:
+        if head_plain.startswith(bad) or bad in head_plain[:120]:
+            reasons.append(f"開頭殘留思考獨白：{bad}")
+            break
+    # 5. 全文不得有裸文字規劃語（出現在標籤外的黑名單句）
+    for bad in _THINKING_BLACKLIST:
+        if bad in html and f">{bad}<" not in html:
+            # 放寬：只擋「出現在 <p> 或標籤外、且不在 code/pre 裡」的粗略情況
+            if bad in html:
+                reasons.append(f"正文殘留規劃語：{bad}")
+                break
+    # 6. pre/code 必須成對
+    if html.count("<pre") != html.count("</pre>"):
+        reasons.append(f"pre 開閉不平衡：{html.count('<pre')} vs {html.count('</pre>')}")
+    if html.count("<code") != html.count("</code>"):
+        reasons.append(f"code 開閉不平衡：{html.count('<code')} vs {html.count('</code>')}")
+    if reasons:
+        raise ValueError(f"[結構硬檢查失敗] {keyword}：" + "；".join(reasons))
+# ==== END HARD STRUCTURE CHECK ====
+
 AHPAL_STATIC = r"C:\Users\User\ahpal-static"
 AHPAL_LIBRARY = r"C:\Users\User\ahpal-library"
 
@@ -566,6 +614,7 @@ def build_one(client, series_key: str, series: dict, topic: dict, force: bool, p
         return False
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    assert_structurally_complete(full_html, slug)
     out_path.write_text(full_html, encoding="utf-8")
     logger.info(f"✅ 已寫入 {out_path}（{byte_len} bytes，純文字 {p_len} 字）")
     return True

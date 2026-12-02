@@ -1,4 +1,4 @@
-# FIXED4 - canonical, download only, do NOT paste via python -c
+﻿# FIXED4 - canonical, download only, do NOT paste via python -c
 #Requires -Version 5.1
 # run-library-batch.ps1 - 雅寶圖書館一鍵批次產線
 param(

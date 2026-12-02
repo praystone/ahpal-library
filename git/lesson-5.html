@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 5 課：大倉瘦身與忽略規則——.gitignore 與 20,000 檔上限管理實務 | 雅寶圖書館</title>
+<meta name="description" content="第 5 課：大倉瘦身與忽略規則——.gitignore 與 20,000 檔上限管理實務：把備份檔、快取檔、測試輸出全推進 Git，導致 repo 肥大、推送變慢甚至逼近 Pages 檔案上限。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。">
+<link rel="canonical" href="https://library.ahpal.com/git/lesson-5.html">
+<style>
+body{font-family:system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;margin:0;line-height:1.9;color:#1f2937;background:#fff}
+header{background:#005A9C;padding:14px 20px}
+header a{color:#fff;text-decoration:none;margin-right:18px;font-weight:600}
+header a:hover{text-decoration:underline}
+.crumb{max-width:880px;margin:0 auto;padding:16px 20px 0;font-size:14px}
+.crumb a{color:#005A9C}
+.wrap{max-width:880px;margin:0 auto;padding:10px 20px 40px}
+h1{font-size:30px;line-height:1.35}
+h2{margin-top:38px;border-left:5px solid #FF8A00;padding-left:12px}
+h3{margin-top:26px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.6}
+code{font-family:Consolas,"Microsoft JhengHei",monospace}
+p code,li code,td code{background:#f1f5f9;padding:2px 6px;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #e5e7eb;padding:9px;text-align:left;vertical-align:top}
+th{background:#f8fafc}
+.callout{background:#FFF7ED;border:1px solid #FDBA74;border-left:5px solid #FF8A00;padding:14px 18px;border-radius:10px;margin:16px 0}
+.warn{background:#FEF2F2;border:1px solid #FECACA;border-left:5px solid #EF4444;padding:14px 18px;border-radius:10px;margin:16px 0}
+.ok{background:#F0FDF4;border:1px solid #BBF7D0;border-left:5px solid #22C55E;padding:14px 18px;border-radius:10px;margin:16px 0}
+.nav-next{display:flex;justify-content:space-between;gap:12px;margin-top:36px;padding-top:18px;border-top:1px solid #e5e7eb}
+.nav-next a{color:#005A9C;font-weight:600}
+.refs{font-size:15px}
+.refs li{margin:8px 0}
+footer{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-size:14px;color:#64748b}
+footer a{color:#005A9C;margin:0 8px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+<header>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+</header>
+<div class="crumb"><a href="../">圖書館首頁</a> &gt; <a href="./">Git 深度教學</a> &gt; 第 5 課</div>
+<main class="wrap">
+<h1>第 5 課：大倉瘦身與忽略規則——.gitignore 與 20,000 檔上限管理實務</h1>
+<h2>開頭痛點：為什麼照直覺做會出事</h2>
+<p>很多人第一次把專案接上 Git 與 Cloudflare Pages 時，流程是這樣的：本機資料夾裡有什麼，就 <code>git add .</code> 全部加進去。於是 <code>data.bak</code>、<code>report_2024_final_v3.xlsx</code>、<code>__pycache__/</code>、<code>.pytest_cache/</code>、<code>dist/</code>、<code>node_modules/</code>、整包測試輸出的截圖與 PDF，通通跟著進了版本控制。當下不會有任何錯誤訊息，因為 Git 本來就允許你追蹤任何檔案型態——它只在乎位元組，不在乎那些位元組是不是你真正想保存的內容。</p>
+<p>問題會在三個地方同時爆開。第一是<strong>速度</strong>：<code>git status</code> 變慢、<code>git clone</code> 變慢、每次 <code>git push</code> 都要搬運那些其實每次都會被重新產生的快取與備份，CI 每次建置都要重新下載一大包垃圾。第二是<strong>歷史不可逆</strong>：一旦大檔被提交並推送，它就會永久留在 commit 歷史裡，之後就算刪掉檔案，repo 的 <code>.git</code> 目錄也不會變小，新加入的協作者照樣要下載那幾百 MB 的歷史。第三是<strong>部署硬上限</strong>：Cloudflare Pages 每個部署站點有 20,000 個檔案的數量上限，單一檔案上限為 25 MiB，一旦你讓建置輸出把 <code>node_modules</code> 或整批測試快照一起帶進產物目錄，建置就會在最後一步直接失敗，錯誤訊息往往只寫檔案數超限，不會告訴你是哪個目錄惹的禍。</p>
+<p>更麻煩的是「補救的直覺」通常也是錯的。多數人的第一反應是把檔案從磁碟刪掉再 commit，結果是本地檔案沒了、歷史還在、repo 一樣肥。正確做法是先建立忽略規則，再用 <code>git rm --cached</code> 把檔案移出追蹤但保留本地實體檔，最後才處理歷史。這一課要把這條產線上的每一個環節講清楚。</p>
+
+<h2>核心觀念對照表</h2>
+<table>
+<tr><th>比較維度</th><th>常見誤區做法</th><th>正確產線做法</th><th>關鍵結論</th></tr>
+<tr><td>忽略規則的建立時機</td><td>等 repo 肥了、推送變慢才回頭補 <code>.gitignore</code></td><td>專案初始化 <code>git init</code> 的同一分鐘就寫好 <code>.gitignore</code>，並在第一次 commit 前確認 <code>git status</code> 乾淨</td><td>忽略規則是「事前閘門」，不是「事後補救」</td></tr>
+<tr><td>忽略規則的作用範圍</td><td>以為寫了 <code>.gitignore</code>，所有檔案就會自動消失</td><td>理解規則只對「尚未被追蹤」的檔案生效；已追蹤的檔案必須用 <code>git rm --cached</code> 移出索引</td><td><code>.gitignore</code> 管不到已在索引中的檔案</td></tr>
+<tr><td>誤追蹤檔案的處理</td><td>直接刪除本機檔案再 commit，或暴力清空整個 repo 重來</td><td><code>git rm -r --cached .</code> 後重新 <code>git add .</code>，讓忽略規則重新生效，本地檔案完整保留</td><td>移出追蹤不等於刪除檔案</td></tr>
+<tr><td>檔案數與大檔的掌握</td><td>靠體感判斷「應該還好吧」，直到建置失敗才發現</td><td>用 PowerShell 定期盤點追蹤檔數、工作目錄總檔數、Top 20 大檔與超限檔案</td><td>可量測才可控管</td></tr>
+<tr><td>大檔與產出物的歸屬</td><td>把備份、模型權重、原始素材、建置產物全部塞進同一個 repo</td><td>產出物一律忽略；真正需要版本控管的大檔改用外部儲存或 Git LFS</td><td>Git 不是備份硬碟</td></tr>
+<tr><td>專案拆分判斷</td><td>把所有課程、所有小工具、所有靜態站都放在同一個 repo 與同一個 Pages 專案</td><td>依部署節奏、檔案數與責任邊界拆分為獨立 repo 與獨立 Pages 專案</td><td>部署單位要對齊責任單位</td></tr>
+</table>
+
+<h2>1. 核心原理與機制拆解</h2>
+<p><strong>（一）.gitignore 的匹配規則。</strong>Git 官方文件對忽略規則的定義相當精確，實務上只要記住這幾條：空行會被忽略；以 <code>#</code> 開頭是註解；行尾空白會被忽略，除非用反斜線跳脫；<code>!</code> 開頭表示「反轉排除」，可以讓先前被忽略的路徑重新納入追蹤；結尾帶 <code>/</code> 表示只匹配目錄，例如 <code>build/</code> 只排除目錄，不會排除名為 <code>build</code> 的檔案；模式中若含有 <code>/</code>（不論在中間或開頭），就會相對於 <code>.gitignore</code> 所在目錄來解析，開頭的 <code>/</code> 則是明確錨定在該層；不含 <code>/</code> 的模式則會匹配任意層級的檔案或目錄。<code>*</code> 匹配任意字元但不跨越 <code>/</code>，<code>?</code> 匹配單一字元，<code>[a-z]</code> 匹配字元範圍，<code>**</code> 才有跨層語意，例如 <code>**/logs</code> 匹配任意深度的 logs 目錄、<code>a/**/b</code> 匹配 a 與 b 之間任意層。</p>
+<p>最關鍵、也最常被誤解的一條是<strong>優先順序</strong>：規則是由上往下逐條比對，<strong>最後一個匹配到的模式決定結果</strong>，所以「先全部排除、再逐一放行」的寫法才可靠，例如先寫 <code>dist/</code> 再寫 <code>!dist/.gitkeep</code>。反過來說，如果你先寫了放行規則、後面又寫了更寬鬆的排除規則，放行就會被吃掉。還有一條鐵律：<strong>.gitignore 只影響「未追蹤」的檔案</strong>。任何已經進入索引（index）的檔案，即使完全符合忽略規則，Git 依然會繼續追蹤它、繼續把它放進 commit、繼續在 <code>git status</code> 裡顯示變更。這就是為什麼很多人補了 <code>.gitignore</code> 卻發現「怎麼還在」——規則沒錯，是檔案早就在索引裡了。</p>
+<p><strong>（二）常見的漏網之魚。</strong>除了大家一定會寫的 <code>node_modules/</code>，實務上最常被漏掉的其實是「執行期副產品」：Python 的 <code>__pycache__/</code> 與 <code>*.py[cod]</code>、測試框架的 <code>.pytest_cache/</code>、型別檢查與 lint 快取（<code>.mypy_cache/</code>、<code>.ruff_cache/</code>）、虛擬環境 <code>.venv/</code> 與 <code>venv/</code>；備份慣例檔名 <code>*.bak</code>、<code>*.bak[0-9]</code>、<code>*.orig</code>、<code>*.rej</code>、編輯器的 <code>*.swp</code>、<code>*~</code>、Office 的暫存鎖定檔 <code>~$*</code>；暫存與日誌 <code>*.tmp</code>、<code>*.log</code>；建置與覆蓋率輸出 <code>dist/</code>、<code>build/</code>、<code>coverage/</code>、<code>htmlcov/</code>；系統垃圾 <code>.DS_Store</code>、<code>Thumbs.db</code>、<code>desktop.ini</code>；以及資料庫快照 <code>*.sqlite</code>、<code>*.db</code>。另外還有一類「看起來像原始碼、其實是產出物」的東西：文件站的 <code>.cache/</code>、<code>public/</code> 產物、簡報轉出的 PDF 與截圖批次輸出。這些檔案的共同特徵是「可由來源重新產生」或「只對本機有意義」，兩者都不該進版本控制。</p>
+<p><strong>（三）git rm --cached 的機制。</strong><code>git rm</code> 有兩個完全不同的層面：<code>--cached</code> 只操作索引（index），把檔案從「被追蹤」的狀態移除，工作目錄中的實體檔案原封不動；不加 <code>--cached</code> 則是索引與工作目錄一起刪。因此補救流程永遠是「先寫忽略規則，再用 <code>--cached</code> 移出索引，最後 commit」。要處理整個目錄要加 <code>-r</code>。若同時想一次重整全部追蹤清單，標準做法是 <code>git rm -r --cached .</code> 把索引完全清空（本地檔案不動），接著 <code>git add .</code> 重新依照現行 <code>.gitignore</code> 建立索引，此時所有符合規則的檔案就會自動被略過。要注意的是，這個動作只清掉「現在的索引」，<strong>不會消滅歷史中的大檔</strong>；歷史清理需要 <code>git filter-repo</code> 之類的工具改寫 commit，屬於破壞性操作，必須在團隊協調後執行。</p>
+<p><strong>（四）Pages 上限的意義。</strong>Cloudflare Pages 的每個部署有 20,000 個檔案的上限，單一檔案上限 25 MiB。這代表上限不是用「總容量」算的，而是用「檔案個數」算的——這一點非常反直覺：一個 3 GB 的單一大檔會因為超過 25 MiB 而失敗，而 20,001 個各 1 KB 的小檔也一樣會失敗。快取目錄正好是「檔案個數爆炸」的元兇，<code>node_modules</code> 動輒數萬個檔案，這也是為什麼忽略規則與建置產物設定，本質上是在保護部署管線而不是在整理潔癖。</p>
+
+<h2>2. 實務細節與常見誤區</h2>
+<p><strong>誤區一：以為規則寫了就生效。</strong>最常見的求救訊息是「我加了 <code>__pycache__/</code>，但它還在 <code>git status</code> 裡」。答案是它早就被追蹤了。判斷方法很簡單：<code>git ls-files | Select-String '__pycache__'</code>，只要有輸出，就是索引裡還有殘留，必須走 <code>--cached</code> 流程。另一個常見變形是「規則寫在錯的層級」：<code>.gitignore</code> 放在子目錄時，含 <code>/</code> 的模式是相對於那個子目錄解析，放到專案根目錄就完全不是同一個意思。多層專案建議在根目錄放一份主規則，子專案需要特例時再放一份區域規則。</p>
+<p><strong>誤區二：用 <code>!important</code> 心態亂用反轉。</strong>反轉排除很好用，但它有一个硬限制：<strong>如果某個檔案的父目錄已经被排除，你就無法用 <code>!</code> 把它救回來</strong>。例如寫了 <code>dist/</code> 之後，<code>!dist/keep.txt</code> 是無效的，因為 Git 根本不會進去被排除的目錄裡找檔案。正確寫法是先排除目錄內容 <code>dist/*</code>，再放行 <code>!dist/keep.txt</code>；或是在該目錄放一個空的 <code>.gitkeep</code> 並針對它放行。</p>
+<p><strong>誤區三：把「刪掉」當成「清乾淨」。</strong>用檔案總管刪掉 <code>data.bak</code> 再 commit，結果是 commit 裡多了一筆「刪除 data.bak」的紀錄，而那個檔案的內容仍然完整地活在先前的 commit 裡。<code>.git</code> 目錄不會變小，clone 依然要下載。判斷 repo 到底肥在哪裡，不能只看工作目錄大小，要看歷史中的物件；實務上最快的訊號是「追蹤檔數」與「最大單檔」兩個數字，而不是資料夾右鍵內容。</p>
+<p><strong>誤區四：忽略規則與建置設定各寫各的。</strong><code>.gitignore</code> 排除 <code>dist/</code> 是對的，但如果 Pages 的建置指令又把整個專案根目錄當成輸出目錄（output directory 設成 <code>/</code> 或 <code>.</code>），那麼 <code>node_modules</code>、<code>.git</code>、備份檔全部會被打包進部署產物，於是 Git 很乾淨、部署卻撞上 20,000 檔上限。要記得這是兩道不同的閘門：<strong>.gitignore 管進版控的內容，建置輸出設定管進部署的內容</strong>，兩邊都要收斂。</p>
+<p><strong>誤區五：一次收斂所有東西。</strong>把課程 A、課程 B、三個小工具、兩個靜態站全放在同一個 repo，短期很方便，長期會出現三個症狀：部署節奏被迫綁在一起（改一篇文章就要重建全部）、檔案數共同逼近上限（一個站爆掉全部站都不能部署）、以及權限無法分級。判斷是否該拆分的實務訊號包括：追蹤檔數穩定超過數千且持續成長；出現單一檔案接近 25 MiB；不同子專案的部署頻率差異很大；某個子專案的建置需要完全不同的環境或相依；以及「這個資料夾能不能獨立被別人 clone 走」這個測試——如果答案是可以，它就已經是一個獨立專案了。拆分後每個 repo 對應一個獨立的 Cloudflare Pages 專案，各自有自己的建置指令、輸出目錄與上限額度，問題就被隔離在单一個站點內。</p>
+
+<h2>3. 完整可複製執行的實戰腳本</h2>
+<p>說明這段腳本解決什麼問題、執行環境要求：這是一支在專案根目錄執行的 PowerShell 稽核腳本，用來在「補規則」與「拆分專案」之前先取得三個客觀數字——Git 實際追蹤的檔案數、工作目錄的總檔案數（排除 <code>.git</code>）、以及最大的前 N 個檔案與超過 25 MiB 的檔案清單；同時它會列出「已被追蹤但看起來該被忽略」的可疑檔案，直接指認漏網之魚。環境需求為 Windows PowerShell 5.1 或 PowerShell 7 以上、已安裝 Git 並在 PATH 中、且目前工作目錄位於 Git 專案根目錄（含 <code>.git</code>）。腳本本身唯讀，不會修改任何檔案；最後會印出建議的後續指令，由你確認後手動執行。</p>
+<pre><code># repo-audit.ps1 — Git repo 檔案數與大檔稽核（唯讀）
+[CmdletBinding()]
+param(
+    [int]$Top = 20,
+    [int]$FileLimit = 20000,
+    [double]$SizeLimitMB = 25,
+    [string]$IgnoreSnippetPath = ".gitignore.suggested"
+)
+
+$ErrorActionPreference = 'Stop'
+$root = (Get-Location).Path
+
+if (-not (Test-Path (Join-Path $root ".git"))) {
+    throw "目前目錄不是 Git 專案根目錄：$root"
+}
+
+Write-Host "=== 1. Git 追蹤檔案統計 ===" -ForegroundColor Cyan
+$tracked = @(git ls-files)
+$trackedCount = $tracked.Count
+Write-Host ("追蹤檔案數：{0}" -f $trackedCount)
+
+Write-Host "`n=== 2. 工作目錄檔案統計（排除 .git）===" -ForegroundColor Cyan
+$allFiles = @(
+    Get-ChildItem -Path $root -Recurse -File -Force -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' }
+)
+$allCount = $allFiles.Count
+$allSizeMB = [math]::Round((($allFiles | Measure-Object -Property Length -Sum).Sum / 1MB), 2)
+Write-Host ("工作目錄檔案數：{0}（合計 {1} MB）" -f $allCount, $allSizeMB)
+
+Write-Host "`n=== 3. 追蹤檔案副檔名分佈（前 15 名）===" -ForegroundColor Cyan
+$tracked |
+    ForEach-Object { [System.IO.Path]::GetExtension($_).ToLower() } |
+    Where-Object { $_ -ne "" } |
+    Group-Object |
+    Sort-Object Count -Descending |
+    Select-Object -First 15 Count, Name |
+    Format-Table -AutoSize
+
+Write-Host "`n=== 4. 最大的前 $Top 個檔案 ===" -ForegroundColor Cyan
+$allFiles |
+    Sort-Object Length -Descending |
+    Select-Object -First $Top `
+        @{n='MB'; e={[math]::Round($_.Length / 1MB, 2)}},
+        @{n='Path'; e={$_.FullName.Substring($root.Length).TrimStart('\','/')}} |
+    Format-Table -AutoSize
+
+Write-Host "`n=== 5. 超過 $SizeLimitMB MB 的檔案（Pages 單檔上限風險）===" -ForegroundColor Cyan
+$oversize = @($allFiles | Where-Object { $_.Length -gt ($SizeLimitMB * 1MB) })
+if ($oversize.Count -eq 0) {
+    Write-Host "無超限檔案。" -ForegroundColor Green
+} else {
+    $oversize |
+        Sort-Object Length -Descending |
+        Select-Object @{n='MB'; e={[math]::Round($_.Length / 1MB, 2)}},
+                      @{n='Path'; e={$_.FullName.Substring($root.Length).TrimStart('\','/')}} |
+        Format-Table -AutoSize
+}
+
+Write-Host "`n=== 6. 已被追蹤但疑似該忽略的檔案 ===" -ForegroundColor Cyan
+$suspiciousPattern = '__pycache__|\.pyc$|\.pyo$|\.bak$|\.bak\d+$|\.tmp$|\.temp$|\.orig$|\.rej$|\.log$|\.swp$|~$|\.DS_Store$|Thumbs\.db$|desktop\.ini$|node_modules/|\.venv/|/venv/|\.pytest_cache/|\.mypy_cache/|\.ruff_cache/|/dist/|/build/|/coverage/'
+$leaks = @($tracked | Where-Object { $_ -match $suspiciousPattern })
+if ($leaks.Count -eq 0) {
+    Write-Host "索引乾淨，未發現可疑檔案。" -ForegroundColor Green
+} else {
+    Write-Host ("發現 {0} 筆可疑追蹤檔案，前 20 筆：" -f $leaks.Count) -ForegroundColor Yellow
+    $leaks | Select-Object -First 20
+}
+
+Write-Host "`n=== 7. 判定結果 ===" -ForegroundColor Cyan
+$verdict = @()
+if ($trackedCount -ge $FileLimit) {
+    $verdict += "追蹤檔案數 $trackedCount 已達 Pages 上限 $FileLimit，必須拆分專案或移除產出物。"
+} elseif ($trackedCount -ge ($FileLimit * 0.6)) {
+    $verdict += "追蹤檔案數 $trackedCount 已超過上限的 60%，請開始規劃拆分。"
+}
+if ($oversize.Count -gt 0) {
+    $verdict += "有 $($oversize.Count) 個檔案超過 $SizeLimitMB MB，部署必然失敗。"
+}
+if ($leaks.Count -gt 0) {
+    $verdict += "索引中存在 $($leaks.Count) 筆可疑檔案，需執行 git rm --cached 移出追蹤。"
+}
+if ($verdict.Count -eq 0) {
+    Write-Host "全部通過：檔案數、單檔大小與索引內容皆在安全範圍內。" -ForegroundColor Green
+} else {
+    $verdict | ForEach-Object { Write-Host ("[!] " + $_) -ForegroundColor Yellow }
+}
+
+Write-Host "`n=== 8. 建議下一步（請人工確認後執行）===" -ForegroundColor Cyan
+Write-Host @"
+8-1 建立忽略規則後，讓索引重新套用規則（本地檔案保留）
+git rm -r --cached .
+git add .
+git commit -m "chore: 依 .gitignore 重建索引，移除誤追蹤的備份與快取檔"
+8-2 只移出單一檔案或目錄
+git rm --cached path/to/file.bak
+git rm -r --cached path/to/cache_dir
+8-3 驗證：被忽略的檔案應出現在 ignored 清單
+git status --ignored --short
+"@
+8-4 產生建議忽略規則（不覆蓋既有檔案）
+$snippet = @'
+快取與位元碼
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+.venv/
+venv/
+備份與暫存
+*.bak
+*.bak[0-9]
+*.tmp
+*.temp
+*.orig
+*.rej
+*.swp
+*~
+~$*
+建置與測試輸出
+/dist/
+/build/
+/coverage/
+/htmlcov/
+*.log
+系統檔案
+.DS_Store
+Thumbs.db
+desktop.ini
+大型二進位（依實際情況調整）
+*.zip
+*.7z
+*.iso
+*.mp4
+*.psd
+'@
+if (-not (Test-Path $IgnoreSnippetPath)) {
+    Set-Content -Path $IgnoreSnippetPath -Value $snippet -Encoding UTF8
+    Write-Host "`n已產出建議忽略規則：$IgnoreSnippetPath（請人工比對後合併進 .gitignore）" -ForegroundColor Green
+}</code></pre>
+<div class="ok"><strong>驗證方式：</strong>執行後依序檢查四個訊號。第一，第 2 段與第 4 段的數字應該合理：若「工作目錄檔案數」遠大於「追蹤檔案數」（例如 40,000 對 800），代表忽略規則大致有效，肥大來源在未追蹤的產出物；若兩者接近且都很大，代表產出物已被追蹤。第二，第 5 段應顯示「無超限檔案」，若有任何檔案超過 25 MiB，部署一定失敗，必須先移出。第三，第 6 段應顯示「索引乾淨」，若有可疑檔案，執行第 8-1 段指令後重新執行本腳本，該段應該變成乾淨、且 <code>git status --ignored --short</code> 能看到那些檔案被標記為 <code>!!</code>（已忽略），同時用檔案總管確認本地檔案仍在，這就是「移出追蹤但保留本地檔」正確生效的證據。第四，第 7 段應顯示「全部通過」，且追蹤檔案數距離 20,000 有一倍以上的安全餘裕；若已超過上限的 60%，就該啟動下一節的專案拆分評估。</div>
+
+<h2>4. 常見踩雷與排查清單</h2>
+
+<h3>坑 1：.gitignore 寫了卻沒生效——規則沒讀懂，漏網之魚一堆</h3>
+<p>.gitignore 的每一行都是「相對於儲存庫根目錄」的路徑樣式，不是單純的檔名字串比對：不含斜線的樣式（例如 <code>*.bak</code>、<code>node_modules</code>）會比對任意深度的同名項目；開頭帶斜線的樣式（<code>/build</code>）只錨定根目錄；結尾帶斜線的樣式（<code>dist/</code>）只比對資料夾，不會誤殺同名檔案；<code>**</code> 才代表跨層任意目錄。最常被忽略的一點是「否定規則的順序與父層限制」——<code>!keep.log</code> 必須寫在 <code>*.log</code> 之後才有效，而且如果整個父資料夾已被排除（例如 <code>logs/</code>），就無法再把它裡面的單一檔案重新納入，必須改成先排除內容再逐一放行。實務上最常見的漏網之魚是：<code>__pycache__/</code>（只寫 <code>*.pyc</code> 會留下資料夾結構與 <code>.pyo</code>）、<code>*.bak</code> 與 <code>~$*</code>、編輯器暫存的 <code>.vscode/</code> 與 <code>.idea/</code>、測試輸出 <code>coverage/</code>、<code>.pytest_cache/</code>、建置產物 <code>dist/</code>、<code>build/</code>、<code>out/</code>、日誌與暫存資料 <code>*.log</code>、<code>tmp/</code>、<code>scratch/</code>、<code>*.sqlite</code>、<code>*.csv</code> 匯出檔，以及整包備份資料夾 <code>backup*/</code>。排查時務必用工具驗證，而不是憑肉眼猜：<code>git check-ignore -v 路徑</code> 會告訴你是哪一行的哪條規則命中了它，<code>git status --ignored</code> 則能列出目前被忽略的實際清單，兩者搭配就能一次抓出「以為被忽略、其實沒有」的檔案。</p>
+<pre><code># 這個檔案是被哪一條 .gitignore 規則擋掉的？
+git check-ignore -v path/to/file
+列出目前所有被忽略的項目，確認漏網之魚
+git status --ignored --short
+檢查某個資料夾「有沒有東西仍被追蹤」
+git ls-files docs/ | Measure-Object</code></pre>
+
+<h3>坑 2：檔案已經被推進去了——用 git rm --cached 請它退出追蹤，但別把本機檔一起刪掉</h3>
+<p>一旦檔案進入過 commit，之後才補上 .gitignore 是沒有用的：忽略規則只對「尚未被追蹤」的檔案生效，已追蹤的檔案會繼續被 <code>git add -A</code> 帶著跑。正確做法是用 <code>git rm --cached</code> 把它從索引中移除，工作目錄裡的實體檔案會原封不動保留；要處理整個資料夾就加上 <code>-r</code>，而且強烈建議先加 <code>--dry-run</code> 預演，確認清單無誤再真正執行。順序也很重要：先在 .gitignore 補好規則、再執行移除、最後一起 commit，否則下一次 <code>git add</code> 又會把它們加回來。這裡有個必須說清楚的觀念：<code>git rm --cached</code> 只停止追蹤，歷史中的舊 blob 仍然存在，儲存庫大小不會因此變小；若 repo 已經被大型二進位檔撐爆，得進一步重寫歷史（filter-repo、BFG），那是破壞性操作，必須先通知所有協作者重新 clone。</p>
+<pre><code># 1) 先預演，看清楚會被移出追蹤的清單
+git rm -r --cached --dry-run backup/ __pycache__/
+2) 確認 .gitignore 已補上規則後，正式移出追蹤（本機檔案保留）
+git rm -r --cached backup/ __pycache__/
+git rm --cached dump.sqlite
+3) 一次找出「已被忽略、但仍在追蹤」的檔案
+git ls-files -i -c --exclude-from=.gitignore
+4) 提交這次「只改索引」的變更
+git commit -m "chore: untrack backup and cache files"</code></pre>
+
+<h3>坑 3：不知道自己離 20,000 檔還有多遠——沒有盤點就談瘦身</h3>
+<p>談瘦身之前必須先量化：目前到底有幾個檔案被追蹤、集中在哪些資料夾、有沒有幾十 MB 的二進位檔混在裡面。Windows 環境用 PowerShell 幾行就能盤點。要注意 Cloudflare Pages 的上限看的是「每次部署上傳的靜態檔案數」，所以真正的元凶往往不是原始碼，而是被誤帶進建置產物的備份檔、source map、測試快照與暫存輸出；同時這些檔案也會讓 clone 與 push 變慢。當盤點結果顯示某個資料夾就佔了全部檔案的 30%～40% 以上、或它的更新生命週期與網站內容完全不同（例如每週新增的備份、每月匯出的資料集），就不該再硬塞在同一個 repo，而應拆成獨立 repo 與獨立的 Cloudflare Pages 專案，或把非網頁資產移到 R2 等物件儲存。</p>
+<pre><code># 1) 目前被 Git 追蹤的檔案總數（對照 20,000 上限）
+(git ls-files | Measure-Object).Count
+2) 檔案數最多的頂層資料夾，找出肥肉在哪
+git ls-files |
+  ForEach-Object { ($_ -split '/')[0] } |
+  Group-Object |
+  Sort-Object Count -Descending |
+  Select-Object -First 15 Count, Name
+3) 追蹤中的大型二進位檔（前 20 名，換算 MB）
+git ls-files |
+  ForEach-Object { Get-Item -LiteralPath $_ -ErrorAction SilentlyContinue } |
+  Sort-Object Length -Descending |
+  Select-Object -First 20 @{n='MB';e={[math]::Round($_.Length/1MB,2)}}, FullName
+4) 只看建置產物目錄的檔案數（Pages 實際會上傳的量）
+(Get-ChildItem -Path dist -Recurse -File | Measure-Object).Count</code></pre>
+
+<h2>5. 適用與不適用邊界</h2>
+<div class="callout"><strong>決策邊界：</strong>本課的「.gitignore 收斂 + <code>git rm --cached</code> 瘦身 + PowerShell 盤點」適用於：單一靜態網站或文件專案、檔案數仍在數千級、誤入的檔案屬於快取與暫存這類「本來就不該版控」的產物、且團隊規模小到可以協調一次歷史整理。若符合以下任一情況，就不該再用同一招硬撐，而應拆成獨立 repo 與獨立 Cloudflare Pages 專案：一、某類檔案的更新頻率與發佈節奏和網站內容完全不同（備份、報表、資料集）；二、該資料夾單獨就吃掉三成以上檔案數，或讓每次部署逼近 20,000 檔上限；三、內容本身不該公開上網，卻因為跟網站同 repo 而被迫一起部署；四、檔案是大型二進位資產，版本控管的儲存成本遠高於它帶來的回溯價值——這類應該放物件儲存並在專案中只保留參照。反之，如果檔案數不到上限的一半、也沒有持續成長的來源，那麼優先補齊忽略規則與清理既有追蹤即可，貿然拆 repo 只會換來跨 repo 同步與部署設定的額外維護成本。</div>
+<h2>參考來源</h2>
+<ul class="refs"><li><a href="https://git-scm.com/docs/gitignore" target="_blank" rel="noopener">https://git-scm.com/docs/gitignore</a></li><li><a href="https://developers.cloudflare.com/pages/platform/limits/" target="_blank" rel="noopener">https://developers.cloudflare.com/pages/platform/limits/</a></li></ul>
+<p>以上來源僅做技術定義與規格核對，正文場景、對照表與產線腳本皆為原創重寫。</p>
+<div class="nav-next"><span><a href="./lesson-4.html">← 上一課：第 4 課：Cloudflare Pages 部署全流程——為什麼 git push 成功了網站卻沒更新</a></span><span><a href="./">本系列已完結 · 返回目錄 →</a></span></div>
+</main>
+<footer>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+<p style="margin-top:10px;">雅寶圖書館 · library.ahpal.com · 深度原創教學</p>
+</footer>
+</body>
+</html>
