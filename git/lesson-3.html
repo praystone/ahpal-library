@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 3 課：衝突拆解實戰——看懂衝突標記與自動化產線的防衝突守則 | 雅寶圖書館</title>
+<meta name="description" content="第 3 課：衝突拆解實戰——看懂衝突標記與自動化產線的防衝突守則：一執行 git pull 或 merge 就跳出 CONFLICT，不知道該留哪邊，直接暴力覆蓋導致程式碼倒退。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。">
+<link rel="canonical" href="https://library.ahpal.com/git/lesson-3.html">
+<style>
+body{font-family:system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;margin:0;line-height:1.9;color:#1f2937;background:#fff}
+header{background:#005A9C;padding:14px 20px}
+header a{color:#fff;text-decoration:none;margin-right:18px;font-weight:600}
+header a:hover{text-decoration:underline}
+.crumb{max-width:880px;margin:0 auto;padding:16px 20px 0;font-size:14px}
+.crumb a{color:#005A9C}
+.wrap{max-width:880px;margin:0 auto;padding:10px 20px 40px}
+h1{font-size:30px;line-height:1.35}
+h2{margin-top:38px;border-left:5px solid #FF8A00;padding-left:12px}
+h3{margin-top:26px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.6}
+code{font-family:Consolas,"Microsoft JhengHei",monospace}
+p code,li code,td code{background:#f1f5f9;padding:2px 6px;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #e5e7eb;padding:9px;text-align:left;vertical-align:top}
+th{background:#f8fafc}
+.callout{background:#FFF7ED;border:1px solid #FDBA74;border-left:5px solid #FF8A00;padding:14px 18px;border-radius:10px;margin:16px 0}
+.warn{background:#FEF2F2;border:1px solid #FECACA;border-left:5px solid #EF4444;padding:14px 18px;border-radius:10px;margin:16px 0}
+.ok{background:#F0FDF4;border:1px solid #BBF7D0;border-left:5px solid #22C55E;padding:14px 18px;border-radius:10px;margin:16px 0}
+.nav-next{display:flex;justify-content:space-between;gap:12px;margin-top:36px;padding-top:18px;border-top:1px solid #e5e7eb}
+.nav-next a{color:#005A9C;font-weight:600}
+.refs{font-size:15px}
+.refs li{margin:8px 0}
+footer{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-size:14px;color:#64748b}
+footer a{color:#005A9C;margin:0 8px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+<header>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+</header>
+<div class="crumb"><a href="../">圖書館首頁</a> &gt; <a href="./">Git 深度教學</a> &gt; 第 3 課</div>
+<main class="wrap">
+<h1>第 3 課：衝突拆解實戰——看懂衝突標記與自動化產線的防衝突守則</h1>
+<h2>開頭痛點：為什麼照直覺做會出事</h2>
+<p>很多人第一次撞上 CONFLICT，是在終端機跳出 <code>Automatic merge failed; fix conflicts and then commit the result.</code> 的那一秒。這時直覺通常只有兩種：一種是慌，把整份檔案換成對方版本蓋過去；另一種是嫌麻煩，直接下一道 <code>git checkout --theirs .</code> 或 <code>git checkout --ours .</code> 全庫掃一遍。兩種做法都會讓某一邊的改動默默消失——而且 Git 不會攔你。Git 只負責把衝突交到你手上，它不會檢查你最後留下的那一段是不是還有意義、有沒有少一個 <code>}</code>、有沒有把隊友上週修好的邊界條件又寫回舊版。真正的事故幾乎都不是「衝突發生」本身，而是「解完就直接 commit」：沒有確認標記刪乾淨、沒有跑測試、沒有看清楚自己站在哪一邊，於是半截的 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> 就這樣被推上主分支，等到線上出錯才回頭翻 log。這一節要建立的核心習慣是：衝突不是「消掉」就好，而是要「判斷」；而判斷的第一步，是讀懂那三行標記到底在告訴你什麼。</p>
+<h2>核心觀念對照表</h2>
+<table>
+<tr><th>比較維度</th><th>常見誤區做法</th><th>正確產線做法</th><th>關鍵結論</th></tr>
+<tr><td>衝突標記的歸屬</td><td>看到 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> 就認定上半部是別人的版本</td><td>先確認自己正在 merge 還是 rebase、身處哪個分支，再判斷上下半部各屬於誰</td><td>上半部是 HEAD（當前分支），下半部是被併入的來源；rebase 時語意會反轉</td></tr>
+<tr><td>整份檔案取捨</td><td>用 <code>--ours</code>／<code>--theirs</code> 或 <code>-X ours</code> 全庫一次蓋掉</td><td>只對「本來就該單邊勝出」的檔案使用，例如 lock 檔、產生器產物、快取索引</td><td>整檔取捨是例外工具，不是預設策略；用之前要能說出為什麼另一邊不需要</td></tr>
+<tr><td>衝突收尾</td><td>刪掉標記就 <code>git commit</code>，或只 <code>git add .</code> 不加思索</td><td>掃描殘留標記 → 跑測試 → <code>git add</code> 指定檔案 → <code>git commit</code></td><td>標記刪乾淨只代表語法過關，測試才是語意的守門人</td></tr>
+<tr><td>自動化產線 push</td><td>直接 <code>git push</code>，被遠端拒絕再回頭處理</td><td>push 前先 <code>git pull --rebase</code>，衝突在本地解完才推</td><td>把衝突左移到開發者機器，讓遠端永遠只收到乾淨、可快轉的分支</td></tr>
+</table>
+<h2>1. 核心原理與機制拆解</h2>
+<p>Git 在合併時，如果同一個檔案的同一段區域被兩邊各自改過，它不會替你猜，而是把兩邊的版本同時塞進檔案，並用三行標記圍出範圍。這三行不是裝飾，而是座標：</p>
+<pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+const timeout = 3000;
+=======
+const timeout = 8000;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; origin/main</code></pre>
+<p>讀法是這樣的：<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> 這一行之後、到 <code>=======</code> 之前的內容，屬於 <strong>HEAD</strong>，也就是你「現在所在的分支」在合併當下的版本；<code>=======</code> 之後、到 <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> 之前的內容，屬於標記尾端那個名稱所指的來源分支。很多人誤以為上半部一定是「別人改的」，恰恰相反——當你在自己的功能分支上執行 <code>git merge main</code> 時，HEAD 是你的功能分支，下半部才是 main 的內容；而當你執行 <code>git pull</code>（預設 merge 模式）時，HEAD 是你本地分支，下半部才是遠端帶進來的新提交。所以判斷歸屬的第一步永遠是先問自己：「我現在在哪個分支？我正在把誰併進來？」搞錯這一層，就會把要保留的那一邊刪掉。</p>
+<p>至於 <code>git checkout --ours</code> 與 <code>git checkout --theirs</code>，它們的用途是「整份檔案直接採用某一邊」，適合的場景非常明確：這個檔案本來就沒有「兩邊都要」的可能。例如 <code>package-lock.json</code> 這類由工具產生、理論上應該重新產生的檔案，或編譯產物、快取清單、自動生成的 API 文件。真正要小心的陷阱在於 rebase：當你執行 rebase，Git 為了把你的提交疊到新基底上，會把「上游分支」當成 ours、「你正在重放的提交」當成 theirs，這與 merge 時的直覺完全相反。也就是說，在 rebase 衝突中執行 <code>--ours</code>，你拿到的其實是遠端／基準分支的版本，而 <code>--theirs</code> 才是你自己那次提交的內容。產線上因為這個反轉而默默覆蓋掉自己改動的案例非常多，所以在 rebase 中動用這兩個參數前，務必先確認一次語意。另外，這兩個參數只對「目前處於衝突狀態」的檔案有意義，寫法建議加上 <code>--</code> 分隔符，例如 <code>git checkout --ours -- src/config.ts</code>，避免 Git 把檔名誤判成分支名稱；新版 Git 也提供等價的 <code>git restore --ours -- src/config.ts</code>。</p>
+<p>解完衝突後的標準收尾之所以不能省，是因為 Git 的衝突狀態是記錄在索引裡的：檔案被你手動編輯過之後，索引仍然停在「未合併」狀態，直到你執行 <code>git add</code> 才會把目前的內容標記為「已解決」。而 <code>git commit</code> 只是把索引裡已解決的內容打包成合併提交。若少了 <code>git add</code>，Git 會直接拒絕提交並提示仍有未合併路徑；若只顧著 <code>git add</code> 卻沒掃描殘留標記，Git 也不會替你檢查——它只認得檔案的位元組，不認得那些位元組是不是語法錯誤。這就是為什麼「掃描標記 → 跑測試 → add → commit」必須是一個固定順序的儀式，而不是可選步驟。</p>
+<h2>2. 實務細節與常見誤區</h2>
+<p>第一個常見誤區是把「整檔取捨」當成預設解法。<code>git checkout --theirs .</code> 這種寫法會把所有衝突檔案一次倒向一邊，速度很快，但它同時丟掉了另一邊在這些檔案裡的<strong>全部</strong>改動，包括那些其實沒有衝突、只是剛好同檔案的區段。真正安全的用法是逐檔判斷：先用 <code>git status</code> 或 <code>git diff --name-only --diff-filter=U</code> 列出所有未合併檔案，一個一個決定「手動合併」、「取 ours」還是「取 theirs」，並且在 commit message 裡註明哪些檔案採了整檔取捨，方便日後追查。</p>
+<p>第二個細節是開啟 <code>diff3</code> 風格的衝突標記。預設的兩段式標記只給你兩邊的版本，看不出「原本長什麼樣」，判斷時容易憑印象。執行一次 <code>git config merge.conflictStyle zdiff3</code>（或 <code>diff3</code>）之後，衝突區塊會多出一段以 <code>|||||||</code> 開頭的基準版本，你會清楚看到雙方各自從哪裡分歧，判斷要留哪一邊會快很多。若衝突範圍較大、需要逐行比對，也可以設定 <code>git mergetool</code> 啟動三方合併工具，但它只是輔助介面，最後仍要回到「掃描標記 → 測試 → add → commit」的收尾流程。</p>
+<p>第三個細節是「改變主意」怎麼辦。有時候你已經 <code>git add</code> 了某個檔案，才發現自己留錯邊。這時不要硬改再 add，最乾淨的做法是用 <code>git checkout -m -- &lt;檔案&gt;</code> 把該檔案重新還原成衝突狀態，讓標記重新出現，再重新判斷一次。同理，若整個合併方向錯了，應該用 <code>git merge --abort</code> 或 <code>git rebase --abort</code> 回到乾淨狀態重來，而不是在衝突泥巴裡繼續補丁。特別提醒：rebase 過程中解完衝突不是 <code>git commit</code>，而是 <code>git add</code> 之後執行 <code>git rebase --continue</code>；搞錯這一步會產生語意混亂的提交歷史。</p>
+<p>最後是產線端的防撞設計。<code>git pull</code> 預設可能產生合併提交，若團隊分支每天都在動，反覆 merge 會讓歷史變成盤根錯節的蜘蛛網，同一個衝突也可能被解好幾次。改用 <code>git pull --rebase</code> 會把你的本地提交先擱置、把遠端最新提交拉下來、再把你的提交逐一疊上去，歷史保持線性，衝突只會出現一次。代價是每次重放提交都可能中斷，因此自動化腳本必須明確處理「rebase 中斷」這個分支：列出衝突檔案、停止後續部署步驟、要求人工介入，而不是讓它繼續往下跑。同時要記得在 CI 環境設定 <code>user.name</code> 與 <code>user.email</code>，否則 rebase 需要建立提交時會直接失敗。</p>
+<h2>3. 完整可複製執行的實戰腳本</h2>
+<p>說明這段腳本解決什麼問題、執行環境要求：這段腳本放在自動化產線的「推送前守門」環節，解決三件事——推送前先把遠端最新提交以 rebase 方式整合進來、衝突發生時明確中止並列出待處理檔案、以及在任何情況下掃描整庫是否殘留衝突標記。執行環境需求為 bash 4 以上、Git 2.23 以上，且必須在一個乾淨的工作區（沒有未提交變更）中執行；請把 <code>TARGET_BRANCH</code> 換成你的主線分支名稱，並取消註解你專案實際的測試指令。</p>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+TARGET_BRANCH="${1:-main}"
+REMOTE="${2:-origin}"
+
+echo "[1/5] 前置檢查：工作區必須乾淨"
+if ! git diff --quiet || ! git diff --cached --quiet; then
+  echo "[中止] 有未提交的變更，請先 commit 或 stash 再執行。"
+  exit 1
+fi
+
+echo "[2/5] 抓取遠端 ${REMOTE}/${TARGET_BRANCH} 最新狀態"
+git fetch "${REMOTE}" "${TARGET_BRANCH}"
+
+echo "[3/5] 以 rebase 方式整合，避免製造合併提交"
+if ! git rebase "${REMOTE}/${TARGET_BRANCH}"; then
+  echo "[衝突] rebase 已中斷，以下檔案需要人工判斷："
+  git diff --name-only --diff-filter=U
+  echo "處理方式：逐檔解開衝突並刪除標記後執行"
+  echo "  git add &lt;檔案&gt;"
+  echo "  git rebase --continue"
+  echo "若判斷整檔應單邊勝出，可先用："
+  echo "  git checkout --ours   -- &lt;檔案&gt;   # 注意 rebase 時 ours 是上游分支"
+  echo "  git checkout --theirs -- &lt;檔案&gt;   # 注意 rebase 時 theirs 是你的提交"
+  exit 2
+fi
+
+echo "[4/5] 守門掃描：檢查是否殘留衝突標記"
+if git grep -n -E '^(&lt;{7}|={7}|&gt;{7})( |$)' -- . ; then
+  echo "[中止] 偵測到殘留衝突標記，請修正後再提交。"
+  exit 3
+fi
+
+echo "[5/5] 執行測試（請替換為你專案的指令）"
+npm test
+pytest -q
+echo "[通過] 已同步 ${REMOTE}/${TARGET_BRANCH}，可以安全 push。"
+</code></pre>
+<div class="ok"><strong>驗證方式：</strong>若沒有衝突，最後一行會印出 <code>[通過] 已同步 origin/main，可以安全 push.</code>，且 <code>git log --oneline -5</code> 會看到你的提交整齊疊在遠端最新提交之上、沒有多餘的 merge commit。若遠端有改動造成衝突，腳本會在步驟 3 停下並以離開碼 2 結束，同時列出所有未合併檔案，這時 <code>git status</code> 應顯示 <code>rebase in progress</code>。若你刻意保留一行 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> 在檔案裡再執行，步驟 4 會以離開碼 3 結束，並用 <code>檔案:行號:標記</code> 的格式指出位置——這正是把關成功的證據。三種情境都能重現，才代表這道守門真的裝上了。</div>
+
+<h2>4. 常見踩雷與排查清單</h2>
+
+<h3>坑 1：把 <code>=======</code> 下半部當成「新版本」，留錯半邊</h3>
+<p>這是最常見也最貴的一種錯。很多人把衝突區塊想成「上面是舊版、下面是新版」，於是直接刪掉 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> 到 <code>=======</code> 之間那一段，只留下半邊。實際上：<strong>上半部是你當前分支（HEAD）的內容</strong>，下半部才是「對方」的內容：執行 merge 時，被併進來的那條分支是對方；執行 rebase 時，你正在重放的提交才是對方。只留下一半，就等於單方面否決另一邊的全部修改，而且往往不會報錯，直接靜默上線。</p>
+<pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+if (user &amp;&amp; user.isActive) { return grant(user); }
+=======
+if (user.isActive) { return grant(user); }
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/new-auth</code></pre>
+<p>排查動作：先讀 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> 後面那串字，它就是「上半部屬於誰」的標示；再看 <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> 後面那串字，那是「下半部屬於誰」的標示。只有兩邊名稱相同，才會出現同一份改動被重複套用的情況；若名稱不同，通常代表兩邊都是有效內容，必須逐行合併，不能整段砍掉。</p>
+
+<h3>坑 2：手動解完沒清標記，<code>git add</code> 把 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> 推上產線</h3>
+<p>刪完衝突內容後，很多人只確認「畫面看起來對了」就直接 <code>git add</code>。但衝突標記本身是合法的文字，Git 不會阻止你提交；只要漏刪一行，編譯可能照樣通過，這些標記就會跟著一路進到主幹與自動化產線。</p>
+<p>標準收尾永遠是這三步，順序不能顛倒：<strong>檢查殘留標記 → <code>git add</code> → <code>git commit</code></strong>。少了第一步，就會把只完成一半的內容 commit 進去；少了最後一步，這個檔案會一直留在「未解決衝突」的狀態，下次 merge 時又會被拿出來干擾。</p>
+<pre><code># 掃出還在的衝突標記（附檔名與行號）
+grep -rn -E "^(&lt;{7}|={7}|&gt;{7})" --include="*.js" --include="*.py" .
+讓 Git 幫你檢查殘留標記與空白問題
+git diff --check
+確認乾淨後才收尾
+git add path/to/file
+git commit</code></pre>
+<p>提醒兩件事：單獨一行的 <code>=======</code> 在 Markdown 裡是標題底線，掃描時請限定在程式碼目錄，不要整包 repo 掃；另外，這串檢查很適合直接寫進 <code>pre-commit</code> 鉤子，讓自動化流程自己把關，而不是靠人的記性。</p>
+
+<h3>坑 3：整份檔案無腦 <code>--ours</code>／<code>--theirs</code>，把修好的 bug 蓋回舊版</h3>
+<p>當衝突檔案有十幾個、又趕時間，最誘人的做法是對整批檔案下 <code>git checkout --theirs .</code>。這個指令適合的場景是「這份檔案本來就只該有一邊的版本」，例如 <code>package-lock.json</code>、產出的 bundle，或純格式調整造成的假衝突；它<strong>不適合</strong>雙方都有實質邏輯修改的情況：覆蓋之後 Git 不會有任何警告，被蓋掉的那段修復在下一次 review 之前完全不會被發現。</p>
+<p>使用前務必確認兩件事。第一，先看衝突規模，再決定「整份取一邊」還是「進編輯器逐段合併」；第二，確認自己現在處於 merge 還是 rebase 流程中，因為方向是相反的。</p>
+<pre><code># 列出所有尚未解決衝突的檔案
+git diff --name-only --diff-filter=U
+整份檔案取「我方」／「對方」（舊寫法：git checkout --ours &lt;file&gt;）
+git restore --ours   path/to/file
+git restore --theirs path/to/file
+取完仍然要走標準收尾
+git add path/to/file</code></pre>
+<p>方向判斷是這個坑真正的雷點：<strong>merge 時</strong>，<code>--ours</code> 是你所在的分支、<code>--theirs</code> 是被併進來的分支；<strong>rebase 時</strong>，<code>--ours</code> 代表上游基底（別人的），<code>--theirs</code> 才是你自己正在被重放的那個提交。也就是說，在 rebase 流程中憑手感「取我方」，實際上取到的是別人的版本。這也正是防撞設計的代價：<code>git pull --rebase</code> 讓提交墊在主幹最新位置、把衝突提前暴露在你自己的機器上，但也讓 <code>--ours</code>／<code>--theirs</code> 的語意跟著對調。</p>
+
+<h2>5. 適用與不適用邊界</h2>
+<p>這套「看懂標記歸屬 → 決斷 → 清殘留 → <code>git add</code> → <code>git commit</code>」的流程，處理的是「同一份檔案被兩條歷史同時改到」這個問題，適用範圍有明確輪廓。</p>
+<p><strong>適用：</strong>本機執行 <code>git pull</code>／<code>git merge</code> 產生的衝突；執行 <code>git rebase</code> 或 <code>git pull --rebase</code> 逐個重放提交時產生的衝突；自動化產線在 <code>git push</code> 前先 <code>pull --rebase</code>、把新提交墊在最新主幹之上的防撞設計；以及「這份檔案該以哪一邊為準」可以一句話講清楚的場合，例如 lock 檔、產生物、純格式變更。</p>
+<p><strong>不適用、也不該用：</strong>（1）衝突落在同一段商業邏輯、而兩邊改法都合理<span aria-hidden="true">—</span>這必須人工逐段合併，不能靠 <code>--ours</code>／<code>--theirs</code> 整份決斷；（2）衝突數量已經大到「解不動」<span aria-hidden="true">—</span>這通常代表分支活太久，或多人同時改同一塊，該調整的是工作切分與整合頻率，不是在衝突現場硬解；（3）想把衝突「自動吞掉」的產線腳本，例如偵測到衝突就自動 <code>checkout --ours</code> 後繼續跑<span aria-hidden="true">—</span>這會讓「有人改了同一行」這個訊號中斷，等於用自動化掩蓋衝突，日後比手動解錯更難追。</p>
+<p>換句話說：<code>pull --rebase</code> 是「降低撞車損失」的設計，不是「消除衝突」的魔法。它不會讓衝突消失，只是讓衝突提前、局部地出現在你自己的機器上，而不是在共用主幹上爆發。</p>
+<div class="callout"><strong>決策邊界：</strong>衝突標記出現在眼前時，先問一句「這整份檔案，是不是本來就只有一邊該存在？」<br>
+是<span aria-hidden="true">—</span>用 <code>git restore --ours</code>／<code>--theirs</code> 快速決斷，但先確認自己身處 merge 還是 rebase，方向才不會取反；<br>
+不是<span aria-hidden="true">—</span>進編輯器逐段合併，看清 <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> 與 <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> 的歸屬，然後清殘留標記、
+<h2>參考來源</h2>
+<ul class="refs"><li><a href="https://git-scm.com/book/zh-tw/v2/Git-Branching-Basic-Branching-and-Merging" target="_blank" rel="noopener">https://git-scm.com/book/zh-tw/v2/Git-Branching-Basic-Branching-and-Merging</a></li><li><a href="https://git-scm.com/docs/git-mergetool" target="_blank" rel="noopener">https://git-scm.com/docs/git-mergetool</a></li></ul>
+<p>以上來源僅做技術定義與規格核對，正文場景、對照表與產線腳本皆為原創重寫。</p>
+<div class="nav-next"><span><a href="./lesson-2.html">← 上一課：第 2 課：回滾救命指南——reset、revert、restore 的差別，弄錯一次就救不回來</a></span><span><a href="./lesson-4.html">下一課：第 4 課：Cloudflare Pages 部署全流程——為什麼 git push 成功了網站卻沒更新 →</a></span></div>
+</main>
+<footer>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+<p style="margin-top:10px;">雅寶圖書館 · library.ahpal.com · 深度原創教學</p>
+</footer>
+</body>
+</html>
