@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 4 課：Cloudflare Pages 部署全流程——為什麼 git push 成功了網站卻沒更新 | 雅寶圖書館</title>
+<meta name="description" content="第 4 課：Cloudflare Pages 部署全流程——為什麼 git push 成功了網站卻沒更新：終端機顯示 git push 成功，但開網頁還是舊版、或 Cloudflare Pages 亮紅燈卻找不到原因。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。">
+<link rel="canonical" href="https://library.ahpal.com/git/lesson-4.html">
+<style>
+body{font-family:system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;margin:0;line-height:1.9;color:#1f2937;background:#fff}
+header{background:#005A9C;padding:14px 20px}
+header a{color:#fff;text-decoration:none;margin-right:18px;font-weight:600}
+header a:hover{text-decoration:underline}
+.crumb{max-width:880px;margin:0 auto;padding:16px 20px 0;font-size:14px}
+.crumb a{color:#005A9C}
+.wrap{max-width:880px;margin:0 auto;padding:10px 20px 40px}
+h1{font-size:30px;line-height:1.35}
+h2{margin-top:38px;border-left:5px solid #FF8A00;padding-left:12px}
+h3{margin-top:26px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.6}
+code{font-family:Consolas,"Microsoft JhengHei",monospace}
+p code,li code,td code{background:#f1f5f9;padding:2px 6px;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #e5e7eb;padding:9px;text-align:left;vertical-align:top}
+th{background:#f8fafc}
+.callout{background:#FFF7ED;border:1px solid #FDBA74;border-left:5px solid #FF8A00;padding:14px 18px;border-radius:10px;margin:16px 0}
+.warn{background:#FEF2F2;border:1px solid #FECACA;border-left:5px solid #EF4444;padding:14px 18px;border-radius:10px;margin:16px 0}
+.ok{background:#F0FDF4;border:1px solid #BBF7D0;border-left:5px solid #22C55E;padding:14px 18px;border-radius:10px;margin:16px 0}
+.nav-next{display:flex;justify-content:space-between;gap:12px;margin-top:36px;padding-top:18px;border-top:1px solid #e5e7eb}
+.nav-next a{color:#005A9C;font-weight:600}
+.refs{font-size:15px}
+.refs li{margin:8px 0}
+footer{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-size:14px;color:#64748b}
+footer a{color:#005A9C;margin:0 8px}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+<header>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+</header>
+<div class="crumb"><a href="../">圖書館首頁</a> &gt; <a href="./">Git 深度教學</a> &gt; 第 4 課</div>
+<main class="wrap">
+<h1>第 4 課：Cloudflare Pages 部署全流程——為什麼 git push 成功了網站卻沒更新</h1>
+<h2>`
+- 标题为「開頭痛點：為什麼照直覺做會出事」的 `<h2>`
+- `<p>...</p>`
+- `<h2>核心觀念對照表</h2>`
+- `<table>`，表头行和 6 到 7 行数据
+- `<h2>1. 核心原理與機制拆解</h2>`
+- `<p>...</p>` —— 可能会用多个 `<p>` 和 `<ol>`？规范里写的是 `<p>...</p>`，但我可以在保持基调一致的前提下加一些结构。我会用 `<p>` 加若干带 `<strong>` 的 `<p>` 或 `<ul>` 来提升可读性，不要偏离太远。其实规范模板里只写了 `<p>...</p>`，但内容长一点、加上 `<ul>` 也没什么问题。我保持适度就好：用几个段落。
+
+嗯，为了稳妥和易读，我每个部分用一个 `<p>` 开头，然后接列表。标题后面紧跟的应该是 `<p>`。
+
+- `<h2>2. 實務細節與常見誤區</h2>` 带 `<p>` 和 `<ul>`
+- `<h2>3. 完整可複製執行的實戰腳本</h2>` 用 `<p>說明...` 然后接 `<pre><code>...</code></pre>`，最后接 `<div class="ok">`
+
+
+开头的段落写得紧凑一点：
+
+"終端機那行 `Everything up-to-date` 或 `main -> main` 只證明一件事：你的 commit 已經寫進遠端 Git 倉庫。它跟「Cloudflare Pages 已經用這顆 commit 建置完成」「全世界邊緣節點已經換成新檔」「你的瀏覽器已經拿到新檔」是三件完全獨立的事。中間任何一環斷掉，你看到的都會是舊版或 404，而終端機依然一片綠。"
+
+好。现在来写表格的内容。
+
+| 比較維度 | 常見誤區做法 | 正確產線做法 | 關鍵結論 |
+
+1. 判斷「有沒有推上去」| 看到 git push 成功就認定網站會更新 | 用 `git rev-parse HEAD` 對照 Deployments 裡的 commit hash | 推送成功 ≠ 建置成功 ≠ 上線成功
+2. 純靜態站的 Build command | 隨便填 `npm run build` 或留著框架預設 | 沒有建置流程就整個留空 | Build command 留空 = 直接上傳 Output directory
+3. 純靜態站的 Output directory | 留空碰運氣，或填 `/index.html` | 填 HTML 所在目錄；在倉庫根就填 `/` | 填的是「目錄」，不是檔案
+4. 建置型專案的 Output directory | 憑印象填 `build` 或 `public` | 照框架實際產物填：Vite、Astro 用 `dist`，CRA 用 `build` | 填錯會建置成功但網站 404
+5. 建置紅燈 | 在網頁上重新整理猜原因 | 打開該次 deployment 的 Build log，看第 1 個 Error 與最後的退出碼 | 紅燈只有 Build log 說得準
+6. `_redirects`、`_headers` 的位置 | 放在 repo 根目錄 | 必須出現在 Build output directory 的根層 | 位置錯就是普通的文字檔，靜默失效
+7. 改完看不到新版 | 一直按 Ctrl+F5 | 開無痕視窗，再用 `curl -I` 看 `cf-cache-status` 與 `age`，並打開部署專屬的預覽網址 | 用「部署唯一網址」把快取變數排除掉
+
+嗯，行 7 的「驗證方式」。好。也许改一下行 7 的措辞，让结论更有力。
+
+行数：7 行。不错。
+
+第 1 节的拆解：
+
+“先把「按了 push 之後到底發生什麼」攤開來看”。然后做 6 个步骤的编号列表：
+
+1. Cloudflare Pages 收到 Git 供應商的 Webhook（它是在你的 repo 上安裝了 GitHub App/整合）
+2. 建立一個 deployment 物件，把 commit hash、branch、commit message 記錄進去
+3. 拉取原始碼、在乾淨容器裡安裝依賴
+4. 執行 Build command（若留空就跳過）
+5. 把 Output directory 的內容整包上傳成這次部署的產物
+6. 綁定到 `<project>.pages.dev` 與你的自訂網域，邊緣節點開始回傳
+
+然后：“這六步裡有四個地方會安靜地失敗”。
+
+- 第 1、2 步失敗（webhook 沒到、分支不匹配）→ Deployments 裡根本沒有新紀錄，或只多了一筆 Preview 環境部署，正式網域完全不動。
+- 第 4 步失敗 → 建置紅燈，網站維持舊版。
+- 第 5 步出錯（Output directory 填錯）→ 建置綠燈但產物是空的或不完整，網站 404 或卡在舊版。
+- 第 6 步「看起來沒更新」→ 其實上線了，只是你被快取擋住。
+
+然后补充 Build command 与 Output directory 细节：
+
+純靜態站：Build command 留空，Output directory 填放 index.html 的那個目錄；檔案都在倉庫根目錄就填 `/`。Cloudflare 不會執行任何命令，直接把那個目錄原封不動上傳。
+
+建置型：Build command 填你的建置指令（`npm run build`），Output directory 填建置產物真正落地的目錄。Vite/React/Astro 預設 `dist`，Create React App 是 `build`，Hugo
+
+<h2>4. 常見踩雷與排查清單</h2>
+
+<h3>坑 1：Build command 與 Output directory 填錯，網頁「部署成功」卻仍是空白或舊內容</h3>
+<p>這是後台亮綠燈、但打開網址頁面內容仍不正確時最常見的原因。Cloudflare Pages 對「純靜態站」與「建置型專案」的處理方式完全不同；一旦填錯，Cloudflare 雖然會回報建置成功，但實際上線的目錄可能根本是空的，或是沒有你要的檔案。</p>
+<p><strong>純靜態站（HTML／CSS／JS 直接進版控，沒有打包步驟）：</strong>Build command 留空，Output directory 也留空（或填 <code>/</code>），Cloudflare 會把倉庫根目錄整個當成發佈內容。此時若你多填了 <code>npm run build</code>，就會因為沒有 <code>package.json</code> 而讓建置程序回報失敗；若把 Output directory 填成 <code>dist</code>，Cloudflare 就找不到該目錄，上線後會得到 404。</p>
+<p><strong>建置型專案（Vite／Astro／Next.js 靜態匯出／Hugo 等）：</strong>Build command 與 Output directory 必須成對正確。對照表如下：</p>
+<pre><code>Vite           → Build: npm run build      Output: dist
+Astro          → Build: npm run build      Output: dist
+Next.js (export)→ Build: npm run build     Output: out
+Gatsby         → Build: npm run build      Output: public
+Hugo           → Build: hugo               Output: public
+純靜態站        → Build: (留空)             Output: (留空 / )</code></pre>
+<p>兩個常見的衍生錯誤：一是 <code>package-lock.json</code> 存在，但 Build command 寫成 <code>yarn build</code>，導致相依套件安裝失敗；二是本機 Node 版本與雲端不同，造成建置產物不一致。請在 Pages 專案的 Settings → Environment variables 加上 <code>NODE_VERSION</code> 固定版本，讓兩邊環境一致。</p>
+<p><strong>驗證方式：</strong>建置完成後，先開啟該次部署的預覽網址（格式為 <code>https://&lt;commit-hash&gt;.&lt;project&gt;.pages.dev</code>），不要直接看正式網域。如果預覽網址的內容正確、正式網域卻不正確，就表示問題出在「正式分支指向哪個部署」或快取，而不是建置設定本身填錯。</p>
+
+<h3>坑 2：<code>git push</code> 顯示成功，但 Deployments 清單沒有新紀錄、或最新紀錄是紅色的狀態</h3>
+<p><code>git push</code> 成功只代表「程式碼已送到 Git 遠端」，不代表 Cloudflare 一定收到通知，也不代表建置成功。排查順序建議固定成三步，不要憑感覺猜測。</p>
+<ol>
+<li><strong>對 commit hash：</strong>在本機執行 <code>git log -1 --oneline</code>，記下短碼；回到 Cloudflare Pages → 專案 → Deployments，最上面那一筆的 commit hash 必須與本機一致。若顯示的是更舊的 commit，通常是「推送的分支不是 Production branch」，例如你推 <code>dev</code> 而正式分支設為 <code>main</code>；此時新部署只會出現在預覽環境，正式網域當然不會變化。</li>
+<li><strong>核對部署狀態：</strong>每筆部署會顯示 <em>Building</em>、<em>Success</em>、<em>Failure</em>、<em>Canceled</em>。若是 <em>Failure</em>，請直接點進該筆部署的 Build log，捲到最底部；錯誤原因幾乎都在最後 30 行，而不是開頭。</li>
+<li><strong>查看 Build log 的關鍵區塊：</strong>依序檢查「偵測到的 Node 版本」、「安裝相依套件是否有 <code>npm ERR!</code>」、「Build command 的 exit code 是否非 0」、「Output directory 是否被警告為空」。出現 <code>Error: Output directory "dist" not found</code> 就是坑 1 的情況；出現 <code>command not found</code> 多半是 Build command 打錯，或該指令沒有寫在 <code>package.json</code> 的 scripts 裡。</li>
+</ol>
+<pre><code># 本機快速自查三行
+git log -1 --oneline                  # 我推的到底是哪一筆
+git branch --show-current             # 這是不是 Production branch
+git status                            # 有沒有忘了 commit 的檔案</code></pre>
+<p>另一個容易被忽略的狀況是「建置快取」。若相依套件快取損壞，會出現本機能建置、雲端卻失敗的情形，可在 Deployments 重新部署時選擇 Retry deployment without cache，或調整建置快取設定後再試一次。</p>
+
+<h3>坑 3：<code>_redirects</code> 與 <code>_headers</code> 寫了沒反應——多半是位置與語法問題</h3>
+<p>這兩個檔案<strong>只在「發佈輸出目錄的最上層」才會被辨識</strong>，不是放在倉庫根目錄就會生效。對建置型專案而言，代表你必須讓它被複製到 <code>dist</code>／<code>out</code>／<code>public</code> 裡；常見做法是放在專案的 <code>public/</code>（Vite、Astro）或 <code>static/</code> 目錄，交由建置流程原樣複製過去。純靜態站則直接放根目錄即可。若放錯位置，Cloudflare 不會報錯，只會默默忽略。</p>
+<p><strong>語法檢查重點：</strong>格式為「來源路徑 + 空白 + 目標 + 狀態碼」，欄位之間只能用空白分隔，不能用逗號；狀態碼只接受 <code>301</code>、<code>302</code>、<code>303</code>、<code>307</code>、<code>308</code>，以及用於 SPA 重寫的 <code>200</code>。萬用字元用 <code>*</code> 搭配 <code>:splat</code> 取用；動態佔位符則以 <code>:</code> 開頭命名。</p>
+<pre><code># _redirects 正確範例（每行一則，結尾不要加註解符號）
+/old-page        /new-page        301
+/blog/*          /posts/:splat    301
+/api/*           https://api.example.com/:splat  200
+/*               /index.html     200</code></pre>
+<p>最常見的三個錯誤：第一，用 <code>/*  /index.html  200</code> 做 SPA fallback 時，把它排在具體規則前面，導致所有路徑（包含 <code>/_redirects</code> 以外的靜態資源）都被吃進 index.html；規則的比對順序是先到先算，因此越具體的規則要寫在上面。第二，狀態碼寫成 <code>301!</code> 或加上 <code>#</code> 行內註解，整行解析失敗。第三，<code>_headers</code> 用 Tab 縮排。它要求以「路徑模式」開頭，隨後以<strong>兩個空白</strong>縮排列出標頭，且路徑同樣需以 <code>/</code> 開頭。</p>
+<pre><code># _headers 正確範例
+/*
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable</code></pre>
+<p><strong>驗證方式：</strong>不要只看瀏覽器畫面，請直接用命令列檢查回應標頭與狀態碼：</p>
+<pre><code>curl -I https://your-site.pages.dev/old-page
+curl -sI https://your-site.pages.dev/ | grep -i -E "x-frame|referrer"
+curl -sI https://your-site.pages.dev/assets/app.js | grep -i cache-control</code></pre>
+<p>若 <code>_redirects</code> 的 301 沒生效，先確認你測試的是「最新一次部署」的網域，而不是被 CDN 或瀏覽器快取住的舊回應。</p>
+
+<h3>坑 4：明明部署成功，畫面卻還是舊的——CDN 快取與瀏覽器快取</h3>
+<p>「沒更新」有兩種完全不同的成因：一種是檔案真的沒更新，另一種是檔案更新了，但你看到的是快取版本。用下面的方式就能分辨。</p>
+<p><strong>第一層：瀏覽器快取。</strong>請用無痕視窗，或是在開發者工具 Network 面板勾選 Disable cache 後重新載入；也可以在網址後加上無關的查詢字串，例如 <code>?v=20250101</code>，強制繞過快取。若無痕視窗顯示新內容、平常視窗顯示舊內容，問題就在瀏覽器本機快取，而不是部署流程。</p>
+<p><strong>第二層：CDN 邊緣快取。</strong>用 <code>curl -sI</code> 檢視回應標頭中的 <code>cf-cache-status</code>、<code>age</code>、<code>etag</code>、<code>last-modified</code>。<code>cf-cache-status: HIT</code> 搭配偏大的 <code>age</code>，代表回應來自邊緣節點的快取；<code>MISS</code> 或 <code>BYPASS</code> 則代表已回源取得的內容。比對 <code>etag</code> 是否與最新部署一致，比肉眼看畫面可靠得多。</p>
+<pre><code>curl -sI https://your-site.pages.dev/ | grep -i -E "cf-cache-status|age|etag|last-modified"
+curl -s https://your-site.pages.dev/ | grep -o "v=[0-9.]*"   # 若頁面有版號字串，用來確認版本</code></pre>
+<p><strong>第三層：正式網域指向哪個部署。</strong>每個部署都有專屬的 <code>&lt;commit-hash&gt;.&lt;project&gt;.pages.dev</code> 預覽網址。先用預覽網址驗證內容是否正確：預覽正確、正式錯誤，代表正式分支的最新部署還沒完成，或尚未被指定為 Production；兩者都錯誤，代表建置產物本身有問題，回到坑 1 與坑 2 排查。</p>
+<p><strong>標頭設定建議：</strong>帶有內容雜湊的資源（例如 <code>app.3f9c2a.js</code>）可以設定長效 immutable 快取；HTML 入口檔則應設為短效或需重新驗證（<code>max-age=0, must-revalidate</code>），否則使用者會一直拿到舊的入口頁，而入口頁又指向已刪除的舊資源檔，形成白畫面。這正是「push 成功、網站卻像沒更新」最典型的組合。</p>
+
+<h2>5. 適用與不適用邊界</h2>
+<div class="callout"><strong>決策邊界：</strong>本課的排查流程適用於「原始碼託管在 Git、由 Cloudflare Pages 觸發建置、輸出純前端靜態產物」的專案，包含 Vite／Astro／Hugo／Next.js 靜態匯出等。只要你的網站能在建置後產出一包可放上 CDN 的檔案，本章的 Build command／Output directory 對照、commit hash 比對、<code>_redirects</code>／<code>_headers</code> 檢查與三層快取驗證全部成立。<br><br><strong>但以下情況不適用，請改用對應方案：</strong>需要伺服器端邏輯或長期執行的後端（表單接收、金流回呼、資料庫連線、登入 session）——Pages 只提供靜態資產與規則層，這些要交給 Cloudflare Workers／Pages Functions 或外部 API；需要檔案持久化或資料庫——改用 R2／D1／外部服務；需要自訂建置映像、原生二進位或特定系統套件——Pages 的建置環境無法任意擴充，應改在 CI 自行建置後再上傳產物。<br><br><strong>另外兩個容易誤判的邊界：</strong>若專案同時有「舊的 GitHub Pages 或 Netlify 也指向同一網域」，看到的舊內容可能根本不是 Cloudflare 發出的，請先用 <code>curl -sI</code> 確認回應標頭是否帶有 Cloudflare 的特徵欄位；若為企業內部網路或 ISP 中間快取，瀏覽器與 Cloudflare 都已經是新版，使用者仍可能看到舊頁，此時需要的是對外說明與快取 TTL 調整，而不是繼續重新部署。判斷原則很簡單：<strong>先用 commit hash 確認「檔案對不對」，再用預覽網址確認「建置對不對」，最後用 curl 標頭確認「看到的是不是最新那一份」</strong>——這三步的順序不可顛倒，顛倒就會把快取問題誤當成建置問題，反覆重部署卻永遠找不到原因。</div>
+<h2>參考來源</h2>
+<ul class="refs"><li><a href="https://developers.cloudflare.com/pages/" target="_blank" rel="noopener">https://developers.cloudflare.com/pages/</a></li><li><a href="https://developers.cloudflare.com/pages/configuration/build-configuration/" target="_blank" rel="noopener">https://developers.cloudflare.com/pages/configuration/build-configuration/</a></li></ul>
+<p>以上來源僅做技術定義與規格核對，正文場景、對照表與產線腳本皆為原創重寫。</p>
+<div class="nav-next"><span><a href="./lesson-3.html">← 上一課：第 3 課：衝突拆解實戰——看懂衝突標記與自動化產線的防衝突守則</a></span><span><a href="./lesson-5.html">下一課：第 5 課：大倉瘦身與忽略規則——.gitignore 與 20,000 檔上限管理實務 →</a></span></div>
+</main>
+<footer>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+<p style="margin-top:10px;">雅寶圖書館 · library.ahpal.com · 深度原創教學</p>
+</footer>
+</body>
+</html>
