@@ -35,7 +35,7 @@ def _collect_items(lib_root: Path) -> list[dict]:
         ("classical", "library-classical", "古典文學・公版典籍"),
         ("powershell", "library-tutorials", "PowerShell 深度教學"),
         ("git", "library-tutorials", "Git 深度教學"),
-        ("strategy", "strategy-lighthouse", "站長策略與燈塔藍圖"),
+        ("strategy", "recipes", "strategy-lighthouse", "站長策略與燈塔藍圖"),
     ]
 
     for folder, feed_group, category_label in scan_rules:

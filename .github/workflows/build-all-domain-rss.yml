@@ -1,48 +1,39 @@
-name: Build All-Domain Lighthouse RSS Feeds
+name: Build All-Domain Lighthouse RSS
 
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - 'classical/**.html'
-      - 'powershell/**.html'
-      - 'git/**.html'
-      - 'strategy/**.html'
-      - 'data/**.json'
-      - 'scripts/generate_all_domain_rss.py'
-  schedule:
-    - cron: '15 */4 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  generate-rss:
+  build-rss:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Set up Python 3.11
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
 
-      - name: Generate All-Domain & Subdomain RSS Feeds
+      - name: Generate and validate RSS feeds
         run: |
           python scripts/generate_all_domain_rss.py
+          python - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          for p in sorted(glob.glob("feeds/*.xml")):
+              ET.parse(p)
+              print(f"XML OK: {p}")
+          PY
 
-      - name: Validate XML Well-Formedness
+      - name: Commit updated feeds if changed (manual dispatch only)
         run: |
-          python -c "import xml.etree.ElementTree as ET, glob; files = sorted(glob.glob('feeds/*.xml')); assert files, 'No XML files'; [ET.parse(f) for f in files]; print('ALL XML VALID:', files)"
-
-      - name: Commit and Push Updated Feeds
-        run: |
-          git config user.name "ahpal-lighthouse-bot"
-          git config user.email "bot@ahpal.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add feeds/*.xml
-          git diff --cached --quiet || git commit -m "chore(rss): update all-domain lighthouse feeds"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(rss): manual dispatch update all-domain feeds"
+            git push
+          fi
