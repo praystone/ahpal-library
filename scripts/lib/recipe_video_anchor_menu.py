@@ -15,6 +15,15 @@ BUILD_PY = ROOT / "src" / "build_recipes.py"
 ANCHOR_START = "<!-- RECIPE_VIDEO_ANCHOR:START -->"
 ANCHOR_END = "<!-- RECIPE_VIDEO_ANCHOR:END -->"
 YT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
+TITLE_KEYS = ("title", "name", "dish_name", "dish_title", "recipe_title")
+
+
+def get_recipe_title(rec: dict) -> str:
+    for key in TITLE_KEYS:
+        val = rec.get(key)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    return str(rec.get("slug") or "").strip()
 
 
 def load_recipes() -> dict:
@@ -36,39 +45,38 @@ def find_recipe(recipes: list[dict], query: str) -> list[dict]:
         num = int(q)
         if 1 <= num <= len(recipes):
             return [recipes[num - 1]]
-    slug_matches = [r for r in recipes if r.get("slug", "").lower() == q.lower()]
+    slug_matches = [r for r in recipes if str(r.get("slug", "")).lower() == q.lower()]
     if slug_matches:
         return slug_matches
+    ql = q.lower()
     return [
         r for r in recipes
-        if q.lower() in r.get("title", "").lower()
-        or q.lower() in r.get("slug", "").lower()
-        or q.lower() in r.get("summary", "").lower()
+        if ql in get_recipe_title(r).lower()
+        or ql in str(r.get("slug", "")).lower()
+        or ql in str(r.get("summary", "")).lower()
+        or ql in str(r.get("description", "")).lower()
     ]
 
 
 def build_anchor_block(rec: dict, yt_id: str, subtitle_text: str, local_mp4: str, vtt_rel: str) -> str:
-    title = html.escape(rec.get("title", rec.get("slug", "")))
-    slug = html.escape(rec.get("slug", ""))
-    safe_sub = html.escape(subtitle_text.strip()) if subtitle_text.strip() else "尚無補充字幕／逐字稿"
+    dish_title = html.escape(get_recipe_title(rec))
+    slug = html.escape(str(rec.get("slug", "")))
+    clean_sub = subtitle_text.strip()
+    safe_sub = html.escape(clean_sub) if clean_sub else "尚未填寫字幕／旁白重點。"
 
     parts = [
         ANCHOR_START,
-        f'<section id="recipe-video-anchor" data-recipe="{slug}" style="margin:24px 0;padding:18px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;">',
-        f"  <h2>影片與字幕示範｜{title}</h2>",
+        f'<section id="recipe-video-anchor" data-recipe="{slug}" style="margin:24px 0;padding:18px;border:1px solid #cbd5e1;border-left:4px solid #0f3d5e;border-radius:12px;background:#f8fafc;">',
+        f"  <h2>字幕與重點定位｜{dish_title}</h2>",
     ]
 
     if yt_id:
-        embed_url = f"https://www.youtube-nocookie.com/embed/{html.escape(yt_id)}"
         watch_url = f"https://www.youtube.com/shorts/{html.escape(yt_id)}"
         parts.append(
-            f'  <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px;margin:12px 0;">'
-            f'<iframe src="{embed_url}" title="{title}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" '
-            f'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>'
+            f'  <p style="margin:8px 0;">影片定位：<a href="#sec-video">跳至上方播放器</a>｜'
+            f'<a href="{watch_url}" target="_blank" rel="noopener">前往 YouTube Shorts 觀看</a></p>'
         )
-        parts.append(f'  <p>YouTube 連結：<a href="{watch_url}" target="_blank" rel="noopener">{watch_url}</a></p>')
-
-    if local_mp4:
+    elif local_mp4:
         track_tag = ""
         if vtt_rel:
             track_tag = f'<track kind="subtitles" src="{html.escape(vtt_rel)}" srclang="zh-Hant" label="繁體中文字幕" default>'
@@ -78,8 +86,10 @@ def build_anchor_block(rec: dict, yt_id: str, subtitle_text: str, local_mp4: str
         )
 
     parts.append(
-        f'  <div style="margin-top:12px;padding:12px 14px;background:#ffffff;border-left:4px solid #0f3d5e;border-radius:6px;">'
-        f"<strong>字幕／重點摘要：</strong><p style=\"margin:6px 0 0;white-space:pre-line;\">{safe_sub}</p></div>"
+        f'  <div style="margin-top:12px;padding:14px 16px;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">'
+        f'    <div style="font-weight:700;color:#0f3d5e;margin-bottom:6px;">字幕／旁白重點</div>'
+        f'    <p style="margin:0;white-space:pre-line;color:#1f2937;">{safe_sub}</p>'
+        f"  </div>"
     )
     parts.append("</section>")
     parts.append(ANCHOR_END)
@@ -123,7 +133,7 @@ def main() -> None:
         print("\n=== 雅寶圖書館｜食譜影片與字幕錨點互動選單 ===")
         for idx, r in enumerate(recipes, start=1):
             cur_yt = r.get("youtube_id") or "未設定"
-            print(f"{idx:2d}. [{r.get('slug')}] {r.get('title')}  (YouTube ID: {cur_yt})")
+            print(f"{idx:2d}. [{r.get('slug')}] {get_recipe_title(r)}  (YouTube ID: {cur_yt})")
         print("輸入：編號(1-12) / slug / 關鍵字搜尋；輸入 q 離開")
 
         choice = input("\n請選擇或輸入關鍵字：").strip()
@@ -139,7 +149,7 @@ def main() -> None:
         if len(matches) > 1:
             print("\n找到多筆符合結果，請輸入編號挑選：")
             for i, m in enumerate(matches, start=1):
-                print(f"  {i}) [{m.get('slug')}] {m.get('title')}")
+                print(f"  {i}) [{m.get('slug')}] {get_recipe_title(m)}")
             sub_sel = input("挑選編號（或按 Enter 取消）：").strip()
             if not sub_sel.isdigit() or not (1 <= int(sub_sel) <= len(matches)):
                 continue
@@ -147,7 +157,8 @@ def main() -> None:
         else:
             target = matches[0]
 
-        print(f"\n已選定：[{target.get('slug')}] {target.get('title')}")
+        dish_title = get_recipe_title(target)
+        print(f"\n已選定：[{target.get('slug')}] {dish_title}")
         cur_id = (target.get("youtube_id") or "").strip()
         yt_input = input(f"請輸入 11 碼 YouTube ID（目前：{cur_id or '無'}，直接按 Enter 保留）：").strip()
         if yt_input:
@@ -158,19 +169,25 @@ def main() -> None:
         else:
             final_yt = cur_id
 
-        subtitle_input = input("請輸入字幕／旁白重點文字（可留空）：").strip()
+        cur_sub = str(target.get("video_subtitle") or "").strip()
+        subtitle_input = input("請輸入字幕／旁白重點文字（直接按 Enter 保留目前）：").strip()
+        final_sub = subtitle_input if subtitle_input else cur_sub
+
         local_mp4 = input("若有本機影片相對路徑請輸入（例如 ./video/r01.mp4，可留空）：").strip()
         vtt_rel = input("若有字幕檔 .vtt 相對路徑請輸入（可留空）：").strip()
 
         target["youtube_id"] = final_yt
-        if subtitle_input:
-            target["video_subtitle"] = subtitle_input
+        if final_sub:
+            target["video_subtitle"] = final_sub
         save_recipes(data)
 
         run_pipeline()
-        anchored = sync_html_anchor(target, final_yt, subtitle_input or target.get("video_subtitle", ""), local_mp4, vtt_rel)
-        print(f"[完成] 已更新 {target.get('slug')}｜HTML 錨點同步：{'是' if anchored else '否'}")
+        anchored = sync_html_anchor(target, final_yt, final_sub, local_mp4, vtt_rel)
+        print(f"[完成] 已更新 [{target.get('slug')}] {dish_title}｜HTML 錨點同步：{'是' if anchored else '否'}")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\n已中斷並結束互動選單。")
