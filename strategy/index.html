@@ -1,13 +1,55 @@
-﻿<!doctype html><html lang="zh-Hant"><head>
-<!-- Google AdSense 自動廣告 -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348" crossorigin="anonymous"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>站長策略 | 雅寶圖書館</title>
-<meta name="description" content="站長策略：工具箱 + 百科 + 圖書館怎麼分工，怎麼過 AdSense / GSC。">
-<link rel="canonical" href="https://library.ahpal.com/strategy/">
-<style>body{font-family:system-ui,"Microsoft JhengHei",sans-serif;margin:0}header{background:#005A9C;padding:14px 20px}header a{color:#fff;text-decoration:none;margin-right:18px}.wrap{max-width:900px;margin:0 auto;padding:28px 20px}.card{border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin:14px 0}a{color:#005A9C}</style></head><body>
-<header><a href="../">圖書館首頁</a><a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://wiki.ahpal.com/">百科</a></header>
-<div class="wrap"><h1>站長策略</h1><p>第三批。工具箱 + 百科 + 圖書館怎麼分工，怎麼過 AdSense / GSC，不互相吃容量。</p>
-<div class="card"><h2>第 1 課：八個站怎麼串成一個家</h2><p>首站、工具箱、百科、圖書館、論壇各自負責什麼，導覽怎麼串才不亂。</p><p>狀態：待寫</p></div>
-<div class="card"><h2>第 2 課：原創 vs 批次，怎麼配</h2><p>批次 AI 內容的塑膠味怎麼去，原創手寫內容放哪裡才有價值。</p><p>狀態：待寫</p></div>
-<div class="card"><h2>第 3 課：AdSense / GSC 怎麼過</h2><p>靜態導覽、canonical、sitemap、原創長文，審核要看的其實就這幾件。</p><p>狀態：待寫</p></div>
-<h2>產線</h2><p>寫法：你貼 2-3 個來源 URL → 我寫 <code>comparison.md</code> 給你批 → 你批了，我再寫正文 HTML。來源只對照，不抄。</p></div></body></html>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>站長策略・全網域靜態站維運實務 | 雅寶圖書館</title>
+<meta name="description" content="整理雅寶社區與頂客論壇在多子網域架構、Canonical 邊界、先驗收再凍結發布紀律與自動化 RSS 訊號網的實戰方法論。">
+<link rel="canonical" href="https://library.ahpal.com/strategy/index.html">
+<style>
+body{margin:0;background:#f8fafc;color:#1f2937;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;line-height:1.85}
+header{background:#0f3d5e;padding:12px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+header a{color:#f8fafc;text-decoration:none;font-size:0.95rem;font-weight:600;padding:2px 6px;border-radius:4px}
+header a:hover{background:rgba(255,255,255,0.14)}
+.lib-main{max-width:860px;margin:24px auto 48px;padding:0 20px}
+.lib-breadcrumb{background:#eef2f6;border:1px solid #d8e1ea;border-radius:8px;padding:8px 14px;font-size:0.9rem;color:#334155;margin-bottom:18px}
+.lib-breadcrumb a{color:#0f3d5e;text-decoration:none;font-weight:600}
+h1{margin:0 0 10px;font-size:1.85rem;color:#0f3d5e}
+section{background:#ffffff;border:1px solid #e2e8f0;border-left:4px solid #0f3d5e;border-radius:10px;padding:18px 22px;margin:18px 0}
+section h2{margin:0 0 12px;font-size:1.25rem;color:#0f3d5e;border-bottom:1px solid #f1f5f9;padding-bottom:6px}
+footer{background:#f1f5f9;border-top:1px solid #cbd5e1;padding:20px;text-align:center;color:#475569;font-size:0.9rem}
+footer a{color:#0f3d5e;text-decoration:none;margin:0 10px;font-weight:600}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+<header>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+</header>
+<main class="lib-main">
+  <nav class="lib-breadcrumb" aria-label="導覽路徑"><a href="https://library.ahpal.com/index.html">總館首頁</a> / <span>站長策略</span></nav>
+  <h1>站長策略・全網域靜態站維運實務</h1>
+  <section>
+    <h2>系列定位與學習路線</h2>
+    <p>本系列記錄雅寶社區在靜態站群架構、搜尋引擎收錄紀律、自動化產線防呆與全網域 RSS 訊號網建置中的實戰經驗，每課皆採問題拆解、對照表、可執行腳本與邊界說明結構。</p>
+  </section>
+  <section>
+    <h2>目前已上線課程</h2>
+    <ul>
+      <li><a href="https://library.ahpal.com/strategy/lesson-1.html">第 1 課：多子網域知識架構、Canonical 邊界與凍結發布紀律</a></li>
+    </ul>
+  </section>
+  <section>
+    <h2>全館導覽</h2>
+    <ul>
+      <li><a href="https://library.ahpal.com/index.html">返回圖書館總館首頁</a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+<p style="margin-top:10px;">雅寶圖書館 · library.ahpal.com · 深度原創教學</p>
+</footer>
+</body>
+</html>

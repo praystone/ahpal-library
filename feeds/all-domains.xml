@@ -5,8 +5,24 @@
   <link>https://library.ahpal.com/feeds/all-domains.xml</link>
   <description>彙整雅寶圖書館古典文學公版典籍、技術深度教學與站長策略已凍結頁面。</description>
   <language>zh-Hant</language>
-  <lastBuildDate>Thu, 03 Dec 2026 11:39:25 +0000</lastBuildDate>
+  <lastBuildDate>Thu, 03 Dec 2026 11:43:35 +0000</lastBuildDate>
   <atom:link href="https://library.ahpal.com/feeds/all-domains.xml" rel="self" type="application/rss+xml" />
+  <item>
+    <title>站長策略第 1 課：多子網域知識架構、Canonical 邊界與凍結發布紀律 | 雅寶圖書館</title>
+    <link>https://library.ahpal.com/strategy/lesson-1.html</link>
+    <guid isPermaLink="true">https://library.ahpal.com/strategy/lesson-1.html</guid>
+    <category>站長策略與燈塔藍圖</category>
+    <pubDate>Thu, 03 Dec 2026 11:43:35 +0000</pubDate>
+    <description>以雅寶社區與頂客論壇全子網域實戰為例，拆解主站、圖書館、百科、工具箱的定位分工、唯一 Canonical 規則、靜態站生成防呆與先驗收再凍結的發布紀律。</description>
+  </item>
+  <item>
+    <title>站長策略・全網域靜態站維運實務 | 雅寶圖書館</title>
+    <link>https://library.ahpal.com/strategy/index.html</link>
+    <guid isPermaLink="true">https://library.ahpal.com/strategy/index.html</guid>
+    <category>站長策略與燈塔藍圖</category>
+    <pubDate>Thu, 03 Dec 2026 11:43:35 +0000</pubDate>
+    <description>整理雅寶社區與頂客論壇在多子網域架構、Canonical 邊界、先驗收再凍結發布紀律與自動化 RSS 訊號網的實戰方法論。</description>
+  </item>
   <item>
     <title>《唐詩三百首・精選》書首頁 | 雅寶圖書館</title>
     <link>https://library.ahpal.com/classical/tangshi/index.html</link>
@@ -174,14 +190,6 @@
     <category>PowerShell 深度教學</category>
     <pubDate>Tue, 01 Dec 2026 17:58:09 +0000</pubDate>
     <description>第 6 課：模組與函式——為什麼腳本越寫越長，該怎麼拆成可維護的產線工具：一支腳本寫超過 1500 行，改一個共用功能就要全檔搜尋替換，一改就連環爆。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。</description>
-  </item>
-  <item>
-    <title>站長策略 | 雅寶圖書館</title>
-    <link>https://library.ahpal.com/strategy/</link>
-    <guid isPermaLink="true">https://library.ahpal.com/strategy/</guid>
-    <category>站長策略與燈塔藍圖</category>
-    <pubDate>Tue, 01 Dec 2026 17:43:05 +0000</pubDate>
-    <description>站長策略：工具箱 + 百科 + 圖書館怎麼分工，怎麼過 AdSense / GSC。</description>
   </item>
   <item>
     <title>第 5 課：字串與跳脫——雙引號、單引號、here-string 的差別，為什麼路徑與 HTML 永遠拼錯 | 雅寶圖書館</title>
