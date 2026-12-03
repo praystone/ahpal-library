@@ -1,13 +1,8 @@
 # -*- coding: utf-8 -*-
-"""
-決定性靜態網頁渲染器：讀取 data/recipes/home_cooking.json，
-生成 recipes/index.html 與 recipes/recipe-01.html ~ recipe-XX.html，
-並同步更新總館首頁 index.html 的食譜館藏卡片。
-"""
 import html
 import json
-from pathlib import Path
 import re
+from pathlib import Path
 
 SITE_BASE = "https://library.ahpal.com"
 ADSENSE_PUB = "ca-pub-8637791667872348"
@@ -31,6 +26,8 @@ th,td{border:1px solid #cbd5e1;padding:10px 12px;text-align:left;vertical-align:
 th{background:#f1f5f9;color:#0f3d5e}
 ol.step-list{padding-left:22px;margin:8px 0}
 ol.step-list li{margin:10px 0}
+.video-box{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:8px;background:#0f172a;margin:10px 0}
+.video-box iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
 .callout{background:#fffbeb;border-left:4px solid #d97706;padding:12px 14px;border-radius:6px;color:#78350f;margin:12px 0}
 .callout a{color:#92400e;font-weight:700}
 .nav-next{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:16px 0;padding:12px 14px;background:#f1f5f9;border-radius:8px;border:1px solid #cbd5e1}
@@ -39,7 +36,6 @@ footer{background:#f1f5f9;border-top:1px solid #cbd5e1;padding:20px;text-align:c
 footer a{color:#0f3d5e;text-decoration:none;margin:0 10px;font-weight:600}"""
 
 TOP_NAV = '<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>'
-
 
 def render_recipe_page(book: dict, rec: dict) -> str:
     dish = html.escape(rec["dish_name"])
@@ -52,37 +48,64 @@ def render_recipe_page(book: dict, rec: dict) -> str:
     prep_m = int(rec["prep_minutes"])
     cook_m = int(rec["cook_minutes"])
 
-    ing_rows = []
-    for item in rec["ingredients"]:
-        ing_rows.append(
-            f"        <tr><td><strong>{html.escape(item['item'])}</strong></td>"
-            f"<td>{html.escape(item['amount'])}</td>"
-            f"<td>{html.escape(item['note'])}</td></tr>"
+    yt_raw = rec.get("youtube_id")
+    yt_id = str(yt_raw).strip() if yt_raw is not None else ""
+    video_sec_html = ""
+    video_ld_html = ""
+    if yt_id:
+        yt_esc = html.escape(yt_id)
+        video_sec_html = (
+            f'  <section id="sec-video">\n'
+            f'    <h2>影音實作示範</h2>\n'
+            f'    <div class="video-box">\n'
+            f'      <iframe src="https://www.youtube-nocookie.com/embed/{yt_esc}" title="{dish} 影音示範" '
+            f'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>\n'
+            f'    </div>\n'
+            f'    <p style="margin:8px 0 0;font-size:0.92rem;color:#475569;">'
+            f'若播放器未顯示，可直接前往 <a href="https://www.youtube.com/watch?v={yt_esc}" target="_blank" rel="noopener">YouTube 觀看完整影片</a>。</p>\n'
+            f'  </section>\n'
         )
-    ing_tbody = "\n".join(ing_rows)
+        ld_obj = {
+            "@context": "https://schema.org",
+            "@type": "VideoObject",
+            "name": f"{rec['dish_name']}｜{book['series_title']}",
+            "description": rec["summary"],
+            "embedUrl": f"https://www.youtube-nocookie.com/embed/{yt_id}",
+            "contentUrl": f"https://www.youtube.com/watch?v={yt_id}",
+            "url": rec["canonical_path"],
+        }
+        video_ld_html = (
+            '<script type="application/ld+json">\n'
+            + json.dumps(ld_obj, ensure_ascii=False, indent=2)
+            + "\n</script>\n"
+        )
 
+    ing_rows = [
+        f"        <tr><td><strong>{html.escape(x['item'])}</strong></td>"
+        f"<td>{html.escape(x['amount'])}</td>"
+        f"<td>{html.escape(x['note'])}</td></tr>"
+        for x in rec["ingredients"]
+    ]
+    ing_tbody = "\n".join(ing_rows)
     step_items = "\n".join(f"      <li>{html.escape(s)}</li>" for s in rec["steps"])
     tip_items = "\n".join(f"      <li>{html.escape(t)}</li>" for t in rec["pro_tips"])
 
     cta = rec.get("tool_cta") or {}
-    cta_html = ""
-    if cta.get("url") and cta.get("label"):
-        cta_html = (
-            f'    <div class="callout">實用工具連動：'
-            f'<a href="{html.escape(cta["url"])}">{html.escape(cta["label"])} →</a></div>'
-        )
+    cta_html = (
+        f'    <div class="callout">實用工具連動：'
+        f'<a href="{html.escape(cta["url"])}">{html.escape(cta["label"])} →</a></div>'
+        if cta.get("url") and cta.get("label") else ""
+    )
 
     prev_r = rec.get("prev_recipe")
     next_r = rec.get("next_recipe")
     prev_link = (
         f'<a href="{html.escape(prev_r["url"])}">← 上一道：{html.escape(prev_r["title"])}</a>'
-        if prev_r
-        else f'<a href="{SITE_BASE}/recipes/index.html">← 返回食譜書目錄</a>'
+        if prev_r else f'<a href="{SITE_BASE}/recipes/index.html">← 返回食譜書目錄</a>'
     )
     next_link = (
         f'<a href="{html.escape(next_r["url"])}">下一道：{html.escape(next_r["title"])} →</a>'
-        if next_r
-        else f'<a href="{SITE_BASE}/recipes/index.html">返回食譜書目錄 →</a>'
+        if next_r else f'<a href="{SITE_BASE}/recipes/index.html">返回食譜書目錄 →</a>'
     )
 
     return f"""<!doctype html>
@@ -98,7 +121,7 @@ def render_recipe_page(book: dict, rec: dict) -> str:
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_PUB}"
      crossorigin="anonymous"></script>
-</head>
+{video_ld_html}</head>
 <body>
 <header>
 {TOP_NAV}
@@ -119,7 +142,7 @@ def render_recipe_page(book: dict, rec: dict) -> str:
     <p>{summary}</p>
   </section>
 
-  <section id="sec-ingredients">
+{video_sec_html}  <section id="sec-ingredients">
     <h2>精準食材與調味比例表（{servings}）</h2>
     <table>
       <thead>
@@ -171,25 +194,19 @@ def render_recipe_page(book: dict, rec: dict) -> str:
 </html>
 """
 
-
 def render_index_page(book: dict) -> str:
     series_title = html.escape(book["series_title"])
     subtitle = html.escape(book["subtitle"])
     description = html.escape(book["description"])
     recipes = book["recipes"]
-
-    rows = []
-    for r in recipes:
-        rows.append(
-            f"        <tr>"
-            f"<td><a href=\"{html.escape(r['canonical_path'])}\"><strong>{html.escape(r['dish_name'])}</strong></a></td>"
-            f"<td>{html.escape(r['category'])}</td>"
-            f"<td>{html.escape(r['appliance'])}</td>"
-            f"<td>備料 {int(r['prep_minutes'])} 分＋烹調 {int(r['cook_minutes'])} 分</td>"
-            f"</tr>"
-        )
+    rows = [
+        f"        <tr><td><a href=\"{html.escape(r['canonical_path'])}\"><strong>{html.escape(r['dish_name'])}</strong></a></td>"
+        f"<td>{html.escape(r['category'])}</td>"
+        f"<td>{html.escape(r['appliance'])}</td>"
+        f"<td>備料 {int(r['prep_minutes'])} 分＋烹調 {int(r['cook_minutes'])} 分</td></tr>"
+        for r in recipes
+    ]
     tbody = "\n".join(rows)
-
     return f"""<!doctype html>
 <html lang="zh-Hant">
 <head>
@@ -212,13 +229,11 @@ def render_index_page(book: dict) -> str:
   <nav class="lib-breadcrumb" aria-label="導覽路徑"><a href="{SITE_BASE}/index.html">總館首頁</a> / <span>{series_title}</span></nav>
   <h1>{series_title}</h1>
   <p class="lib-meta">{subtitle}</p>
-
   <section>
     <h2>編排原則與使用方式</h2>
     <p>{description}</p>
     <p>本系列每道料理皆統一標明基準份量、備料與烹調分鐘數、精準調味比例以及常見失敗救援方案，並可直接搭配<a href="https://tools.ahpal.com/">雅寶工具箱</a>進行人數份量等比例換算。</p>
   </section>
-
   <section>
     <h2>目前已收錄食譜目錄（共 {len(recipes)} 道）</h2>
     <table>
@@ -235,7 +250,6 @@ def render_index_page(book: dict) -> str:
       </tbody>
     </table>
   </section>
-
   <section>
     <h2>全館導覽</h2>
     <ul>
@@ -253,13 +267,11 @@ def render_index_page(book: dict) -> str:
 </html>
 """
 
-
 def build_recipes(lib_root: Path = Path(r"C:\Users\User\ahpal-library")) -> None:
     json_path = lib_root / "data" / "recipes" / "home_cooking.json"
     out_dir = lib_root / "recipes"
     out_dir.mkdir(parents=True, exist_ok=True)
     root_idx_path = lib_root / "index.html"
-
     book = json.loads(json_path.read_text(encoding="utf-8"))
     recipes = book.get("recipes", [])
 
@@ -267,36 +279,21 @@ def build_recipes(lib_root: Path = Path(r"C:\Users\User\ahpal-library")) -> None
         out_file = out_dir / f"{rec['slug']}.html"
         content = render_recipe_page(book, rec).strip() + "\n"
         out_file.write_text(content, encoding="utf-8")
-        print(f"[RECIPE OK] {out_file} ({out_file.stat().st_size} bytes)")
+        print(f"[RECIPE OK] {out_file.name} ({out_file.stat().st_size} bytes)")
 
     idx_file = out_dir / "index.html"
     idx_file.write_text(render_index_page(book).strip() + "\n", encoding="utf-8")
-    print(f"[RECIPE IDX OK] {idx_file} ({idx_file.stat().st_size} bytes)")
+    print(f"[RECIPE IDX OK] index.html ({idx_file.stat().st_size} bytes)")
 
     if root_idx_path.exists():
         root_html = root_idx_path.read_text(encoding="utf-8")
-        card_html = (
-            f'      <article class="card">\n'
-            f'        <h2><a href="{SITE_BASE}/recipes/index.html">家常食譜 · 電鍋與快手料理（已上線 {len(recipes)} 道）</a></h2>\n'
-            f'        <p>收錄電鍋香菇雞湯、三杯杏鮑菇、番茄滑蛋與瓜仔蒸肉餅黃金樣板，標明精準比例、火候時間軸與失敗救援。</p>\n'
-            f'      </article>\n'
+        root_html = re.sub(
+            r"家常食譜 · 電鍋與快手料理（已上線\s*\d+\s*道）",
+            f"家常食譜 · 電鍋與快手料理（已上線 {len(recipes)} 道）",
+            root_html,
         )
-        if "/recipes/index.html" not in root_html:
-            if "</section>" in root_html:
-                root_html = root_html.replace("</section>", card_html + "    </section>", 1)
-            elif "</main>" in root_html:
-                root_html = root_html.replace("</main>", f"<section>\n{card_html}</section>\n</main>", 1)
-            root_idx_path.write_text(root_html, encoding="utf-8")
-            print("[INDEX] 已在總館首頁新增食譜館藏卡片")
-        else:
-            root_html = re.sub(
-                r"家常食譜 · 電鍋與快手料理（已上線\s*\d+\s*道）",
-                f"家常食譜 · 電鍋與快手料理（已上線 {len(recipes)} 道）",
-                root_html,
-            )
-            root_idx_path.write_text(root_html, encoding="utf-8")
-            print(f"[INDEX] 已更新總館首頁食譜卡片計數為 {len(recipes)} 道")
-
+        root_idx_path.write_text(root_html, encoding="utf-8")
+        print(f"[INDEX] 總館首頁計數同步為 {len(recipes)} 道")
 
 if __name__ == "__main__":
     build_recipes()
