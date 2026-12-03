@@ -5,14 +5,22 @@
   <link>https://library.ahpal.com/feeds/all-domains.xml</link>
   <description>彙整雅寶圖書館古典文學公版典籍、技術深度教學與站長策略已凍結頁面。</description>
   <language>zh-Hant</language>
-  <lastBuildDate>Thu, 03 Dec 2026 11:43:35 +0000</lastBuildDate>
+  <lastBuildDate>Thu, 03 Dec 2026 11:43:38 +0000</lastBuildDate>
   <atom:link href="https://library.ahpal.com/feeds/all-domains.xml" rel="self" type="application/rss+xml" />
+  <item>
+    <title>站長策略第 2 課：全網域 RSS 燈塔訊號網與自動化巡檢管線 | 雅寶圖書館</title>
+    <link>https://library.ahpal.com/strategy/lesson-2.html</link>
+    <guid isPermaLink="true">https://library.ahpal.com/strategy/lesson-2.html</guid>
+    <category>站長策略與燈塔藍圖</category>
+    <pubDate>Thu, 03 Dec 2026 11:43:38 +0000</pubDate>
+    <description>解析如何透過 GitHub Actions、Python XML 產生器與 ElementTree 語法驗證關卡，建立跨子網域標準 RSS 2.0 訊號源與自動化巡檢機制。</description>
+  </item>
   <item>
     <title>站長策略第 1 課：多子網域知識架構、Canonical 邊界與凍結發布紀律 | 雅寶圖書館</title>
     <link>https://library.ahpal.com/strategy/lesson-1.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/strategy/lesson-1.html</guid>
     <category>站長策略與燈塔藍圖</category>
-    <pubDate>Thu, 03 Dec 2026 11:43:35 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:43:38 +0000</pubDate>
     <description>以雅寶社區與頂客論壇全子網域實戰為例，拆解主站、圖書館、百科、工具箱的定位分工、唯一 Canonical 規則、靜態站生成防呆與先驗收再凍結的發布紀律。</description>
   </item>
   <item>
@@ -20,7 +28,7 @@
     <link>https://library.ahpal.com/strategy/index.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/strategy/index.html</guid>
     <category>站長策略與燈塔藍圖</category>
-    <pubDate>Thu, 03 Dec 2026 11:43:35 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:43:38 +0000</pubDate>
     <description>整理雅寶社區與頂客論壇在多子網域架構、Canonical 邊界、先驗收再凍結發布紀律與自動化 RSS 訊號網的實戰方法論。</description>
   </item>
   <item>
