@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://library.ahpal.com/</loc>
@@ -202,71 +202,6 @@
     <loc>https://library.ahpal.com/classical/tangshi/chapter-04.html</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://library.ahpal.com/recipes/index.html</loc>
-    <lastmod>2026-12-03</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://library.ahpal.com/recipes/recipe-01.html</loc>
-    <lastmod>2026-12-03</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://library.ahpal.com/recipes/recipe-02.html</loc>
-    <lastmod>2026-12-03</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://library.ahpal.com/recipes/recipe-03.html</loc>
-    <lastmod>2026-12-03</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://library.ahpal.com/recipes/recipe-04.html</loc>
-    <lastmod>2026-12-03</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://library.ahpal.com/recipes/recipe-05.html</loc>
-    <lastmod>2026-12-03</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://library.ahpal.com/recipes/recipe-06.html</loc>
-    <lastmod>2026-12-03</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://library.ahpal.com/recipes/recipe-07.html</loc>
-    <lastmod>2026-12-03</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://library.ahpal.com/recipes/recipe-08.html</loc>
-    <lastmod>2026-12-03</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://library.ahpal.com/recipes/recipe-09.html</loc>
-    <lastmod>2026-12-03</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://library.ahpal.com/recipes/recipe-10.html</loc>
-    <lastmod>2026-12-03</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://library.ahpal.com/recipes/recipe-11.html</loc>
-    <lastmod>2026-12-03</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://library.ahpal.com/recipes/recipe-12.html</loc>
-    <lastmod>2026-12-03</lastmod>
     <priority>0.7</priority>
   </url>
 </urlset>
