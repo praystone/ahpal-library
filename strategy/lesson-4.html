@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>站長策略第 4 課：付費 API 批量內容產線的 JSON Schema 規範與品質閘門 | 雅寶圖書館</title>
+<meta name="description" content="說明如何先以 3 至 5 篇人工黃金樣板定型結構，再透過嚴格的 JSON Schema 驗證、自動化退件規則與分批凍結機制，安全放大付費 API 內容產能。">
+<link rel="canonical" href="https://library.ahpal.com/strategy/lesson-4.html">
+<style>
+body{margin:0;background:#f8fafc;color:#1f2937;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;line-height:1.85}
+header{background:#0f3d5e;padding:12px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+header a{color:#f8fafc;text-decoration:none;font-size:0.95rem;font-weight:600;padding:2px 6px;border-radius:4px}
+header a:hover{background:rgba(255,255,255,0.14)}
+.lib-main{max-width:900px;margin:24px auto 48px;padding:0 20px}
+.lib-breadcrumb{background:#eef2f6;border:1px solid #d8e1ea;border-radius:8px;padding:8px 14px;font-size:0.9rem;color:#334155;margin-bottom:18px}
+.lib-breadcrumb a{color:#0f3d5e;text-decoration:none;font-weight:600}
+.lib-breadcrumb a:hover{text-decoration:underline}
+h1{margin:0 0 10px;font-size:1.85rem;line-height:1.35;color:#0f3d5e}
+.lib-meta{margin:0 0 18px;color:#475569;font-size:0.94rem}
+section{background:#ffffff;border:1px solid #e2e8f0;border-left:4px solid #0f3d5e;border-radius:10px;padding:18px 22px;margin:18px 0;box-shadow:0 1px 3px rgba(15,23,42,0.04)}
+section h2{margin:0 0 12px;font-size:1.25rem;color:#0f3d5e;border-bottom:1px solid #f1f5f9;padding-bottom:6px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:0.95rem}
+th,td{border:1px solid #cbd5e1;padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f1f5f9;color:#0f3d5e}
+pre{background:#0f172a;color:#f8fafc;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:0.9rem;line-height:1.6}
+code{font-family:Consolas,"Courier New",monospace}
+.callout{background:#fffbeb;border-left:4px solid #d97706;padding:12px 14px;border-radius:6px;color:#78350f;margin:12px 0}
+.nav-next{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:16px 0;padding:12px 14px;background:#f1f5f9;border-radius:8px;border:1px solid #cbd5e1}
+.nav-next a{color:#0f3d5e;font-weight:600;text-decoration:none}
+footer{background:#f1f5f9;border-top:1px solid #cbd5e1;padding:20px;text-align:center;color:#475569;font-size:0.9rem}
+footer a{color:#0f3d5e;text-decoration:none;margin:0 10px;font-weight:600}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+<header>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+</header>
+<main class="lib-main">
+  <nav class="lib-breadcrumb" aria-label="導覽路徑"><a href="https://library.ahpal.com/index.html">總館首頁</a> / <a href="https://library.ahpal.com/strategy/index.html">站長策略</a> / <span>第 4 課</span></nav>
+  <h1>站長策略第 4 課：付費 API 批量內容產線的 JSON Schema 規範與品質閘門</h1>
+  <p class="lib-meta">站長實務系列・AI 批量產線與品質控制｜適用環境：Python 3.11 + JSON Schema + 靜態站生成器</p>
+  <section id="sec-pain">
+    <h2>開頭痛點：為什麼直接叫語言模型「一次生成整本 HTML」最後一定會失控？</h2>
+    <p>當站長準備從手工撰寫邁向付費 API 批量擴充（例如一次生成數十篇典籍導讀或技術單元）時，最常犯的錯誤就是直接讓模型輸出整份完整 HTML。只要生成數量超過十篇，各種結構漂移就會接踵而來：</p>
+    <ul>
+      <li><strong>版面樣式與導覽列走樣：</strong>模型偶爾會自行改寫 CSS 類別名稱、漏掉麵包屑導覽，甚至在頁尾重複塞入多餘的廣告或宣告標籤。</li>
+      <li><strong>思考過程與口頭禪混入正文：</strong>若缺乏後處理過濾，模型有時會把「好的，以下為您生成……」或規劃提示詞直接寫進網頁段落裡。</li>
+      <li><strong>局部節錄與全篇標示混淆：</strong>批量生成古籍章節時，模型容易在未收錄全篇的情況下誤寫成「全文完整解析」，破壞館藏公信力。</li>
+    </ul>
+  </section>
+  <section id="sec-table">
+    <h2>核心觀念對照表</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>批量生產環節</th>
+          <th>直接讓模型輸出整頁 HTML</th>
+          <th>黃金樣板＋JSON 資料驅動產線</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>模型輸出格式</td>
+          <td>自由發揮的整段 HTML 原始碼</td>
+          <td>嚴格受限的純 JSON 結構（僅填寫原文、導讀、詞解等內容欄位）</td>
+        </tr>
+        <tr>
+          <td>版型與導覽控制</td>
+          <td>每頁由模型重新拼裝，容易漏標籤</td>
+          <td>由經過驗證的 Python 渲染器統一套版，保證全站 100% 一致</td>
+        </tr>
+        <tr>
+          <td>品質驗收方式</td>
+          <td>人工逐頁打開瀏覽器肉眼檢查</td>
+          <td>自動化品質閘門檢查字數下限、禁用詞、必填陣列長度與標籤數量</td>
+        </tr>
+        <tr>
+          <td>上線節奏</td>
+          <td>一次生成上百頁直接整包推上線</td>
+          <td>先建 3～5 篇黃金樣板定型，再以每批 5～10 篇小批量驗收凍結</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  <section id="sec-1">
+    <h2>1. 核心原理與機制拆解：先立 3～5 篇黃金樣板，再做資料與版型解耦</h2>
+    <p>要讓付費 API 成為高效率且零失誤的內容引擎，第一步不是急著寫批量呼叫迴圈，而是先手工打磨出 <strong>3 到 5 篇黃金樣板（Golden Samples）</strong>。這些樣板一方面用來驗證最終 HTML 在桌機與手機上的閱讀體驗，另一方面也直接成為提供給模型的 Few-Shot 結構範例。</p>
+    <p>在產線架構上，必須把「內容資料（JSON）」與「網頁版型（Python 渲染器）」徹底拆開。API 只需要專注產出符合規範的 JSON 物件（例如 <code>chapter_title</code>、<code>is_excerpt</code>、<code>original_text</code>、<code>guide_paragraphs</code> 與 <code>glossary</code>），所有 HTML 骨架、導覽列、標準網址與廣告宣告全部交由決定性的 Python 程式組裝，從根源杜絕版面走樣。</p>
+  </section>
+  <section id="sec-2">
+    <h2>2. 實務細節與常見誤區：自動化品質閘門（Quality Gate）的五道防線</h2>
+    <p>當付費 API 回傳一批 JSON 資料準備寫入倉庫前，自動化腳本必須先執行五道程式化檢查，任何一項不通過就直接退件重算，絕不進入 HTML 渲染階段：</p>
+    <ul>
+      <li><strong>欄位完整性與型別檢查：</strong>確認標題、導讀段落陣列（至少 2 段）與詞解陣列（至少 3 條）皆非空值，且沒有多餘的未知鍵值。</li>
+      <li><strong>字數與深度下限檢查：</strong>導讀總字數低於設定門檻（例如古典單章導讀低於 180 字、深度教學低於 1500 字）直接判定為內容過於單薄。</li>
+      <li><strong>簡體字與對話殘留過濾：</strong>掃描是否夾雜模型對話口頭禪或常見簡體字形，確保全站維持純淨繁體中文語境。</li>
+      <li><strong>局部節錄強制標記檢查：</strong>只要屬於精選節錄篇章，<code>is_excerpt</code> 必須為布林值 <code>true</code>，且 <code>excerpt_note</code> 必須清楚說明收錄範圍。</li>
+      <li><strong>渲染後結構二次驗證：</strong>生成 HTML 後再次確認每頁只有一組標準網址宣告、一組廣告腳本與完整的結尾標籤。</li>
+    </ul>
+    <div class="callout">實務原則：付費 API 負責高效率填寫結構化知識，Python 渲染器負責百分之百穩定的版面秩序，兩者各司其職才能兼顧產能與品質。</div>
+  </section>
+  <section id="sec-3">
+    <h2>3. 完整可複製執行的實戰腳本：古典 JSON 批量資料品質閘門</h2>
+    <p>這段 Python 驗證器可直接接在付費 API 批量產出之後，逐一檢查每本典籍 JSON 檔案內的所有章節是否符合黃金樣板規範：</p>
+    <pre><code>import json
+from pathlib import Path
+import re
+
+FORBIDDEN = re.compile(r"(以下為您|好的，|思考過程|字數規劃|顺着|从来|结构：)")
+
+def validate_book_json(json_file: Path) -> None:
+    data = json.loads(json_file.read_text(encoding="utf-8"))
+    chapters = data.get("chapters", [])
+    assert len(chapters) >= 1, f"{json_file.name}: 缺少 chapters"
+
+    for ch in chapters:
+        slug = ch.get("slug", "unknown")
+        assert ch.get("original_text"), f"{slug}: original_text 不可為空"
+        guides = ch.get("guide_paragraphs", [])
+        glossary = ch.get("glossary", [])
+        assert len(guides) >= 2, f"{slug}: 導讀至少需 2 段"
+        assert len(glossary) >= 3, f"{slug}: 詞解至少需 3 條"
+        joined = "".join(guides) + "".join(x.get("meaning", "") for x in glossary)
+        assert len(joined) >= 150, f"{slug}: 導讀與詞解總字數過短"
+        assert not FORBIDDEN.search(joined), f"{slug}: 偵測到禁用殘留字詞"
+
+    print(f"[GATE PASS] {json_file.name} ({len(chapters)} chapters)")</code></pre>
+  </section>
+  <section id="sec-4">
+    <h2>4. 常見踩雷與排查清單</h2>
+    <ul>
+      <li><strong>踩雷一：API 回傳的 JSON 外層包了 Markdown 程式碼圍欄（<code>```json ... ```</code>）導致 <code>json.loads()</code> 報錯。</strong><br>排查方式：在解析前先用正則剝除首尾的程式碼圍欄標記，或直接啟用 API 的 Structured Outputs（JSON Schema 強制模式）。</li>
+      <li><strong>踩雷二：批量新增章節後，上一章的 <code>next_chapter</code> 指標忘記指向新章節。</strong><br>排查方式：在寫入 JSON 後執行一段鏈結重算函式，自動依照陣列順序重寫每章的 <code>prev_chapter</code> 與 <code>next_chapter</code>，避免斷鏈。</li>
+      <li><strong>踩雷三：單次批量生成數量過大，出現重複選題或段落高度雷同。</strong><br>排查方式：每次呼叫 API 時把既有章節標題清單一併傳入排除列表，並以每批 5 篇為單位進行增量凍結。</li>
+    </ul>
+  </section>
+  <section id="sec-5">
+    <h2>5. 適用與不適用邊界</h2>
+    <p><strong>適用情境：</strong>適合已有 3～5 篇黃金樣板、資料結構高度一致的系列化知識庫（例如古籍導讀、指令手冊、詞條百科與標準化實務指南），能安全地將產能放大數十倍。</p>
+    <p><strong>不適用情境：</strong>若文章屬於高度客製化的調查報導、需要第一手現場採訪或每次版面視覺設計都完全不同的專題特輯，則不適合套用固定 JSON Schema 批量生成。</p>
+  </section>
+  <section id="sec-ref">
+    <h2>參考來源</h2>
+    <ul>
+      <li><a href="https://library.ahpal.com/classical/index.html">雅寶圖書館・古典文學三書黃金樣板館藏</a></li>
+      <li><a href="https://library.ahpal.com/strategy/lesson-1.html">站長策略第 1 課：多子網域知識架構、Canonical 邊界與凍結發布紀律</a></li>
+      <li><a href="https://library.ahpal.com/strategy/lesson-3.html">站長策略第 3 課：Cloudflare Pages 靜態邊緣快取、404 邊界與索引收錄控制</a></li>
+    </ul>
+    <div class="nav-next">
+      <a href="https://library.ahpal.com/strategy/lesson-3.html">← 上一課：第 3 課 Cloudflare Pages 靜態邊緣快取與索引收錄控制</a>
+      <a href="https://library.ahpal.com/strategy/index.html">返回站長策略系列目錄（4 / 4 課已完備） →</a>
+    </div>
+  </section>
+</main>
+<footer>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+<p style="margin-top:10px;">雅寶圖書館 · library.ahpal.com · 深度原創教學</p>
+</footer>
+</body>
+</html>

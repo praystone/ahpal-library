@@ -71,7 +71,7 @@ def run_seed(lib_root: Path = Path(r"C:\Users\User\ahpal-library")) -> None:
         ],
         "glossary": [
             {"term": "國士無雙", "meaning": "一國之中最傑出、找不到第二位的頂尖人才。"},
-            {"term": "素撫循", "meaning": "平日里長期安撫、訓練與建立威信。"},
+            {"term": "素撫循", "meaning": "平日裡長期安撫、訓練與建立威信。"},
             {"term": "驅市人而戰之", "meaning": "形容指揮臨時徵召、未經系統操練的平民上陣作戰。"}
         ],
         "prev_chapter": {

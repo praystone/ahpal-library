@@ -103,6 +103,18 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://library.ahpal.com/strategy/lesson-3.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://library.ahpal.com/strategy/lesson-4.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://library.ahpal.com/classical/index.html</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>daily</changefreq>

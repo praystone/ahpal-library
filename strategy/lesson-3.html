@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>站長策略第 3 課：Cloudflare Pages 靜態邊緣快取、404 邊界與索引收錄控制 | 雅寶圖書館</title>
+<meta name="description" content="拆解 Cloudflare Pages 靜態託管下的 Sitemap 精準提交、HTTP 狀態碼邊界、內部站務目錄隔離與防止重複網址分散權重的實務策略。">
+<link rel="canonical" href="https://library.ahpal.com/strategy/lesson-3.html">
+<style>
+body{margin:0;background:#f8fafc;color:#1f2937;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;line-height:1.85}
+header{background:#0f3d5e;padding:12px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+header a{color:#f8fafc;text-decoration:none;font-size:0.95rem;font-weight:600;padding:2px 6px;border-radius:4px}
+header a:hover{background:rgba(255,255,255,0.14)}
+.lib-main{max-width:900px;margin:24px auto 48px;padding:0 20px}
+.lib-breadcrumb{background:#eef2f6;border:1px solid #d8e1ea;border-radius:8px;padding:8px 14px;font-size:0.9rem;color:#334155;margin-bottom:18px}
+.lib-breadcrumb a{color:#0f3d5e;text-decoration:none;font-weight:600}
+.lib-breadcrumb a:hover{text-decoration:underline}
+h1{margin:0 0 10px;font-size:1.85rem;line-height:1.35;color:#0f3d5e}
+.lib-meta{margin:0 0 18px;color:#475569;font-size:0.94rem}
+section{background:#ffffff;border:1px solid #e2e8f0;border-left:4px solid #0f3d5e;border-radius:10px;padding:18px 22px;margin:18px 0;box-shadow:0 1px 3px rgba(15,23,42,0.04)}
+section h2{margin:0 0 12px;font-size:1.25rem;color:#0f3d5e;border-bottom:1px solid #f1f5f9;padding-bottom:6px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:0.95rem}
+th,td{border:1px solid #cbd5e1;padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f1f5f9;color:#0f3d5e}
+pre{background:#0f172a;color:#f8fafc;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:0.9rem;line-height:1.6}
+code{font-family:Consolas,"Courier New",monospace}
+.callout{background:#fffbeb;border-left:4px solid #d97706;padding:12px 14px;border-radius:6px;color:#78350f;margin:12px 0}
+.nav-next{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:16px 0;padding:12px 14px;background:#f1f5f9;border-radius:8px;border:1px solid #cbd5e1}
+.nav-next a{color:#0f3d5e;font-weight:600;text-decoration:none}
+footer{background:#f1f5f9;border-top:1px solid #cbd5e1;padding:20px;text-align:center;color:#475569;font-size:0.9rem}
+footer a{color:#0f3d5e;text-decoration:none;margin:0 10px;font-weight:600}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+<header>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+</header>
+<main class="lib-main">
+  <nav class="lib-breadcrumb" aria-label="導覽路徑"><a href="https://library.ahpal.com/index.html">總館首頁</a> / <a href="https://library.ahpal.com/strategy/index.html">站長策略</a> / <span>第 3 課</span></nav>
+  <h1>站長策略第 3 課：Cloudflare Pages 靜態邊緣快取、404 邊界與索引收錄控制</h1>
+  <p class="lib-meta">站長實務系列・搜尋引擎收錄與邊緣快取｜適用環境：Cloudflare Pages + Google Search Console</p>
+  <section id="sec-pain">
+    <h2>開頭痛點：為什麼明明推上線了，搜尋引擎卻收錄了一堆不該出現的內部或重複頁面？</h2>
+    <p>靜態網站部署到 Cloudflare Pages 後，預設會把倉庫內所有公開路徑直接暴露在邊緣節點上。如果站長在建立目錄時沒有切分「公開知識頁」與「內部工作區」，或者同時存在無副檔名網址與 <code>.html</code> 網址，就會快速累積三個收錄隱患：</p>
+    <ul>
+      <li><strong>內部備忘錄或測試頁意外曝光：</strong>放在專案根目錄下的站務筆記、資料 JSON 或輔助腳本若未在產生器過濾，很容易被外部爬蟲抓進索引。</li>
+      <li><strong>軟 404（Soft 404）混淆判斷：</strong>部分單頁應用設定會把不存在的路徑全部導回首頁並回傳 HTTP 200，導致搜尋引擎把大量無效連結當成重複首頁處理。</li>
+      <li><strong>Sitemap 與實際線上檔案脫鉤：</strong>手動增刪章節後若忘記重產 <code>sitemap.xml</code>，新頁面缺乏主動入口，舊頁面則持續回報失效警告。</li>
+    </ul>
+  </section>
+  <section id="sec-table">
+    <h2>核心觀念對照表</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>收錄控制項目</th>
+          <th>放任預設部署模式</th>
+          <th>邊界隔離＋精準索引模式</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>目錄邊界</td>
+          <td>站務文件、原始資料與公開頁面混在同層</td>
+          <td><code>gen_sitemap.py</code> 明確排除內部資料夾與非 HTML 資產，只收錄已凍結成品</td>
+        </tr>
+        <tr>
+          <td>網址形態統一</td>
+          <td><code>/classical/lunyu/</code> 與 <code>/classical/lunyu/index.html</code> 混用</td>
+          <td>全站連結、標準網址標籤與 <code>sitemap.xml</code> 一律統一為明確的 <code>.html</code> 路徑</td>
+        </tr>
+        <tr>
+          <td>無效路徑處理</td>
+          <td>全部靜默轉址回首頁（假 200）</td>
+          <td>真實不存在的路徑回傳標準 404 狀態，不製造大量重複內容訊號</td>
+        </tr>
+        <tr>
+          <td>版本快取更新</td>
+          <td>依賴瀏覽器自然過期，修改後難以確認是否生效</td>
+          <td>透過 Git Commit 觸發 Cloudflare Pages 原子化部署，並以腳本實測線上標頭</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  <section id="sec-1">
+    <h2>1. 核心原理與機制拆解：原子化部署與 Sitemap 白名單過濾</h2>
+    <p>Cloudflare Pages 的核心優勢在於「每次 Git Push 都是一次完整的原子化快照部署」。當新版本建置完成後，全球邊緣節點會瞬間切換到最新產出的靜態檔案集合，不會出現一半舊版、一半新版的過渡狀態。</p>
+    <p>為了讓搜尋引擎把抓取配額（Crawl Budget）百分之百集中在高價值知識頁，<code>sitemap.xml</code> 必須採取嚴格的白名單產生機制：只掃描經過本機結構驗收的公開目錄（首頁、系統教學、古典館藏與站長策略），並為每筆網址填入該檔案真實的最後修改日期（<code>&lt;lastmod&gt;</code>），讓 Search Console 能精準辨識哪些頁面剛有實質更新。</p>
+  </section>
+  <section id="sec-2">
+    <h2>2. 實務細節與常見誤區：內鏈一致性與目錄索引頁角色</h2>
+    <p>在維護多層級靜態知識庫時，三個細節最能拉開索引品質差距：</p>
+    <ul>
+      <li><strong>所有站內超連結都指向標準網址本尊：</strong>從麵包屑、上下篇按鈕到系列目錄頁，全部直接連結到帶有 <code>.html</code> 的完整路徑，不製造需要二次 301 轉址的中繼連結。</li>
+      <li><strong>書目首頁與館藏首頁承擔集線器（Hub）任務：</strong>每一本典籍的 <code>index.html</code> 都要清楚列出所有已凍結章節的摘要與直達連結，確保新章節一旦上線，就立刻獲得來自上層目錄頁的穩定權重傳遞。</li>
+      <li><strong>資料層 JSON 與表現層 HTML 職責分離：</strong>原始內容存放在 <code>data/</code> 目錄作為產線輸入，網頁則輸出為純靜態 HTML，讓任何搜尋引擎爬蟲無需執行複雜前端腳本即可讀取完整正文。</li>
+    </ul>
+    <div class="callout">實務原則：Sitemap 不是倉庫檔案總表，而是站長向搜尋引擎遞交的「精選推薦清單」，只放入結構完整、值得長期收錄的頁面。</div>
+  </section>
+  <section id="sec-3">
+    <h2>3. 完整可複製執行的實戰腳本：Sitemap 網址與線上狀態交叉比對器</h2>
+    <p>每次推送新頁面後，可執行這段 PowerShell 7.7 腳本，直接讀取本機 <code>sitemap.xml</code> 內的每一筆 <code>&lt;loc&gt;</code> 網址，逐一驗證線上是否全數回傳 HTTP 200：</p>
+    <pre><code>$ErrorActionPreference = "Stop"
+[xml]$sm = Get-Content -LiteralPath "C:\Users\User\ahpal-library\sitemap.xml" -Raw -Encoding utf8
+$urls = $sm.urlset.url.loc
+Write-Host "準備檢查 Sitemap 內共 $($urls.Count) 筆網址..." -ForegroundColor Cyan
+
+foreach ($u in $urls) {
+    $r = Invoke-WebRequest -Uri $u -UseBasicParsing -TimeoutSec 15
+    if ($r.StatusCode -ne 200) {
+        Write-Warning "非 200 回應: $u -> $($r.StatusCode)"
+    }
+}
+Write-Host "全部 $($urls.Count) 筆 Sitemap 網址線上 HTTP 200 驗證通過。" -ForegroundColor Green</code></pre>
+  </section>
+  <section id="sec-4">
+    <h2>4. 常見踩雷與排查清單</h2>
+    <ul>
+      <li><strong>踩雷一：在專案內建立含中文或空白的內部筆記資料夾並一起推上公開倉庫。</strong><br>排查方式：將站務內部文件列為版本控制排除對象，或在提交前明確指定公開目錄路徑，不讓未公開版本進入線上公開路徑。</li>
+      <li><strong>踩雷二：頁面內的標準網址標籤與 <code>sitemap.xml</code> 裡的網址大小寫或結尾不一致。</strong><br>排查方式：由同一份設定常數 <code>SITE_BASE = "https://library.ahpal.com"</code> 統一組裝所有網址，杜絕手工拼字誤差。</li>
+      <li><strong>踩雷三：剛推送完立刻檢查線上網址卻看到舊內容。</strong><br>排查方式：先確認 GitHub Actions 與 Cloudflare Pages 建置狀態燈號轉綠後，再執行巡檢腳本驗證。</li>
+    </ul>
+  </section>
+  <section id="sec-5">
+    <h2>5. 適用與不適用邊界</h2>
+    <p><strong>適用情境：</strong>適合部署於 Cloudflare Pages、GitHub Pages 或任何靜態 CDN 節點的知識型網站、教學文檔庫與數位典藏站，特別適合重視長期自然搜尋流量與低維護成本的站長。</p>
+    <p><strong>不適用情境：</strong>若頁面內容屬於每位登入會員專屬的個人化後台（例如個人訂單或私密訊息），則不應放入公開 <code>sitemap.xml</code>，而應透過驗證機制與 <code>noindex</code> 標記隔離。</p>
+  </section>
+  <section id="sec-ref">
+    <h2>參考來源</h2>
+    <ul>
+      <li><a href="https://library.ahpal.com/sitemap.xml">雅寶圖書館標準網站地圖（sitemap.xml）</a></li>
+      <li><a href="https://library.ahpal.com/strategy/lesson-1.html">站長策略第 1 課：多子網域知識架構、Canonical 邊界與凍結發布紀律</a></li>
+      <li><a href="https://library.ahpal.com/strategy/lesson-2.html">站長策略第 2 課：全網域 RSS 燈塔訊號網與自動化巡檢管線</a></li>
+    </ul>
+    <div class="nav-next">
+      <a href="https://library.ahpal.com/strategy/lesson-2.html">← 上一課：第 2 課 全網域 RSS 燈塔訊號網與自動化巡檢管線</a>
+      <a href="https://library.ahpal.com/strategy/lesson-4.html">下一課：第 4 課 付費 API 批量內容產線的 JSON Schema 規範與品質閘門 →</a>
+    </div>
+  </section>
+</main>
+<footer>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+<p style="margin-top:10px;">雅寶圖書館 · library.ahpal.com · 深度原創教學</p>
+</footer>
+</body>
+</html>

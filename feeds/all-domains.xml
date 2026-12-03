@@ -5,14 +5,46 @@
   <link>https://library.ahpal.com/feeds/all-domains.xml</link>
   <description>彙整雅寶圖書館古典文學公版典籍、技術深度教學與站長策略已凍結頁面。</description>
   <language>zh-Hant</language>
-  <lastBuildDate>Thu, 03 Dec 2026 11:47:39 +0000</lastBuildDate>
+  <lastBuildDate>Thu, 03 Dec 2026 11:54:35 +0000</lastBuildDate>
   <atom:link href="https://library.ahpal.com/feeds/all-domains.xml" rel="self" type="application/rss+xml" />
+  <item>
+    <title>站長策略第 4 課：付費 API 批量內容產線的 JSON Schema 規範與品質閘門 | 雅寶圖書館</title>
+    <link>https://library.ahpal.com/strategy/lesson-4.html</link>
+    <guid isPermaLink="true">https://library.ahpal.com/strategy/lesson-4.html</guid>
+    <category>站長策略與燈塔藍圖</category>
+    <pubDate>Thu, 03 Dec 2026 11:54:35 +0000</pubDate>
+    <description>說明如何先以 3 至 5 篇人工黃金樣板定型結構，再透過嚴格的 JSON Schema 驗證、自動化退件規則與分批凍結機制，安全放大付費 API 內容產能。</description>
+  </item>
+  <item>
+    <title>站長策略第 3 課：Cloudflare Pages 靜態邊緣快取、404 邊界與索引收錄控制 | 雅寶圖書館</title>
+    <link>https://library.ahpal.com/strategy/lesson-3.html</link>
+    <guid isPermaLink="true">https://library.ahpal.com/strategy/lesson-3.html</guid>
+    <category>站長策略與燈塔藍圖</category>
+    <pubDate>Thu, 03 Dec 2026 11:54:35 +0000</pubDate>
+    <description>拆解 Cloudflare Pages 靜態託管下的 Sitemap 精準提交、HTTP 狀態碼邊界、內部站務目錄隔離與防止重複網址分散權重的實務策略。</description>
+  </item>
+  <item>
+    <title>站長策略第 2 課：全網域 RSS 燈塔訊號網與自動化巡檢管線 | 雅寶圖書館</title>
+    <link>https://library.ahpal.com/strategy/lesson-2.html</link>
+    <guid isPermaLink="true">https://library.ahpal.com/strategy/lesson-2.html</guid>
+    <category>站長策略與燈塔藍圖</category>
+    <pubDate>Thu, 03 Dec 2026 11:53:26 +0000</pubDate>
+    <description>解析如何透過 GitHub Actions、Python XML 產生器與 ElementTree 語法驗證關卡，建立跨子網域標準 RSS 2.0 訊號源與自動化巡檢機制。</description>
+  </item>
+  <item>
+    <title>站長策略・全網域靜態站維運實務 | 雅寶圖書館</title>
+    <link>https://library.ahpal.com/strategy/index.html</link>
+    <guid isPermaLink="true">https://library.ahpal.com/strategy/index.html</guid>
+    <category>站長策略與燈塔藍圖</category>
+    <pubDate>Thu, 03 Dec 2026 11:53:26 +0000</pubDate>
+    <description>整理雅寶社區與頂客論壇在多子網域架構、Canonical 邊界、先驗收再凍結發布紀律與自動化 RSS 訊號網的實戰方法論。</description>
+  </item>
   <item>
     <title>《唐詩三百首・精選》書首頁 | 雅寶圖書館</title>
     <link>https://library.ahpal.com/classical/tangshi/index.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/classical/tangshi/index.html</guid>
     <category>古典文學・公版典籍</category>
-    <pubDate>Thu, 03 Dec 2026 11:47:39 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:53:25 +0000</pubDate>
     <description>《唐詩三百首》是清代編選的唐詩入門經典，涵蓋五言、七言古詩、律詩與絕句。本館藏採逐篇／逐章獨立頁呈現，將詩作原文、賞析導讀、詞解背景與延伸導覽清楚分區，便於靜心閱讀與對照查閱。</description>
   </item>
   <item>
@@ -20,7 +52,7 @@
     <link>https://library.ahpal.com/classical/tangshi/chapter-04.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/classical/tangshi/chapter-04.html</guid>
     <category>古典文學・公版典籍</category>
-    <pubDate>Thu, 03 Dec 2026 11:47:39 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:53:25 +0000</pubDate>
     <description>《唐詩三百首》是清代編選的唐詩入門經典，涵蓋五言、七言古詩、律詩與絕句。本館藏採逐篇／逐章獨立頁呈現，將詩作原文、賞析導讀、詞解背景與延伸導覽清楚分區，便於靜心閱讀與對照查閱。</description>
   </item>
   <item>
@@ -28,23 +60,15 @@
     <link>https://library.ahpal.com/classical/tangshi/chapter-03.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/classical/tangshi/chapter-03.html</guid>
     <category>古典文學・公版典籍</category>
-    <pubDate>Thu, 03 Dec 2026 11:47:39 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:53:25 +0000</pubDate>
     <description>《唐詩三百首》是清代編選的唐詩入門經典，涵蓋五言、七言古詩、律詩與絕句。本館藏採逐篇／逐章獨立頁呈現，將詩作原文、賞析導讀、詞解背景與延伸導覽清楚分區，便於靜心閱讀與對照查閱。</description>
-  </item>
-  <item>
-    <title>古典文學・公版典籍 | 雅寶圖書館</title>
-    <link>https://library.ahpal.com/classical/index.html</link>
-    <guid isPermaLink="true">https://library.ahpal.com/classical/index.html</guid>
-    <category>古典文學・公版典籍</category>
-    <pubDate>Thu, 03 Dec 2026 11:47:39 +0000</pubDate>
-    <description>雅寶圖書館第一階段以公版古典文學為錨，採四層目錄與單章四段結構呈現原文、導讀、詞解與導覽，先驗收再凍結。</description>
   </item>
   <item>
     <title>《唐詩三百首・精選》・邊塞與夜思（精選絕句二首） | 雅寶圖書館</title>
     <link>https://library.ahpal.com/classical/tangshi/chapter-02.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/classical/tangshi/chapter-02.html</guid>
     <category>古典文學・公版典籍</category>
-    <pubDate>Thu, 03 Dec 2026 11:47:39 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:53:25 +0000</pubDate>
     <description>《唐詩三百首》是清代編選的唐詩入門經典，涵蓋五言、七言古詩、律詩與絕句。本館藏採逐篇／逐章獨立頁呈現，將詩作原文、賞析導讀、詞解背景與延伸導覽清楚分區，便於靜心閱讀與對照查閱。</description>
   </item>
   <item>
@@ -52,7 +76,7 @@
     <link>https://library.ahpal.com/classical/tangshi/chapter-01.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/classical/tangshi/chapter-01.html</guid>
     <category>古典文學・公版典籍</category>
-    <pubDate>Thu, 03 Dec 2026 11:47:39 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:53:25 +0000</pubDate>
     <description>《唐詩三百首》是清代編選的唐詩入門經典，涵蓋五言、七言古詩、律詩與絕句。本館藏採逐篇／逐章獨立頁呈現，將詩作原文、賞析導讀、詞解背景與延伸導覽清楚分區，便於靜心閱讀與對照查閱。</description>
   </item>
   <item>
@@ -60,15 +84,23 @@
     <link>https://library.ahpal.com/classical/shiji/index.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/classical/shiji/index.html</guid>
     <category>古典文學・公版典籍</category>
-    <pubDate>Thu, 03 Dec 2026 11:47:39 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:53:25 +0000</pubDate>
     <description>《史記》為西漢司馬遷所撰紀傳體通史，以人物與時代脈絡梳理歷史興衰。本館藏採逐篇／逐章獨立頁呈現，將古籍原文、歷史導讀、詞解背景與延伸導覽清楚分區，便於靜心閱讀與脈絡對照。</description>
+  </item>
+  <item>
+    <title>古典文學・公版典籍 | 雅寶圖書館</title>
+    <link>https://library.ahpal.com/classical/index.html</link>
+    <guid isPermaLink="true">https://library.ahpal.com/classical/index.html</guid>
+    <category>古典文學・公版典籍</category>
+    <pubDate>Thu, 03 Dec 2026 11:53:25 +0000</pubDate>
+    <description>雅寶圖書館第一階段以公版古典文學為錨，採四層目錄與單章四段結構呈現原文、導讀、詞解與導覽，先驗收再凍結。</description>
   </item>
   <item>
     <title>《史記・本紀精選》・淮陰侯列傳・背水陣與國士無雙（精選節錄二則） | 雅寶圖書館</title>
     <link>https://library.ahpal.com/classical/shiji/chapter-04.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/classical/shiji/chapter-04.html</guid>
     <category>古典文學・公版典籍</category>
-    <pubDate>Thu, 03 Dec 2026 11:47:39 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:53:25 +0000</pubDate>
     <description>《史記》為西漢司馬遷所撰紀傳體通史，以人物與時代脈絡梳理歷史興衰。本館藏採逐篇／逐章獨立頁呈現，將古籍原文、歷史導讀、詞解背景與延伸導覽清楚分區，便於靜心閱讀與脈絡對照。</description>
   </item>
   <item>
@@ -76,7 +108,7 @@
     <link>https://library.ahpal.com/classical/shiji/chapter-03.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/classical/shiji/chapter-03.html</guid>
     <category>古典文學・公版典籍</category>
-    <pubDate>Thu, 03 Dec 2026 11:47:39 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:53:25 +0000</pubDate>
     <description>《史記》為西漢司馬遷所撰紀傳體通史，以人物與時代脈絡梳理歷史興衰。本館藏採逐篇／逐章獨立頁呈現，將古籍原文、歷史導讀、詞解背景與延伸導覽清楚分區，便於靜心閱讀與脈絡對照。</description>
   </item>
   <item>
@@ -84,7 +116,7 @@
     <link>https://library.ahpal.com/classical/shiji/chapter-02.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/classical/shiji/chapter-02.html</guid>
     <category>古典文學・公版典籍</category>
-    <pubDate>Thu, 03 Dec 2026 11:47:39 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:53:25 +0000</pubDate>
     <description>《史記》為西漢司馬遷所撰紀傳體通史，以人物與時代脈絡梳理歷史興衰。本館藏採逐篇／逐章獨立頁呈現，將古籍原文、歷史導讀、詞解背景與延伸導覽清楚分區，便於靜心閱讀與脈絡對照。</description>
   </item>
   <item>
@@ -92,7 +124,7 @@
     <link>https://library.ahpal.com/classical/shiji/chapter-01.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/classical/shiji/chapter-01.html</guid>
     <category>古典文學・公版典籍</category>
-    <pubDate>Thu, 03 Dec 2026 11:47:39 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:53:25 +0000</pubDate>
     <description>《史記》為西漢司馬遷所撰紀傳體通史，以人物與時代脈絡梳理歷史興衰。本館藏採逐篇／逐章獨立頁呈現，將古籍原文、歷史導讀、詞解背景與延伸導覽清楚分區，便於靜心閱讀與脈絡對照。</description>
   </item>
   <item>
@@ -100,7 +132,7 @@
     <link>https://library.ahpal.com/classical/lunyu/index.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/classical/lunyu/index.html</guid>
     <category>古典文學・公版典籍</category>
-    <pubDate>Thu, 03 Dec 2026 11:47:39 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:53:25 +0000</pubDate>
     <description>《論語》記錄孔子與弟子的言行問答，核心圍繞仁德、禮制、修身與為政之道。本館藏採逐章／逐篇獨立頁呈現，將古籍原文、導讀、詞解背景與延伸導覽清楚分區，方便靜心閱讀與查閱。</description>
   </item>
   <item>
@@ -108,7 +140,7 @@
     <link>https://library.ahpal.com/classical/lunyu/chapter-03.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/classical/lunyu/chapter-03.html</guid>
     <category>古典文學・公版典籍</category>
-    <pubDate>Thu, 03 Dec 2026 11:47:39 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:53:25 +0000</pubDate>
     <description>《論語》記錄孔子與弟子的言行問答，核心圍繞仁德、禮制、修身與為政之道。本館藏採逐章／逐篇獨立頁呈現，將古籍原文、導讀、詞解背景與延伸導覽清楚分區，方便靜心閱讀與查閱。</description>
   </item>
   <item>
@@ -116,7 +148,7 @@
     <link>https://library.ahpal.com/classical/lunyu/chapter-02.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/classical/lunyu/chapter-02.html</guid>
     <category>古典文學・公版典籍</category>
-    <pubDate>Thu, 03 Dec 2026 11:47:39 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:53:25 +0000</pubDate>
     <description>《論語》記錄孔子與弟子的言行問答，核心圍繞仁德、禮制、修身與為政之道。本館藏採逐章／逐篇獨立頁呈現，將古籍原文、導讀、詞解背景與延伸導覽清楚分區，方便靜心閱讀與查閱。</description>
   </item>
   <item>
@@ -124,32 +156,16 @@
     <link>https://library.ahpal.com/classical/lunyu/chapter-01.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/classical/lunyu/chapter-01.html</guid>
     <category>古典文學・公版典籍</category>
-    <pubDate>Thu, 03 Dec 2026 11:47:39 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:53:25 +0000</pubDate>
     <description>《論語》記錄孔子與弟子的言行問答，核心圍繞仁德、禮制、修身與為政之道。本館藏採逐章／逐篇獨立頁呈現，將古籍原文、導讀、詞解背景與延伸導覽清楚分區，方便靜心閱讀與查閱。</description>
-  </item>
-  <item>
-    <title>站長策略第 2 課：全網域 RSS 燈塔訊號網與自動化巡檢管線 | 雅寶圖書館</title>
-    <link>https://library.ahpal.com/strategy/lesson-2.html</link>
-    <guid isPermaLink="true">https://library.ahpal.com/strategy/lesson-2.html</guid>
-    <category>站長策略與燈塔藍圖</category>
-    <pubDate>Thu, 03 Dec 2026 11:43:38 +0000</pubDate>
-    <description>解析如何透過 GitHub Actions、Python XML 產生器與 ElementTree 語法驗證關卡，建立跨子網域標準 RSS 2.0 訊號源與自動化巡檢機制。</description>
   </item>
   <item>
     <title>站長策略第 1 課：多子網域知識架構、Canonical 邊界與凍結發布紀律 | 雅寶圖書館</title>
     <link>https://library.ahpal.com/strategy/lesson-1.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/strategy/lesson-1.html</guid>
     <category>站長策略與燈塔藍圖</category>
-    <pubDate>Thu, 03 Dec 2026 11:43:38 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:53:20 +0000</pubDate>
     <description>以雅寶社區與頂客論壇全子網域實戰為例，拆解主站、圖書館、百科、工具箱的定位分工、唯一 Canonical 規則、靜態站生成防呆與先驗收再凍結的發布紀律。</description>
-  </item>
-  <item>
-    <title>站長策略・全網域靜態站維運實務 | 雅寶圖書館</title>
-    <link>https://library.ahpal.com/strategy/index.html</link>
-    <guid isPermaLink="true">https://library.ahpal.com/strategy/index.html</guid>
-    <category>站長策略與燈塔藍圖</category>
-    <pubDate>Thu, 03 Dec 2026 11:43:38 +0000</pubDate>
-    <description>整理雅寶社區與頂客論壇在多子網域架構、Canonical 邊界、先驗收再凍結發布紀律與自動化 RSS 訊號網的實戰方法論。</description>
   </item>
   <item>
     <title>第 5 課：大倉瘦身與忽略規則——.gitignore 與 20,000 檔上限管理實務 | 雅寶圖書館</title>
