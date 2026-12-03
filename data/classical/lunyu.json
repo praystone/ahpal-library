@@ -43,9 +43,67 @@
       ],
       "prev_chapter": null,
       "next_chapter": {
-        "title": "為政第二",
+        "title": "為政第二（精選節錄四則）",
         "url": "https://library.ahpal.com/classical/lunyu/chapter-02.html"
       },
+      "related_links": [
+        {
+          "title": "《論語》書首頁",
+          "url": "https://library.ahpal.com/classical/lunyu/index.html"
+        },
+        {
+          "title": "古典文學館藏首頁",
+          "url": "https://library.ahpal.com/classical/index.html"
+        },
+        {
+          "title": "圖書館總館首頁",
+          "url": "https://library.ahpal.com/index.html"
+        }
+      ]
+    },
+    {
+      "slug": "chapter-02",
+      "chapter_title": "為政第二（精選節錄四則）",
+      "is_excerpt": true,
+      "excerpt_note": "《為政》全篇共二十四章，此頁先收錄開篇與治學代表四則章句，並維持原文、導讀、詞解與導覽四段結構。",
+      "canonical_path": "https://library.ahpal.com/classical/lunyu/chapter-02.html",
+      "original_text": [
+        "子曰：「為政以德，譬如北辰，居其所而眾星共之。」",
+        "子曰：「詩三百，一言以蔽之，曰：『思無邪。』」",
+        "子曰：「吾十有五而志于學，三十而立，四十而不惑，五十而知天命，六十而耳順，七十而從心所欲，不踰矩。」",
+        "子曰：「學而不思則罔，思而不學則殆。」"
+      ],
+      "guide_paragraphs": [
+        "《為政》承接《學而》的個人修身，進一步把視角拉向治理眾人與一生進學的階段。開篇以「北辰居其所而眾星共之」作喻，說明真正的為政之道不在繁苛命令，而在執政者自身的德行感召，讓秩序自然歸心；緊接著用「思無邪」概括《詩經》三百篇，點出無論政治或文教，核心都落在人心純正、不偏不邪。",
+        "後半選入的「吾十有五而志于學」與「學而不思則罔」，把目光轉回個人一生的自我修煉：前者勾勒從立志、站穩腳步、破除疑惑，到知命、耳順、不踰矩的漸進歷程；後者提醒學習不能只靠死記或空想，必須把博學與深思並用，才不會迷惘或陷入危殆。"
+      ],
+      "glossary": [
+        {
+          "term": "北辰（běi chén）",
+          "meaning": "北極星。古人觀測天象時，認為北極星位置恆定，群星環繞其運行。"
+        },
+        {
+          "term": "共（gǒng）",
+          "meaning": "通「拱」，環繞、向著。"
+        },
+        {
+          "term": "思無邪（sī wú xié）",
+          "meaning": "語出《詩經・魯頌・駧》，原為感嘆詞，孔子借來概括《詩經》思想純正無邪。"
+        },
+        {
+          "term": "不踰矩（bù yú jǔ）",
+          "meaning": "不超越法度與規矩。踰，越過；矩，畫方形的工具，引申為法度。"
+        },
+        {
+          "term": "罔（wǎng）與殆（dài）",
+          "meaning": "罔，迷惘無所得；殆，疲困疑惑、危險不安。"
+        }
+      ],
+      "prev_chapter": {
+        "title": "學而第一（精選節錄前三則）",
+        "url": "https://library.ahpal.com/classical/lunyu/chapter-01.html"
+      },
+      "next_chapter": null,
       "related_links": [
         {
           "title": "《論語》書首頁",

@@ -632,6 +632,33 @@ _CLASSICAL_FORBIDDEN_RE = [
     re.compile(r"(?:思考過程|草稿|大綱|字數規劃)\s*[:：]"),
 ]
 
+_CLASSICAL_STYLE = (
+    "<style>\n"
+    "body{margin:0;background:#f7f5ef;color:#1f2937;font-family:\"Noto Serif TC\",Georgia,\"Microsoft JhengHei\",serif;line-height:1.9}\n"
+    "header{background:#0f3d5e;padding:12px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}\n"
+    "header a{color:#f8fafc;text-decoration:none;font-size:0.95rem;font-weight:600;padding:2px 6px;border-radius:4px}\n"
+    "header a:hover{background:rgba(255,255,255,0.14)}\n"
+    ".lib-main{max-width:860px;margin:24px auto 48px;padding:0 20px}\n"
+    ".lib-breadcrumb{background:#eef2f6;border:1px solid #d8e1ea;border-radius:8px;padding:8px 14px;font-size:0.9rem;color:#334155;margin-bottom:18px}\n"
+    ".lib-breadcrumb a{color:#0f3d5e;text-decoration:none;font-weight:600}\n"
+    ".lib-breadcrumb a:hover{text-decoration:underline}\n"
+    "h1{margin:0 0 8px;font-size:1.85rem;line-height:1.35;color:#0f3d5e}\n"
+    ".lib-meta{margin:0 0 14px;color:#475569;font-size:0.94rem}\n"
+    ".lib-excerpt-note{background:#fffbeb;border-left:4px solid #d97706;border-radius:6px;padding:10px 14px;color:#78350f;font-size:0.94rem;margin:12px 0 20px}\n"
+    "section{background:#ffffff;border:1px solid #e5e7eb;border-left:4px solid #0f3d5e;border-radius:10px;padding:18px 22px;margin:18px 0;box-shadow:0 1px 3px rgba(15,23,42,0.04)}\n"
+    "section h2{margin:0 0 12px;font-size:1.25rem;color:#0f3d5e;border-bottom:1px solid #f1f5f9;padding-bottom:6px}\n"
+    ".classical-orig{background:#faf8f2;border-left:3px solid #b45309;padding:10px 14px;margin:10px 0;border-radius:0 6px 6px 0;font-size:1.12rem;font-weight:600;color:#111827}\n"
+    "#sec-glossary ul,#sec-related ul,#sec-chapters ul,#sec-books ul,#sec-back-nav ul,#sec-coll-back ul{margin:8px 0 0;padding-left:20px}\n"
+    "#sec-glossary li,#sec-related li,#sec-chapters li,#sec-books li{margin:6px 0}\n"
+    ".nav-next{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:10px 0 14px;padding:10px 12px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0}\n"
+    ".nav-next a{color:#0f3d5e;font-weight:600;text-decoration:none}\n"
+    ".nav-next a:hover{text-decoration:underline}\n"
+    "footer{background:#f1f5f9;border-top:1px solid #cbd5e1;padding:20px;text-align:center;color:#475569;font-size:0.9rem}\n"
+    "footer a{color:#0f3d5e;text-decoration:none;margin:0 10px;font-weight:600}\n"
+    "footer a:hover{text-decoration:underline}\n"
+    "</style>"
+)
+
 
 def _validate_classical_page(page_html: str, original_html: str) -> None:
     if "</html>" not in page_html.lower():
@@ -746,7 +773,7 @@ def _render_classical_chapter_html(book: dict, chap: dict) -> str:
         "</main>",
     ])
 
-    nav_block = NAV if "NAV" in globals() else '<nav><a href="https://library.ahpal.com/">圖書館首頁</a></nav>'
+    nav_block = NAV if "NAV" in globals() else '<header><a href="https://library.ahpal.com/">圖書館首頁</a></header>'
     footer_block = FOOTER if "FOOTER" in globals() else '<footer>© 2026 雅寶社區 · 頂客論壇</footer>'
 
     page_html = (
@@ -756,7 +783,7 @@ def _render_classical_chapter_html(book: dict, chap: dict) -> str:
         f'<title>《{title_esc}》・{chap_title_esc} | 雅寶圖書館</title>\n'
         f'<meta name="description" content="{summary_esc}">\n'
         f'<link rel="canonical" href="{canonical_url}">\n'
-        '<style>body{font-family:Georgia,"Microsoft JhengHei",sans-serif;line-height:1.9;max-width:860px;margin:0 auto;padding:16px 20px;background:#fdfcf8;color:#1f2937}h1,h2{color:#0f3d5e}.classical-orig{font-size:1.12rem;font-weight:600}.lib-breadcrumb,.lib-meta,.lib-excerpt-note{color:#4b5563;font-size:0.92rem}.nav-next{margin:14px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style>\n'
+        f'{_CLASSICAL_STYLE}\n'
         '</head>\n<body>\n'
         f'{nav_block}\n{body_inner}\n{footer_block}\n</body>\n</html>\n'
     )
@@ -766,7 +793,6 @@ def _render_classical_chapter_html(book: dict, chap: dict) -> str:
 
     _validate_classical_page(page_html, orig_section)
     return page_html
-
 
 
 def _render_classical_book_index_html(book: dict) -> str:
@@ -804,7 +830,7 @@ def _render_classical_book_index_html(book: dict) -> str:
         '</main>',
     ])
 
-    nav_block = NAV if "NAV" in globals() else '<nav><a href="https://library.ahpal.com/">圖書館首頁</a></nav>'
+    nav_block = NAV if "NAV" in globals() else '<header><a href="https://library.ahpal.com/">圖書館首頁</a></header>'
     footer_block = FOOTER if "FOOTER" in globals() else '<footer>© 2026 雅寶社區 · 頂客論壇</footer>'
 
     page_html = (
@@ -814,7 +840,7 @@ def _render_classical_book_index_html(book: dict) -> str:
         f'<title>《{title_esc}》書首頁 | 雅寶圖書館</title>\n'
         f'<meta name="description" content="{summary_esc}">\n'
         f'<link rel="canonical" href="{canonical_url}">\n'
-        '<style>body{font-family:Georgia,"Microsoft JhengHei",sans-serif;line-height:1.9;max-width:860px;margin:0 auto;padding:16px 20px;background:#fdfcf8;color:#1f2937}h1,h2{color:#0f3d5e}.lib-breadcrumb,.lib-meta{color:#4b5563;font-size:0.92rem}</style>\n'
+        f'{_CLASSICAL_STYLE}\n'
         '</head>\n<body>\n'
         f'{nav_block}\n{body_inner}\n{footer_block}\n</body>\n</html>\n'
     )
@@ -862,7 +888,7 @@ def _render_classical_collection_html(books: list[dict]) -> str:
         '</main>',
     ])
 
-    nav_block = NAV if "NAV" in globals() else '<nav><a href="https://library.ahpal.com/">圖書館首頁</a></nav>'
+    nav_block = NAV if "NAV" in globals() else '<header><a href="https://library.ahpal.com/">圖書館首頁</a></header>'
     footer_block = FOOTER if "FOOTER" in globals() else '<footer>© 2026 雅寶社區 · 頂客論壇</footer>'
 
     page_html = (
@@ -872,7 +898,7 @@ def _render_classical_collection_html(books: list[dict]) -> str:
         f'<title>{coll_title} | 雅寶圖書館</title>\n'
         f'<meta name="description" content="{_html.escape(summary_text)}">\n'
         f'<link rel="canonical" href="{canonical_url}">\n'
-        '<style>body{font-family:Georgia,"Microsoft JhengHei",sans-serif;line-height:1.9;max-width:860px;margin:0 auto;padding:16px 20px;background:#fdfcf8;color:#1f2937}h1,h2{color:#0f3d5e}.lib-breadcrumb,.lib-meta{color:#4b5563;font-size:0.92rem}</style>\n'
+        f'{_CLASSICAL_STYLE}\n'
         '</head>\n<body>\n'
         f'{nav_block}\n{body_inner}\n{footer_block}\n</body>\n</html>\n'
     )
@@ -906,6 +932,7 @@ def _run_classical_series(slug_filter: str = "", limit: int = 0) -> int:
         out_file.write_text(html_out, encoding="utf-8")
         print(f"[CLASSICAL OK] {out_file} ({out_file.stat().st_size} bytes)")
         written += 1
+
     book_idx_file = out_dir / "index.html"
     book_idx_file.write_text(_render_classical_book_index_html(book), encoding="utf-8")
     print(f"[CLASSICAL BOOK IDX OK] {book_idx_file} ({book_idx_file.stat().st_size} bytes)")
