@@ -4,20 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>雅寶圖書館 · 深度教學 | ahpal.com</title>
-<meta name="description" content="雅寶圖書館（library.ahpal.com）：一個主題一本書的長篇技術與站長實戰深度教學。">
+<meta name="description" content="雅寶圖書館（library.ahpal.com）：一個主題一本書的長篇技術、家常食譜、古典典籍與站長實戰深度教學。">
 <link rel="canonical" href="https://library.ahpal.com/">
 <style>
 body{font-family:system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;margin:0;line-height:1.9;color:#1f2937;background:#fff}
-header{background:#005A9C;padding:14px 20px}
-header a{color:#fff;text-decoration:none;margin-right:18px;font-weight:600}
+header{background:#005A9C;padding:14px 20px;display:flex;flex-wrap:wrap;gap:14px}
+header a{color:#fff;text-decoration:none;font-weight:600}
+header a:hover{text-decoration:underline}
 .wrap{max-width:880px;margin:0 auto;padding:28px 20px 44px}
-h1{font-size:32px;margin-bottom:8px}
-.badge{display:inline-block;background:#EFF6FF;color:#005A9C;border:1px solid #BFDBFE;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:600;margin-bottom:16px}
-.card{border:1px solid #e5e7eb;border-left:5px solid #FF8A00;border-radius:12px;padding:18px 22px;margin:18px 0}
-.card h2{margin:0 0 8px;font-size:21px}
-.card a{color:#005A9C;font-weight:600}
+h1{font-size:32px;margin:0 0 8px;color:#0f172a}
+.lead{margin:0 0 12px;color:#334155}
+.badge{display:inline-block;background:#EFF6FF;color:#005A9C;border:1px solid #BFDBFE;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:600;margin-bottom:18px}
+.card{border:1px solid #e5e7eb;border-left:5px solid #FF8A00;border-radius:12px;padding:18px 22px;margin:18px 0;background:#fff}
+.card h2{margin:0 0 8px;font-size:20px;color:#0f172a}
+.card p{margin:6px 0}
+.card a{color:#005A9C;font-weight:600;text-decoration:none}
+.card a:hover{text-decoration:underline}
 .rules{background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:18px 22px;margin-top:28px}
+.rules h2{margin:0 0 10px;font-size:19px;color:#0f172a}
+.rules ul{margin:8px 0 0;padding-left:20px}
+.rules li{margin:6px 0}
 footer{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-size:14px;color:#64748b}
+footer a{color:#005A9C;text-decoration:none;margin:0 10px;font-weight:600}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348"
      crossorigin="anonymous"></script>
@@ -28,31 +36,36 @@ footer{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-siz
 </header>
 <main class="wrap">
 <h1>雅寶圖書館</h1>
-<p>深度教學，一個主題一本書。不是詞條，不是快訊，是寫深、能照著做的長篇教學。</p>
-<div class="badge">容量獨立 · library.ahpal.com 獨立 Pages 專案 · 已上線 11 / 15 課</div>
+<p class="lead">深度教學，一個主題一本書。不是詞條，不是快訊，是寫深、能照著做的長篇教學與實戰手冊。</p>
+<div class="badge">容量獨立 · library.ahpal.com 獨立 Pages 專案 · 技術 11 課・食譜 12 道・策略 6 篇・典籍 11 篇</div>
+
 <section class="card">
 <h2>📘 PowerShell 深度教學（已上線 6 / 6 課）</h2>
 <p>從零到能自己寫產線腳本：觀念 → 實作 → 除錯 → 排程。一個主題一頁，不拆碎檔。</p>
 <p><a href="./powershell/">進入 PowerShell 深度教學 目錄 →</a></p>
-      <article class="card">
-        <h2><a href="https://library.ahpal.com/recipes/index.html">家常食譜 · 電鍋與快手料理（已上線 12 道）</a></h2>
-        <p>收錄電鍋香菇雞湯、三杯杏鮑菇、番茄滑蛋與瓜仔蒸肉餅黃金樣板，標明精準比例、火候時間軸與失敗救援。</p>
-      </article>
-    </section>
+</section>
+
 <section class="card">
 <h2>📗 Git 深度教學（已上線 5 / 5 課）</h2>
 <p>備份、回滾、衝突、Pages 部署，一套靜態站產線版本控制流程走到底。</p>
 <p><a href="./git/">進入 Git 深度教學 目錄 →</a></p>
 </section>
+
 <section class="card">
-<h2>📙 站長策略（已上線 4 / 4 課）</h2>
-<p>主站、工具箱、百科與圖書館怎麼分工，怎麼穩定通過 AdSense 與 GSC 收錄。</p>
+<h2>🍳 家常食譜 · 電鍋與快手料理（已上線 12 道）</h2>
+<p>收錄電鍋香菇蒜頭雞湯、三杯杏鮑菇、番茄滑蛋與瓜仔蒸肉餅等實戰食譜，標明比例、火候時間軸、防雷重點與 Shorts 影音示範。</p>
+<p><a href="./recipes/index.html">進入 家常食譜與電鍋料理 目錄 →</a></p>
+</section>
+
+<section class="card">
+<h2>📙 站長策略（已上線 6 篇）</h2>
+<p>涵蓋多子網域分工、RSS 燈塔藍圖、短影音雙向導流、AdSense 合規、SEO 結構化資料與 GSC 維運實務。</p>
 <p><a href="./strategy/">進入 站長策略 目錄 →</a></p>
 </section>
 
 <section class="card">
 <h2>📜 古典文學 · 公版典籍（論語 3 章・唐詩 4 篇・史記 4 篇）</h2>
-<p>《論語》前三章、《唐詩三百首》四篇與《史記》四篇黃金樣板已建置，原文與導讀切開，供後續批量產線參照。</p>
+<p>《論語》前三章、《唐詩三百首》四篇與《史記》四篇已建置，原文與導讀切開，先驗收再凍結。</p>
 <p><a href="./classical/">進入 古典文學 · 公版典籍 目錄 →</a></p>
 </section>
 
