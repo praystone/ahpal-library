@@ -17,3 +17,10 @@ Get-ChildItem -LiteralPath $NgDir -Filter "*.ng.txt" | Sort-Object Name | ForEac
     Write-Host "  $reason" -ForegroundColor Yellow
     Write-Host "  摘要: $bodyPreview"
 }
+
+----------------------------------
+Set-Location -LiteralPath "C:\Users\User"
+
+Get-ChildItem -Recurse -File -Include *.html,*.md,*.ps1,*.py,*.json,*.toml,*.yaml,*.yml |
+    Select-String -Pattern "柯俊宏" 
+    Select-Object Path, LineNumber, Line
