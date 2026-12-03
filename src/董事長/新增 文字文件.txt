@@ -1,0 +1,19 @@
+$ErrorActionPreference = "Stop"
+$NgDir = "C:\Users\User\ahpal-static-backup-20261203\ng-raw\20261204_013410"
+
+if (-not (Test-Path -LiteralPath $NgDir)) {
+    Write-Host "找不到目錄：$NgDir" -ForegroundColor Red
+    exit 1
+}
+
+Get-ChildItem -LiteralPath $NgDir -Filter "*.ng.txt" | Sort-Object Name | ForEach-Object {
+    $lines = Get-Content -LiteralPath $_.FullName -Encoding UTF8
+    $reason = ($lines | Select-Object -First 1)
+    $bodyPreview = ($lines | Select-Object -Skip 1 | Where-Object { $_.Trim() -ne "" } | Select-Object -First 4) -join " | "
+    if ($bodyPreview.Length -gt 140) {
+        $bodyPreview = $bodyPreview.Substring(0, 140) + "..."
+    }
+    Write-Host "=== $($_.Name) ($($_.Length) bytes) ===" -ForegroundColor Cyan
+    Write-Host "  $reason" -ForegroundColor Yellow
+    Write-Host "  摘要: $bodyPreview"
+}
