@@ -68,6 +68,46 @@ def main():
                     )
                 )
 
+    # === CLASSICAL_SITEMAP_HOOK ===
+    classical_dir = PROJECT_ROOT / "classical"
+    classical_index = classical_dir / "index.html"
+    if classical_index.exists() and classical_index.stat().st_size > 0:
+        nodes.append(
+            make_url_node(f"{BASE_URL}/classical/index.html", fmt_lastmod(classical_index), "daily", "0.8")
+        )
+
+    classical_data_dir = PROJECT_ROOT / "data" / "classical"
+    if classical_data_dir.exists():
+        for json_file in sorted(classical_data_dir.glob("*.json")):
+            book = json.loads(json_file.read_text(encoding="utf-8-sig"))
+            book_slug = book.get("book_slug", json_file.stem)
+            book_dir = classical_dir / book_slug
+            book_index = book_dir / "index.html"
+            if book_index.exists() and book_index.stat().st_size > 0:
+                nodes.append(
+                    make_url_node(
+                        f"{BASE_URL}/classical/{book_slug}/index.html",
+                        fmt_lastmod(book_index),
+                        "daily",
+                        "0.8",
+                    )
+                )
+            for chap in book.get("chapters", []):
+                c_slug = chap.get("slug", "")
+                if not c_slug:
+                    continue
+                chap_file = book_dir / f"{c_slug}.html"
+                if chap_file.exists() and chap_file.stat().st_size > 0:
+                    loc = chap.get("canonical_path") or f"{BASE_URL}/classical/{book_slug}/{c_slug}.html"
+                    nodes.append(
+                        make_url_node(
+                            loc,
+                            fmt_lastmod(chap_file),
+                            "weekly",
+                            "0.7",
+                        )
+                    )
+
     xml_content = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

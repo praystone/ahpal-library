@@ -1,0 +1,18 @@
+# 明確放行 AdSense 與 Google 搜尋爬蟲
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+# 通用規則與保護目錄
+User-agent: *
+Allow: /
+Disallow: /logs/
+Disallow: /backups/
+Disallow: /data/
+Disallow: /src/
+Disallow: /scripts/
+
+Sitemap: https://library.ahpal.com/sitemap.xml
+

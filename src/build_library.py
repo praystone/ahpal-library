@@ -620,7 +620,330 @@ def build_one(client, series_key: str, series: dict, topic: dict, force: bool, p
     return True
 
 
+# === CLASSICAL_LIGHTHOUSE_START ===
+import html as _html
+import json as _json
+import sys as _sys
+
+_CLASSICAL_FORBIDDEN_RE = [
+    re.compile(r"\bPara\d+\s*:", re.I),
+    re.compile(r"\bNeed\s+(?:maybe|about|to)\b", re.I),
+    re.compile(r"\bLet's\b", re.I),
+    re.compile(r"(?:思考過程|草稿|大綱|字數規劃)\s*[:：]"),
+]
+
+
+def _validate_classical_page(page_html: str, original_html: str) -> None:
+    if "</html>" not in page_html.lower():
+        raise ValueError("classical 頁面缺少 </html> 結尾")
+    if page_html.count('rel="canonical"') != 1:
+        raise ValueError("classical 頁面 canonical 數量必須為 1")
+    if ("ca-pub-8637791667872348" not in page_html) or ("adsbygoogle.js" not in page_html):
+        raise ValueError("classical 頁面缺少完整 AdSense 腳本設定")
+    plain_orig = re.sub(r"<[^>]+>", " ", original_html)
+    for pat in _CLASSICAL_FORBIDDEN_RE:
+        if pat.search(plain_orig):
+            raise ValueError(f"classical 原文區偵測到疑似規劃／獨白字樣: {pat.pattern}")
+
+
+def _render_classical_chapter_html(book: dict, chap: dict) -> str:
+    title_esc = _html.escape(book.get("title", "論語"))
+    chap_title_esc = _html.escape(chap.get("chapter_title", ""))
+    author_esc = _html.escape(book.get("author_dynasty", ""))
+    source_esc = _html.escape(book.get("source", ""))
+    summary_esc = _html.escape(book.get("summary", ""))
+    version_esc = _html.escape(book.get("version_note", ""))
+    book_slug = book.get("book_slug", "lunyu")
+    chap_slug = chap.get("slug", "chapter-01")
+    canonical_url = _html.escape(chap.get("canonical_path") or f"https://library.ahpal.com/classical/{book_slug}/{chap_slug}.html")
+
+    excerpt_banner = ""
+    if chap.get("is_excerpt") and chap.get("excerpt_note"):
+        excerpt_banner = f'<p class="lib-excerpt-note"><strong>收錄說明：</strong>{_html.escape(chap["excerpt_note"])}</p>'
+
+    orig_lines = "\n".join(
+        f'  <p class="classical-orig">{_html.escape(line)}</p>'
+        for line in chap.get("original_text", [])
+    )
+    orig_section = (
+        '<section id="sec-original">\n'
+        '  <h2>一、原文</h2>\n'
+        f'{orig_lines}\n'
+        '</section>'
+    )
+
+    guide_lines = "\n".join(
+        f'  <p>{_html.escape(p)}</p>'
+        for p in chap.get("guide_paragraphs", [])
+    )
+    guide_section = (
+        '<section id="sec-guide">\n'
+        '  <h2>二、導讀</h2>\n'
+        f'{guide_lines}\n'
+        '</section>'
+    )
+
+    glossary_items = "\n".join(
+        f'    <li><strong>{_html.escape(item.get("term", ""))}</strong>：{_html.escape(item.get("meaning", ""))}</li>'
+        for item in chap.get("glossary", [])
+    )
+    glossary_section = (
+        '<section id="sec-glossary">\n'
+        '  <h2>三、詞解與背景</h2>\n'
+        '  <ul>\n'
+        f'{glossary_items}\n'
+        '  </ul>\n'
+        '</section>'
+    )
+
+    pager_links = []
+    prev_ch = chap.get("prev_chapter")
+    next_ch = chap.get("next_chapter")
+    if prev_ch and prev_ch.get("url"):
+        pager_links.append(f'<a href="{_html.escape(prev_ch["url"])}">← 上一章：{_html.escape(prev_ch.get("title", ""))}</a>')
+    if next_ch and next_ch.get("url"):
+        pager_links.append(f'<a href="{_html.escape(next_ch["url"])}">下一章：{_html.escape(next_ch.get("title", ""))} →</a>')
+
+    rel_items = "\n".join(
+        f'    <li><a href="{_html.escape(r.get("url", ""))}">{_html.escape(r.get("title", ""))}</a></li>'
+        for r in chap.get("related_links", [])
+    )
+    ext_section = (
+        '<section id="sec-related">\n'
+        '  <h2>四、延伸與導覽</h2>\n'
+        f'  <div class="nav-next">{" ｜ ".join(pager_links)}</div>\n'
+        '  <ul>\n'
+        f'{rel_items}\n'
+        '  </ul>\n'
+        '</section>'
+    )
+
+    edition_section = (
+        '<section id="sec-edition">\n'
+        '  <h2>書目與底本說明</h2>\n'
+        f'  <p><strong>書名：</strong>《{title_esc}》｜<strong>作者與朝代：</strong>{author_esc}｜<strong>出處底本：</strong>{source_esc}</p>\n'
+        f'  <p>{summary_esc}</p>\n'
+        f'  <p>{version_esc}</p>\n'
+        '</section>'
+    )
+
+    breadcrumb = (
+        '<nav class="lib-breadcrumb" aria-label="導覽路徑">'
+        '<a href="https://library.ahpal.com/index.html">總館首頁</a> / '
+        '<a href="https://library.ahpal.com/classical/index.html">古典文學館藏</a> / '
+        f'<a href="https://library.ahpal.com/classical/{_html.escape(book_slug)}/index.html">《{title_esc}》</a> / '
+        f'<span>{chap_title_esc}</span>'
+        '</nav>'
+    )
+
+    body_inner = "\n".join([
+        f'<main class="lib-main">\n  {breadcrumb}\n  <h1>《{title_esc}》・{chap_title_esc}</h1>\n  <p class="lib-meta">{author_esc}｜底本：{source_esc}</p>\n  {excerpt_banner}',
+        orig_section,
+        guide_section,
+        glossary_section,
+        ext_section,
+        edition_section,
+        "</main>",
+    ])
+
+    nav_block = NAV if "NAV" in globals() else '<nav><a href="https://library.ahpal.com/">圖書館首頁</a></nav>'
+    footer_block = FOOTER if "FOOTER" in globals() else '<footer>© 2026 雅寶社區 · 頂客論壇</footer>'
+
+    page_html = (
+        '<!doctype html>\n<html lang="zh-Hant">\n<head>\n'
+        '<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+        f'<title>《{title_esc}》・{chap_title_esc} | 雅寶圖書館</title>\n'
+        f'<meta name="description" content="{summary_esc}">\n'
+        f'<link rel="canonical" href="{canonical_url}">\n'
+        '<style>body{font-family:Georgia,"Microsoft JhengHei",sans-serif;line-height:1.9;max-width:860px;margin:0 auto;padding:16px 20px;background:#fdfcf8;color:#1f2937}h1,h2{color:#0f3d5e}.classical-orig{font-size:1.12rem;font-weight:600}.lib-breadcrumb,.lib-meta,.lib-excerpt-note{color:#4b5563;font-size:0.92rem}.nav-next{margin:14px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style>\n'
+        '</head>\n<body>\n'
+        f'{nav_block}\n{body_inner}\n{footer_block}\n</body>\n</html>\n'
+    )
+
+    if "_inject_adsense_head" in globals():
+        page_html = _inject_adsense_head(page_html)
+
+    _validate_classical_page(page_html, orig_section)
+    return page_html
+
+
+
+def _render_classical_book_index_html(book: dict) -> str:
+    title_esc = _html.escape(book.get("title", "論語"))
+    author_esc = _html.escape(book.get("author_dynasty", ""))
+    source_esc = _html.escape(book.get("source", ""))
+    summary_esc = _html.escape(book.get("summary", ""))
+    version_esc = _html.escape(book.get("version_note", ""))
+    book_slug = book.get("book_slug", "lunyu")
+    canonical_url = _html.escape(f"https://library.ahpal.com/classical/{book_slug}/index.html")
+
+    chap_items = []
+    for chap in book.get("chapters", []):
+        c_slug = _html.escape(chap.get("slug", ""))
+        c_title = _html.escape(chap.get("chapter_title", ""))
+        c_note = _html.escape(chap.get("excerpt_note", ""))
+        note_part = f" — <span>{c_note}</span>" if c_note else ""
+        chap_items.append(f'    <li><a href="https://library.ahpal.com/classical/{_html.escape(book_slug)}/{c_slug}.html">{c_title}</a>{note_part}</li>')
+
+    chap_list_html = "\n".join(chap_items) if chap_items else "    <li>尚無已生成章節</li>"
+
+    breadcrumb = (
+        '<nav class="lib-breadcrumb" aria-label="導覽路徑">'
+        '<a href="https://library.ahpal.com/index.html">總館首頁</a> / '
+        '<a href="https://library.ahpal.com/classical/index.html">古典文學館藏</a> / '
+        f'<span>《{title_esc}》</span>'
+        '</nav>'
+    )
+
+    body_inner = "\n".join([
+        f'<main class="lib-main">\n  {breadcrumb}\n  <h1>《{title_esc}》書目與章節目錄</h1>\n  <p class="lib-meta">{author_esc}｜底本：{source_esc}</p>',
+        f'  <section id="sec-book-intro">\n    <h2>典籍簡介與底本說明</h2>\n    <p>{summary_esc}</p>\n    <p>{version_esc}</p>\n  </section>',
+        f'  <section id="sec-chapters">\n    <h2>目前已收錄章節</h2>\n    <ul>\n{chap_list_html}\n    </ul>\n  </section>',
+        '  <section id="sec-back-nav">\n    <h2>館藏導覽</h2>\n    <ul>\n      <li><a href="https://library.ahpal.com/classical/index.html">返回古典文學館藏首頁</a></li>\n      <li><a href="https://library.ahpal.com/index.html">返回圖書館總館首頁</a></li>\n    </ul>\n  </section>',
+        '</main>',
+    ])
+
+    nav_block = NAV if "NAV" in globals() else '<nav><a href="https://library.ahpal.com/">圖書館首頁</a></nav>'
+    footer_block = FOOTER if "FOOTER" in globals() else '<footer>© 2026 雅寶社區 · 頂客論壇</footer>'
+
+    page_html = (
+        '<!doctype html>\n<html lang="zh-Hant">\n<head>\n'
+        '<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+        f'<title>《{title_esc}》書首頁 | 雅寶圖書館</title>\n'
+        f'<meta name="description" content="{summary_esc}">\n'
+        f'<link rel="canonical" href="{canonical_url}">\n'
+        '<style>body{font-family:Georgia,"Microsoft JhengHei",sans-serif;line-height:1.9;max-width:860px;margin:0 auto;padding:16px 20px;background:#fdfcf8;color:#1f2937}h1,h2{color:#0f3d5e}.lib-breadcrumb,.lib-meta{color:#4b5563;font-size:0.92rem}</style>\n'
+        '</head>\n<body>\n'
+        f'{nav_block}\n{body_inner}\n{footer_block}\n</body>\n</html>\n'
+    )
+
+    if "_inject_adsense_head" in globals():
+        page_html = _inject_adsense_head(page_html)
+
+    _validate_classical_page(page_html, summary_esc)
+    return page_html
+
+
+def _render_classical_collection_html(books: list[dict]) -> str:
+    coll_title = "古典文學・公版典籍"
+    summary_text = "雅寶圖書館第一階段以公版古典文學為錨，採四層目錄與單章四段結構呈現原文、導讀、詞解與導覽，先驗收再凍結。"
+    canonical_url = "https://library.ahpal.com/classical/index.html"
+
+    book_cards = []
+    for b in books:
+        b_slug = _html.escape(b.get("book_slug", "lunyu"))
+        b_title = _html.escape(b.get("title", "論語"))
+        b_author = _html.escape(b.get("author_dynasty", ""))
+        b_sum = _html.escape(b.get("summary", ""))
+        b_ver = _html.escape(b.get("version_note", ""))
+        book_cards.append(
+            f'    <li>'
+            f'<a href="https://library.ahpal.com/classical/{b_slug}/index.html"><strong>《{b_title}》</strong></a>'
+            f'（{b_author}）— {b_sum} <em>{b_ver}</em>'
+            f'</li>'
+        )
+
+    books_html = "\n".join(book_cards) if book_cards else "    <li>尚無收錄書目</li>"
+
+    breadcrumb = (
+        '<nav class="lib-breadcrumb" aria-label="導覽路徑">'
+        '<a href="https://library.ahpal.com/index.html">總館首頁</a> / '
+        f'<span>{coll_title}</span>'
+        '</nav>'
+    )
+
+    body_inner = "\n".join([
+        f'<main class="lib-main">\n  {breadcrumb}\n  <h1>{coll_title}</h1>\n  <p class="lib-meta">公版典籍先行・四層目錄規範</p>',
+        f'  <section id="sec-coll-intro">\n    <h2>館藏定位與閱讀規範</h2>\n    <p>{_html.escape(summary_text)}</p>\n  </section>',
+        f'  <section id="sec-books">\n    <h2>已建置書目</h2>\n    <ul>\n{books_html}\n    </ul>\n  </section>',
+        '  <section id="sec-coll-back">\n    <h2>總館導覽</h2>\n    <ul>\n      <li><a href="https://library.ahpal.com/index.html">返回圖書館總館首頁</a></li>\n    </ul>\n  </section>',
+        '</main>',
+    ])
+
+    nav_block = NAV if "NAV" in globals() else '<nav><a href="https://library.ahpal.com/">圖書館首頁</a></nav>'
+    footer_block = FOOTER if "FOOTER" in globals() else '<footer>© 2026 雅寶社區 · 頂客論壇</footer>'
+
+    page_html = (
+        '<!doctype html>\n<html lang="zh-Hant">\n<head>\n'
+        '<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+        f'<title>{coll_title} | 雅寶圖書館</title>\n'
+        f'<meta name="description" content="{_html.escape(summary_text)}">\n'
+        f'<link rel="canonical" href="{canonical_url}">\n'
+        '<style>body{font-family:Georgia,"Microsoft JhengHei",sans-serif;line-height:1.9;max-width:860px;margin:0 auto;padding:16px 20px;background:#fdfcf8;color:#1f2937}h1,h2{color:#0f3d5e}.lib-breadcrumb,.lib-meta{color:#4b5563;font-size:0.92rem}</style>\n'
+        '</head>\n<body>\n'
+        f'{nav_block}\n{body_inner}\n{footer_block}\n</body>\n</html>\n'
+    )
+
+    if "_inject_adsense_head" in globals():
+        page_html = _inject_adsense_head(page_html)
+
+    _validate_classical_page(page_html, summary_text)
+    return page_html
+
+
+def _run_classical_series(slug_filter: str = "", limit: int = 0) -> int:
+    data_file = Path(__file__).resolve().parent.parent / "data" / "classical" / "lunyu.json"
+    if not data_file.exists():
+        raise FileNotFoundError(f"找不到古典館藏資料檔: {data_file}")
+    book = _json.loads(data_file.read_text(encoding="utf-8"))
+    chapters = book.get("chapters", [])
+    if slug_filter:
+        chapters = [c for c in chapters if c.get("slug") == slug_filter]
+    if limit and limit > 0:
+        chapters = chapters[:limit]
+    if not chapters:
+        raise ValueError("沒有符合條件的 classical 章節可生成")
+
+    written = 0
+    out_dir = Path(__file__).resolve().parent.parent / "classical" / book.get("book_slug", "lunyu")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for chap in chapters:
+        out_file = out_dir / f"{chap['slug']}.html"
+        html_out = _render_classical_chapter_html(book, chap)
+        out_file.write_text(html_out, encoding="utf-8")
+        print(f"[CLASSICAL OK] {out_file} ({out_file.stat().st_size} bytes)")
+        written += 1
+    book_idx_file = out_dir / "index.html"
+    book_idx_file.write_text(_render_classical_book_index_html(book), encoding="utf-8")
+    print(f"[CLASSICAL BOOK IDX OK] {book_idx_file} ({book_idx_file.stat().st_size} bytes)")
+
+    coll_dir = Path(__file__).resolve().parent.parent / "classical"
+    coll_dir.mkdir(parents=True, exist_ok=True)
+    coll_idx_file = coll_dir / "index.html"
+    coll_idx_file.write_text(_render_classical_collection_html([book]), encoding="utf-8")
+    print(f"[CLASSICAL COLL IDX OK] {coll_idx_file} ({coll_idx_file.stat().st_size} bytes)")
+
+    return written
+
+
+def _maybe_handle_classical_cli() -> bool:
+    argv = _sys.argv[1:]
+    if "--series" not in argv:
+        return False
+    idx = argv.index("--series")
+    if idx + 1 >= len(argv) or argv[idx + 1] != "classical":
+        return False
+    slug_val = ""
+    limit_val = 0
+    if "--slug" in argv:
+        s_idx = argv.index("--slug")
+        if s_idx + 1 < len(argv):
+            slug_val = argv[s_idx + 1]
+    if "--limit" in argv:
+        l_idx = argv.index("--limit")
+        if l_idx + 1 < len(argv):
+            limit_val = int(argv[l_idx + 1])
+    _run_classical_series(slug_filter=slug_val, limit=limit_val)
+    return True
+
+# === CLASSICAL_LIGHTHOUSE_END ===
+
 def main():
+    if _maybe_handle_classical_cli():
+        return
     ap = argparse.ArgumentParser()
     ap.add_argument("--series", default=None)
     ap.add_argument("--slug", default=None)
@@ -665,3 +988,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
