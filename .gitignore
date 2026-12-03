@@ -179,3 +179,6 @@ META-gab-垃圾桶/
 *.bak_adsense
 __pycache__/
 1111*
+
+recipes/*.mp4
+recipes/image_20261203_*.jpg
