@@ -911,36 +911,45 @@ def _render_classical_collection_html(books: list[dict]) -> str:
 
 
 def _run_classical_series(slug_filter: str = "", limit: int = 0) -> int:
-    data_file = Path(__file__).resolve().parent.parent / "data" / "classical" / "lunyu.json"
-    if not data_file.exists():
-        raise FileNotFoundError(f"找不到古典館藏資料檔: {data_file}")
-    book = _json.loads(data_file.read_text(encoding="utf-8"))
-    chapters = book.get("chapters", [])
-    if slug_filter:
-        chapters = [c for c in chapters if c.get("slug") == slug_filter]
-    if limit and limit > 0:
-        chapters = chapters[:limit]
-    if not chapters:
-        raise ValueError("沒有符合條件的 classical 章節可生成")
+    data_dir = Path(__file__).resolve().parent.parent / "data" / "classical"
+    json_files = sorted(data_dir.glob("*.json"))
+    if not json_files:
+        raise FileNotFoundError(f"找不到古典館藏資料檔於: {data_dir}")
+
+    all_books = []
+    for jf in json_files:
+        all_books.append(_json.loads(jf.read_text(encoding="utf-8-sig")))
 
     written = 0
-    out_dir = Path(__file__).resolve().parent.parent / "classical" / book.get("book_slug", "lunyu")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for chap in chapters:
-        out_file = out_dir / f"{chap['slug']}.html"
-        html_out = _render_classical_chapter_html(book, chap)
-        out_file.write_text(html_out, encoding="utf-8")
-        print(f"[CLASSICAL OK] {out_file} ({out_file.stat().st_size} bytes)")
-        written += 1
+    for book in all_books:
+        chapters = book.get("chapters", [])
+        if slug_filter:
+            chapters = [c for c in chapters if c.get("slug") == slug_filter]
+        if limit and limit > 0:
+            chapters = chapters[:limit]
+        if not chapters:
+            continue
 
-    book_idx_file = out_dir / "index.html"
-    book_idx_file.write_text(_render_classical_book_index_html(book), encoding="utf-8")
-    print(f"[CLASSICAL BOOK IDX OK] {book_idx_file} ({book_idx_file.stat().st_size} bytes)")
+        out_dir = Path(__file__).resolve().parent.parent / "classical" / book.get("book_slug", "lunyu")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for chap in chapters:
+            out_file = out_dir / f"{chap['slug']}.html"
+            html_out = _render_classical_chapter_html(book, chap)
+            out_file.write_text(html_out, encoding="utf-8")
+            print(f"[CLASSICAL OK] {out_file} ({out_file.stat().st_size} bytes)")
+            written += 1
+
+        book_idx_file = out_dir / "index.html"
+        book_idx_file.write_text(_render_classical_book_index_html(book), encoding="utf-8")
+        print(f"[CLASSICAL BOOK IDX OK] {book_idx_file} ({book_idx_file.stat().st_size} bytes)")
+
+    if written == 0:
+        raise ValueError("沒有符合條件的 classical 章節可生成")
 
     coll_dir = Path(__file__).resolve().parent.parent / "classical"
     coll_dir.mkdir(parents=True, exist_ok=True)
     coll_idx_file = coll_dir / "index.html"
-    coll_idx_file.write_text(_render_classical_collection_html([book]), encoding="utf-8")
+    coll_idx_file.write_text(_render_classical_collection_html(all_books), encoding="utf-8")
     print(f"[CLASSICAL COLL IDX OK] {coll_idx_file} ({coll_idx_file.stat().st_size} bytes)")
 
     return written
