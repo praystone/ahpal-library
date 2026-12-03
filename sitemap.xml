@@ -121,6 +121,24 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://library.ahpal.com/classical/shiji/index.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://library.ahpal.com/classical/shiji/chapter-01.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://library.ahpal.com/classical/shiji/chapter-02.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://library.ahpal.com/classical/tangshi/index.html</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>daily</changefreq>
