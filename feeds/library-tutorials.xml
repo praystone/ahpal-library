@@ -5,70 +5,14 @@
   <link>https://library.ahpal.com/feeds/library-tutorials.xml</link>
   <description>PowerShell 7.7 與 Git 靜態站產線深度教學更新訊號。</description>
   <language>zh-Hant</language>
-  <lastBuildDate>Thu, 03 Dec 2026 11:39:25 +0000</lastBuildDate>
+  <lastBuildDate>Thu, 03 Dec 2026 11:42:01 +0000</lastBuildDate>
   <atom:link href="https://library.ahpal.com/feeds/library-tutorials.xml" rel="self" type="application/rss+xml" />
-  <item>
-    <title>第 5 課：大倉瘦身與忽略規則——.gitignore 與 20,000 檔上限管理實務 | 雅寶圖書館</title>
-    <link>https://library.ahpal.com/git/lesson-5.html</link>
-    <guid isPermaLink="true">https://library.ahpal.com/git/lesson-5.html</guid>
-    <category>Git 深度教學</category>
-    <pubDate>Wed, 02 Dec 2026 16:54:42 +0000</pubDate>
-    <description>第 5 課：大倉瘦身與忽略規則——.gitignore 與 20,000 檔上限管理實務：把備份檔、快取檔、測試輸出全推進 Git，導致 repo 肥大、推送變慢甚至逼近 Pages 檔案上限。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。</description>
-  </item>
-  <item>
-    <title>第 4 課：Cloudflare Pages 部署全流程——為什麼 git push 成功了網站卻沒更新 | 雅寶圖書館</title>
-    <link>https://library.ahpal.com/git/lesson-4.html</link>
-    <guid isPermaLink="true">https://library.ahpal.com/git/lesson-4.html</guid>
-    <category>Git 深度教學</category>
-    <pubDate>Wed, 02 Dec 2026 16:54:42 +0000</pubDate>
-    <description>第 4 課：Cloudflare Pages 部署全流程——為什麼 git push 成功了網站卻沒更新：終端機顯示 git push 成功，但開網頁還是舊版、或 Cloudflare Pages 亮紅燈卻找不到原因。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。</description>
-  </item>
-  <item>
-    <title>第 3 課：衝突拆解實戰——看懂衝突標記與自動化產線的防衝突守則 | 雅寶圖書館</title>
-    <link>https://library.ahpal.com/git/lesson-3.html</link>
-    <guid isPermaLink="true">https://library.ahpal.com/git/lesson-3.html</guid>
-    <category>Git 深度教學</category>
-    <pubDate>Wed, 02 Dec 2026 16:54:42 +0000</pubDate>
-    <description>第 3 課：衝突拆解實戰——看懂衝突標記與自動化產線的防衝突守則：一執行 git pull 或 merge 就跳出 CONFLICT，不知道該留哪邊，直接暴力覆蓋導致程式碼倒退。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。</description>
-  </item>
-  <item>
-    <title>Git 深度教學 | 雅寶圖書館</title>
-    <link>https://library.ahpal.com/git/</link>
-    <guid isPermaLink="true">https://library.ahpal.com/git/</guid>
-    <category>Git 深度教學</category>
-    <pubDate>Wed, 02 Dec 2026 16:54:42 +0000</pubDate>
-    <description>Git 深度教學：備份、回滾、衝突、Pages 部署，一套靜態站產線版本控制流程走到底。</description>
-  </item>
-  <item>
-    <title>第 2 課：回滾救命指南——reset、revert、restore 的差別，弄錯一次就救不回來 | 雅寶圖書館</title>
-    <link>https://library.ahpal.com/git/lesson-2.html</link>
-    <guid isPermaLink="true">https://library.ahpal.com/git/lesson-2.html</guid>
-    <category>Git 深度教學</category>
-    <pubDate>Tue, 01 Dec 2026 18:18:53 +0000</pubDate>
-    <description>第 2 課：回滾救命指南——reset、revert、restore 的差別，弄錯一次就救不回來：推錯檔案或改壞產線腳本想退回上一版，結果誤下 git reset --hard 把未存檔心血全砍光。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。</description>
-  </item>
-  <item>
-    <title>第 1 課：Git 不是資料夾複製——commit、branch、merge 的真正運作方式 | 雅寶圖書館</title>
-    <link>https://library.ahpal.com/git/lesson-1.html</link>
-    <guid isPermaLink="true">https://library.ahpal.com/git/lesson-1.html</guid>
-    <category>Git 深度教學</category>
-    <pubDate>Tue, 01 Dec 2026 18:07:30 +0000</pubDate>
-    <description>第 1 課：Git 不是資料夾複製——commit、branch、merge 的真正運作方式：把 Git 當成手動備份存檔，結果分支開到迷路、每次合併都解衝突解到想重抓整個 repo。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。</description>
-  </item>
-  <item>
-    <title>PowerShell 深度教學 | 雅寶圖書館</title>
-    <link>https://library.ahpal.com/powershell/</link>
-    <guid isPermaLink="true">https://library.ahpal.com/powershell/</guid>
-    <category>PowerShell 深度教學</category>
-    <pubDate>Tue, 01 Dec 2026 17:58:11 +0000</pubDate>
-    <description>PowerShell 深度教學：從零到能自己寫產線腳本：觀念 → 實作 → 除錯 → 排程。一個主題一頁，不拆碎檔。</description>
-  </item>
   <item>
     <title>第 6 課：模組與函式——為什麼腳本越寫越長，該怎麼拆成可維護的產線工具 | 雅寶圖書館</title>
     <link>https://library.ahpal.com/powershell/lesson-6.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/powershell/lesson-6.html</guid>
     <category>PowerShell 深度教學</category>
-    <pubDate>Tue, 01 Dec 2026 17:58:09 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:41:59 +0000</pubDate>
     <description>第 6 課：模組與函式——為什麼腳本越寫越長，該怎麼拆成可維護的產線工具：一支腳本寫超過 1500 行，改一個共用功能就要全檔搜尋替換，一改就連環爆。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。</description>
   </item>
   <item>
@@ -76,7 +20,7 @@
     <link>https://library.ahpal.com/powershell/lesson-5.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/powershell/lesson-5.html</guid>
     <category>PowerShell 深度教學</category>
-    <pubDate>Tue, 01 Dec 2026 17:43:05 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:41:59 +0000</pubDate>
     <description>第 5 課：字串與跳脫——雙引號、單引號、here-string 的差別，為什麼路徑與 HTML 永遠拼錯：在 PowerShell 裡組 HTML 模板或組路徑時，變數沒展開、反斜線吃掉字元、引號打架報錯。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。</description>
   </item>
   <item>
@@ -84,7 +28,7 @@
     <link>https://library.ahpal.com/powershell/lesson-4.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/powershell/lesson-4.html</guid>
     <category>PowerShell 深度教學</category>
-    <pubDate>Tue, 01 Dec 2026 17:43:05 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:41:59 +0000</pubDate>
     <description>第 4 課：錯誤處理——Try/Catch 與 $ErrorActionPreference 的差別，為什麼腳本炸了卻沒停：腳本跑到一半 API 或讀檔出錯，卻沒有停下來，繼續往下跑並產出一堆半成品或錯誤部署。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。</description>
   </item>
   <item>
@@ -92,7 +36,7 @@
     <link>https://library.ahpal.com/powershell/lesson-3.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/powershell/lesson-3.html</guid>
     <category>PowerShell 深度教學</category>
-    <pubDate>Tue, 01 Dec 2026 17:43:05 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:41:59 +0000</pubDate>
     <description>第 3 課：產線排程與 Log——Register-ScheduledTask 與每日自動執行的正確姿勢：工作排程器設了，但時間到沒跑、跑了沒留 Log、或是前一批還沒跑完又重疊啟動。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。</description>
   </item>
   <item>
@@ -100,7 +44,7 @@
     <link>https://library.ahpal.com/powershell/lesson-2.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/powershell/lesson-2.html</guid>
     <category>PowerShell 深度教學</category>
-    <pubDate>Tue, 01 Dec 2026 17:43:05 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:41:59 +0000</pubDate>
     <description>第 2 課：檔案、備份、回滾——Copy-Item 與 robocopy 的差別，什麼時候用哪個：備份腳本寫了，但跑完發現目標檔案莫名消失、或是跑到一半斷掉導致整個資料夾被覆蓋。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。</description>
   </item>
   <item>
@@ -108,8 +52,64 @@
     <link>https://library.ahpal.com/powershell/lesson-1.html</link>
     <guid isPermaLink="true">https://library.ahpal.com/powershell/lesson-1.html</guid>
     <category>PowerShell 深度教學</category>
-    <pubDate>Tue, 01 Dec 2026 17:43:05 +0000</pubDate>
+    <pubDate>Thu, 03 Dec 2026 11:41:59 +0000</pubDate>
     <description>第 1 課：PowerShell 不是 CMD — 管線、物件、編碼與執行原則：同一支腳本在自己電腦跑得好好的，換台機器就中文亂碼、拒絕執行、管線斷掉。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。</description>
+  </item>
+  <item>
+    <title>PowerShell 深度教學 | 雅寶圖書館</title>
+    <link>https://library.ahpal.com/powershell/</link>
+    <guid isPermaLink="true">https://library.ahpal.com/powershell/</guid>
+    <category>PowerShell 深度教學</category>
+    <pubDate>Thu, 03 Dec 2026 11:41:59 +0000</pubDate>
+    <description>PowerShell 深度教學：從零到能自己寫產線腳本：觀念 → 實作 → 除錯 → 排程。一個主題一頁，不拆碎檔。</description>
+  </item>
+  <item>
+    <title>第 5 課：大倉瘦身與忽略規則——.gitignore 與 20,000 檔上限管理實務 | 雅寶圖書館</title>
+    <link>https://library.ahpal.com/git/lesson-5.html</link>
+    <guid isPermaLink="true">https://library.ahpal.com/git/lesson-5.html</guid>
+    <category>Git 深度教學</category>
+    <pubDate>Thu, 03 Dec 2026 11:41:59 +0000</pubDate>
+    <description>第 5 課：大倉瘦身與忽略規則——.gitignore 與 20,000 檔上限管理實務：把備份檔、快取檔、測試輸出全推進 Git，導致 repo 肥大、推送變慢甚至逼近 Pages 檔案上限。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。</description>
+  </item>
+  <item>
+    <title>第 4 課：Cloudflare Pages 部署全流程——為什麼 git push 成功了網站卻沒更新 | 雅寶圖書館</title>
+    <link>https://library.ahpal.com/git/lesson-4.html</link>
+    <guid isPermaLink="true">https://library.ahpal.com/git/lesson-4.html</guid>
+    <category>Git 深度教學</category>
+    <pubDate>Thu, 03 Dec 2026 11:41:59 +0000</pubDate>
+    <description>第 4 課：Cloudflare Pages 部署全流程——為什麼 git push 成功了網站卻沒更新：終端機顯示 git push 成功，但開網頁還是舊版、或 Cloudflare Pages 亮紅燈卻找不到原因。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。</description>
+  </item>
+  <item>
+    <title>第 3 課：衝突拆解實戰——看懂衝突標記與自動化產線的防衝突守則 | 雅寶圖書館</title>
+    <link>https://library.ahpal.com/git/lesson-3.html</link>
+    <guid isPermaLink="true">https://library.ahpal.com/git/lesson-3.html</guid>
+    <category>Git 深度教學</category>
+    <pubDate>Thu, 03 Dec 2026 11:41:59 +0000</pubDate>
+    <description>第 3 課：衝突拆解實戰——看懂衝突標記與自動化產線的防衝突守則：一執行 git pull 或 merge 就跳出 CONFLICT，不知道該留哪邊，直接暴力覆蓋導致程式碼倒退。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。</description>
+  </item>
+  <item>
+    <title>第 2 課：回滾救命指南——reset、revert、restore 的差別，弄錯一次就救不回來 | 雅寶圖書館</title>
+    <link>https://library.ahpal.com/git/lesson-2.html</link>
+    <guid isPermaLink="true">https://library.ahpal.com/git/lesson-2.html</guid>
+    <category>Git 深度教學</category>
+    <pubDate>Thu, 03 Dec 2026 11:41:59 +0000</pubDate>
+    <description>第 2 課：回滾救命指南——reset、revert、restore 的差別，弄錯一次就救不回來：推錯檔案或改壞產線腳本想退回上一版，結果誤下 git reset --hard 把未存檔心血全砍光。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。</description>
+  </item>
+  <item>
+    <title>第 1 課：Git 不是資料夾複製——commit、branch、merge 的真正運作方式 | 雅寶圖書館</title>
+    <link>https://library.ahpal.com/git/lesson-1.html</link>
+    <guid isPermaLink="true">https://library.ahpal.com/git/lesson-1.html</guid>
+    <category>Git 深度教學</category>
+    <pubDate>Thu, 03 Dec 2026 11:41:59 +0000</pubDate>
+    <description>第 1 課：Git 不是資料夾複製——commit、branch、merge 的真正運作方式：把 Git 當成手動備份存檔，結果分支開到迷路、每次合併都解衝突解到想重抓整個 repo。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。</description>
+  </item>
+  <item>
+    <title>Git 深度教學 | 雅寶圖書館</title>
+    <link>https://library.ahpal.com/git/</link>
+    <guid isPermaLink="true">https://library.ahpal.com/git/</guid>
+    <category>Git 深度教學</category>
+    <pubDate>Thu, 03 Dec 2026 11:41:59 +0000</pubDate>
+    <description>Git 深度教學：備份、回滾、衝突、Pages 部署，一套靜態站產線版本控制流程走到底。</description>
   </item>
 </channel>
 </rss>
