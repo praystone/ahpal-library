@@ -108,6 +108,37 @@ def main():
                         )
                     )
 
+
+    recipes_file = PROJECT_ROOT / "data" / "recipes" / "home_cooking.json"
+    recipes_dir = PROJECT_ROOT / "recipes"
+    recipes_index = recipes_dir / "index.html"
+    if recipes_index.exists() and recipes_index.stat().st_size > 0:
+        nodes.append(
+            make_url_node(f"{BASE_URL}/recipes/index.html", fmt_lastmod(recipes_index), "daily", "0.8")
+        )
+    if recipes_file.exists():
+        rdata = json.loads(recipes_file.read_text(encoding="utf-8-sig"))
+        for rec in rdata.get("recipes", []):
+            slug = rec.get("slug", "")
+            if not slug:
+                continue
+            r_html = recipes_dir / f"{slug}.html"
+            if r_html.exists() and r_html.stat().st_size > 0:
+                loc = rec.get("canonical_path") or f"{BASE_URL}/recipes/{slug}.html"
+                nodes.append(
+                    make_url_node(loc, fmt_lastmod(r_html), "weekly", "0.7")
+                )
+
+    food_dir = PROJECT_ROOT / "food"
+    if food_dir.exists():
+        for f_html in sorted(food_dir.glob("*.html")):
+            if f_html.stat().st_size > 0:
+                rel_name = "index.html" if f_html.name == "index.html" else f_html.name
+                loc = f"{BASE_URL}/food/" if f_html.name == "index.html" else f"{BASE_URL}/food/{f_html.name}"
+                nodes.append(
+                    make_url_node(loc, fmt_lastmod(f_html), "weekly", "0.7")
+                )
+
     xml_content = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
