@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-$NgDir = "C:\Users\User\ahpal-static-backup-20261203\ng-raw\20261204_013410"
+$NgDir = "C:\Users\User\ahpal-static-backup-20261203\ng-raw\20261204_225609"
 
 if (-not (Test-Path -LiteralPath $NgDir)) {
     Write-Host "找不到目錄：$NgDir" -ForegroundColor Red
