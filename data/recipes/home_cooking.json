@@ -376,7 +376,8 @@
       "next_recipe": {
         "title": "九層塔煎蛋（蓬鬆焦香厚蛋版）",
         "url": "https://library.ahpal.com/recipes/recipe-06.html"
-      }
+      },
+      "youtube_id": ""
     },
     {
       "slug": "recipe-06",
@@ -436,7 +437,8 @@
       "next_recipe": {
         "title": "蒜泥白肉（十分鐘快手冷熱吃）",
         "url": "https://library.ahpal.com/recipes/recipe-07.html"
-      }
+      },
+      "youtube_id": ""
     },
     {
       "slug": "recipe-07",
@@ -511,7 +513,8 @@
       "next_recipe": {
         "title": "電鍋版剝皮辣椒雞湯",
         "url": "https://library.ahpal.com/recipes/recipe-08.html"
-      }
+      },
+      "youtube_id": ""
     },
     {
       "slug": "recipe-08",
@@ -571,7 +574,8 @@
       "next_recipe": {
         "title": "蝦仁滑蛋（清脆彈牙不出水）",
         "url": "https://library.ahpal.com/recipes/recipe-09.html"
-      }
+      },
+      "youtube_id": ""
     },
     {
       "slug": "recipe-09",
@@ -631,7 +635,8 @@
       "next_recipe": {
         "title": "蒼蠅頭（韭菜花炒肉末）",
         "url": "https://library.ahpal.com/recipes/recipe-10.html"
-      }
+      },
+      "youtube_id": ""
     },
     {
       "slug": "recipe-10",
@@ -701,7 +706,8 @@
       "next_recipe": {
         "title": "電鍋版高麗菜飯（一鍋到底懶人餐）",
         "url": "https://library.ahpal.com/recipes/recipe-11.html"
-      }
+      },
+      "youtube_id": ""
     },
     {
       "slug": "recipe-11",
@@ -776,7 +782,8 @@
       "next_recipe": {
         "title": "紫菜蛋花湯（餐廳級絲滑蛋花訣竅）",
         "url": "https://library.ahpal.com/recipes/recipe-12.html"
-      }
+      },
+      "youtube_id": ""
     },
     {
       "slug": "recipe-12",
@@ -838,7 +845,528 @@
         "title": "電鍋版高麗菜飯（一鍋到底懶人餐）",
         "url": "https://library.ahpal.com/recipes/recipe-11.html"
       },
-      "next_recipe": null
+      "next_recipe": {
+        "title": "麻油薑泥拌麵線",
+        "url": "https://library.ahpal.com/recipes/recipe-13.html"
+      },
+      "youtube_id": ""
+    },
+    {
+      "slug": "recipe-13",
+      "dish_name": "麻油薑泥拌麵線",
+      "category": "家常菜",
+      "appliance": "瓦斯爐 / 平底鍋",
+      "servings": "1–2 人份",
+      "prep_minutes": 10,
+      "cook_minutes": 8,
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-13.html",
+      "summary": "老薑切細末；煮一鍋滾水，手工麵線下鍋煮約 1.5–2 分鐘熟透後立刻撈起瀝乾（勿久煮以免糊爛）。",
+      "ingredients": [
+        {
+          "item": "手工麵線",
+          "amount": "2 束",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "老薑末",
+          "amount": "2 大匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "黑麻油",
+          "amount": "1.5 大匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "醬油",
+          "amount": "1 大匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "米酒",
+          "amount": "1 茶匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "蔥花少許",
+          "amount": "少許",
+          "note": "依實際備料與口味調整"
+        }
+      ],
+      "steps": [
+        "老薑切細末；煮一鍋滾水，手工麵線下鍋煮約 1.5–2 分鐘熟透後立刻撈起瀝乾（勿久煮以免糊爛）。",
+        "平底鍋轉中小火倒入黑麻油與薑末，慢慢煸出香氣至薑末微乾、不焦苦。",
+        "加入醬油與米酒略滾拌勻，關火後倒入麵線快速拌勻，撒上蔥花即可上桌。"
+      ],
+      "pro_tips": [
+        "麵線本身通常帶鹹度，醬油先少放、試味道再調整；黑麻油忌大火久炸以免發苦。",
+        "拌勻後趁熱上桌，若搭配燙青菜或白斬雞同餐，整桌香氣會更完整。"
+      ],
+      "tool_cta": {
+        "label": "煮 4～6 人份想等比例放大食材與水量？前往雅寶工具箱換算比例",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "紫菜蛋花湯（餐廳級絲滑蛋花訣竅）",
+        "url": "https://library.ahpal.com/recipes/recipe-12.html"
+      },
+      "next_recipe": {
+        "title": "番茄炒蛋家常版",
+        "url": "https://library.ahpal.com/recipes/recipe-14.html"
+      },
+      "youtube_id": ""
+    },
+    {
+      "slug": "recipe-14",
+      "dish_name": "番茄炒蛋家常版",
+      "category": "家常菜",
+      "appliance": "瓦斯爐 / 平底鍋",
+      "servings": "2 人份",
+      "prep_minutes": 10,
+      "cook_minutes": 10,
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-14.html",
+      "summary": "番茄切塊、雞蛋打散加少許鹽與 1 大匙水打勻。",
+      "ingredients": [
+        {
+          "item": "牛番茄",
+          "amount": "2 顆",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "雞蛋",
+          "amount": "3 顆",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "番茄醬",
+          "amount": "1 大匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "鹽巴適量",
+          "amount": "適量",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "糖",
+          "amount": "0.5 茶匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "食用油",
+          "amount": "1.5 大匙",
+          "note": "依實際備料與口味調整"
+        }
+      ],
+      "steps": [
+        "番茄切塊、雞蛋打散加少許鹽與 1 大匙水打勻。",
+        "熱鍋下油，倒入蛋液炒至半熟凝固便先盛出備用。",
+        "原鍋下番茄塊翻炒出汁，加番茄醬、少許糖與鹽調味後，把炒蛋回鍋拌勻即可。"
+      ],
+      "pro_tips": [
+        "蛋液加少許水炒起來會更嫩；番茄要炒出紅汁再回鍋蛋，湯汁拌飯最下飯。",
+        "番茄切塊大小盡量一致，受熱時間才會均勻，炒出來的汁水也比較濃郁。"
+      ],
+      "tool_cta": {
+        "label": "煮 4～6 人份想等比例放大食材與水量？前往雅寶工具箱換算比例",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "麻油薑泥拌麵線",
+        "url": "https://library.ahpal.com/recipes/recipe-13.html"
+      },
+      "next_recipe": {
+        "title": "蒜香奶油煎櫛瓜",
+        "url": "https://library.ahpal.com/recipes/recipe-15.html"
+      },
+      "youtube_id": ""
+    },
+    {
+      "slug": "recipe-15",
+      "dish_name": "蒜香奶油煎櫛瓜",
+      "category": "家常菜",
+      "appliance": "瓦斯爐 / 平底鍋",
+      "servings": "2 人份",
+      "prep_minutes": 5,
+      "cook_minutes": 8,
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-15.html",
+      "summary": "櫛瓜洗淨切約 0.8 公分厚片。",
+      "ingredients": [
+        {
+          "item": "櫛瓜",
+          "amount": "1.5 條",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "蒜末",
+          "amount": "1 大匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "無鹽奶油",
+          "amount": "15g",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "黑胡椒與鹽適量",
+          "amount": "適量",
+          "note": "依實際備料與口味調整"
+        }
+      ],
+      "steps": [
+        "櫛瓜洗淨切約 0.8 公分厚片。",
+        "平底鍋放少許油熱鍋，放入櫛瓜片中火煎至兩面微焦黃、出水變軟。",
+        "轉小火放入奶油與蒜末炒香，撒上鹽與黑胡椒拌勻即可起鍋。"
+      ],
+      "pro_tips": [
+        "櫛瓜切厚一點煎起來外微焦、內多汁；奶油最後放才不會燒焦變黑。",
+        "起鍋前可依口味加一點黑胡椒或蒜片增香，口感會更有層次。"
+      ],
+      "tool_cta": {
+        "label": "煮 4～6 人份想等比例放大食材與水量？前往雅寶工具箱換算比例",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "番茄炒蛋家常版",
+        "url": "https://library.ahpal.com/recipes/recipe-14.html"
+      },
+      "next_recipe": {
+        "title": "醬燒杏鮑菇",
+        "url": "https://library.ahpal.com/recipes/recipe-16.html"
+      },
+      "youtube_id": ""
+    },
+    {
+      "slug": "recipe-16",
+      "dish_name": "醬燒杏鮑菇",
+      "category": "家常菜",
+      "appliance": "瓦斯爐 / 平底鍋",
+      "servings": "2 人份",
+      "prep_minutes": 8,
+      "cook_minutes": 10,
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-16.html",
+      "summary": "杏鮑菇切滾刀塊或厚片，鍋熱下少許油先煎出香氣與微焦色。",
+      "ingredients": [
+        {
+          "item": "杏鮑菇",
+          "amount": "3 條",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "蒜片",
+          "amount": "3 片",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "醬油",
+          "amount": "1 大匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "醬油膏",
+          "amount": "0.5 大匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "米酒",
+          "amount": "1 大匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "水",
+          "amount": "3 大匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "九層塔或蔥花少許",
+          "amount": "少許",
+          "note": "依實際備料與口味調整"
+        }
+      ],
+      "steps": [
+        "杏鮑菇切滾刀塊或厚片，鍋熱下少許油先煎出香氣與微焦色。",
+        "加入蒜片爆香，倒入醬油、醬油膏、米酒與水。",
+        "中小火收汁至醬汁濃稠包覆杏鮑菇，起鍋前拌入九層塔或蔥花即可。"
+      ],
+      "pro_tips": [
+        "杏鮑菇先乾煎或少油煎過再醬燒，口感會更接近肉感且不易出水稀釋醬汁。",
+        "收汁最後半分鐘要留意火候，醬汁起細泡、略帶光澤時就要關火。"
+      ],
+      "tool_cta": {
+        "label": "煮 4～6 人份想等比例放大食材與水量？前往雅寶工具箱換算比例",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "蒜香奶油煎櫛瓜",
+        "url": "https://library.ahpal.com/recipes/recipe-15.html"
+      },
+      "next_recipe": {
+        "title": "香菇肉燥拌飯",
+        "url": "https://library.ahpal.com/recipes/recipe-17.html"
+      },
+      "youtube_id": ""
+    },
+    {
+      "slug": "recipe-17",
+      "dish_name": "香菇肉燥拌飯",
+      "category": "家常菜",
+      "appliance": "瓦斯爐 / 平底鍋",
+      "servings": "4 人份",
+      "prep_minutes": 15,
+      "cook_minutes": 35,
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-17.html",
+      "summary": "豬絞肉下鍋炒散逼出油脂，加入香菇丁炒香。",
+      "ingredients": [
+        {
+          "item": "豬絞肉",
+          "amount": "300g",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "乾香菇",
+          "amount": "5 朵（泡軟切丁）",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "紅蔥酥",
+          "amount": "2 大匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "醬油",
+          "amount": "3 大匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "米酒",
+          "amount": "2 大匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "冰糖",
+          "amount": "1 茶匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "白胡椒粉少許",
+          "amount": "少許",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "水或香菇水",
+          "amount": "250ml",
+          "note": "依實際備料與口味調整"
+        }
+      ],
+      "steps": [
+        "豬絞肉下鍋炒散逼出油脂，加入香菇丁炒香。",
+        "放入紅蔥酥、醬油、米酒、冰糖與白胡椒略炒出醬香。",
+        "倒入香菇水蓋過食材，小火燉煮 25–30 分鐘至入味收汁，淋在熱白飯上即可。"
+      ],
+      "pro_tips": [
+        "一次煮一鍋可分裝冷凍，之後要吃直接加熱拌飯、拌麵或搭燙青菜都很方便。",
+        "肉燥放涼後再分裝冷藏或冷凍，較不易產生水氣影響風味與保存。"
+      ],
+      "tool_cta": {
+        "label": "煮 4～6 人份想等比例放大食材與水量？前往雅寶工具箱換算比例",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "醬燒杏鮑菇",
+        "url": "https://library.ahpal.com/recipes/recipe-16.html"
+      },
+      "next_recipe": {
+        "title": "蔥花蛋炒飯",
+        "url": "https://library.ahpal.com/recipes/recipe-18.html"
+      },
+      "youtube_id": ""
+    },
+    {
+      "slug": "recipe-18",
+      "dish_name": "蔥花蛋炒飯",
+      "category": "家常菜",
+      "appliance": "瓦斯爐 / 平底鍋",
+      "servings": "1–2 人份",
+      "prep_minutes": 8,
+      "cook_minutes": 8,
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-18.html",
+      "summary": "冷飯先用手或飯匙撥鬆；雞蛋打散備用。",
+      "ingredients": [
+        {
+          "item": "隔夜白飯或偏乾冷飯",
+          "amount": "2 碗",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "雞蛋",
+          "amount": "2 顆",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "蔥花",
+          "amount": "2 大匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "醬油",
+          "amount": "1 茶匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "鹽巴與白胡椒適量",
+          "amount": "適量",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "食用油",
+          "amount": "1.5 大匙",
+          "note": "依實際備料與口味調整"
+        }
+      ],
+      "steps": [
+        "冷飯先用手或飯匙撥鬆；雞蛋打散備用。",
+        "熱鍋下油，倒入蛋液略凝固時立刻倒入白飯快速翻炒散開，讓米粒均勻沾附蛋液。",
+        "加鹽、白胡椒與沿鍋邊淋入少許醬油炒勻，最後下蔥花翻炒幾下即起鍋。"
+      ],
+      "pro_tips": [
+        "飯不能太濕軟，醬油只要一點點提香就好，太多會讓炒飯變濕黏。",
+        "全程保持中高火、動作俐落翻炒，米粒才不容易吸油或黏在一起。"
+      ],
+      "tool_cta": {
+        "label": "煮 4～6 人份想等比例放大食材與水量？前往雅寶工具箱換算比例",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "香菇肉燥拌飯",
+        "url": "https://library.ahpal.com/recipes/recipe-17.html"
+      },
+      "next_recipe": {
+        "title": "酸辣高麗菜",
+        "url": "https://library.ahpal.com/recipes/recipe-19.html"
+      },
+      "youtube_id": ""
+    },
+    {
+      "slug": "recipe-19",
+      "dish_name": "酸辣高麗菜",
+      "category": "家常菜",
+      "appliance": "瓦斯爐 / 平底鍋",
+      "servings": "2–3 人份",
+      "prep_minutes": 8,
+      "cook_minutes": 6,
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-19.html",
+      "summary": "高麗菜手撕或切適口大小，菜梗與菜葉分開。",
+      "ingredients": [
+        {
+          "item": "高麗菜半顆",
+          "amount": "適量",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "蒜末",
+          "amount": "1 大匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "乾辣椒或辣椒片適量",
+          "amount": "適量",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "白醋或烏醋",
+          "amount": "1 大匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "鹽巴適量",
+          "amount": "適量",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "食用油",
+          "amount": "1 大匙",
+          "note": "依實際備料與口味調整"
+        }
+      ],
+      "steps": [
+        "高麗菜手撕或切適口大小，菜梗與菜葉分開。",
+        "熱鍋下油爆香蒜末與辣椒，先下較硬的菜梗翻炒 1 分鐘。",
+        "放入菜葉快速大火翻炒至熟軟，加鹽調味後沿鍋邊淋醋拌勻即可起鍋。"
+      ],
+      "pro_tips": [
+        "醋在起鍋前淋下香氣最足，全程大火快炒才能保持高麗菜爽脆。",
+        "高麗菜切好後盡快下鍋快炒，起鍋前淋醋能讓酸香更明亮。"
+      ],
+      "tool_cta": {
+        "label": "煮 4～6 人份想等比例放大食材與水量？前往雅寶工具箱換算比例",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "蔥花蛋炒飯",
+        "url": "https://library.ahpal.com/recipes/recipe-18.html"
+      },
+      "next_recipe": {
+        "title": "海帶芽蛋花湯",
+        "url": "https://library.ahpal.com/recipes/recipe-20.html"
+      },
+      "youtube_id": ""
+    },
+    {
+      "slug": "recipe-20",
+      "dish_name": "海帶芽蛋花湯",
+      "category": "家常菜",
+      "appliance": "瓦斯爐 / 平底鍋",
+      "servings": "2 人份",
+      "prep_minutes": 5,
+      "cook_minutes": 7,
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-20.html",
+      "summary": "乾海帶芽先泡水泡開並洗淨瀝乾；雞蛋打散備用。",
+      "ingredients": [
+        {
+          "item": "乾海帶芽",
+          "amount": "1 大匙",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "雞蛋",
+          "amount": "1–2 顆",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "高湯或水",
+          "amount": "600ml",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "鹽巴、白胡椒與香油少許",
+          "amount": "少許",
+          "note": "依實際備料與口味調整"
+        },
+        {
+          "item": "蔥花少許",
+          "amount": "少許",
+          "note": "依實際備料與口味調整"
+        }
+      ],
+      "steps": [
+        "乾海帶芽先泡水泡開並洗淨瀝乾；雞蛋打散備用。",
+        "鍋中加水或高湯煮滾，放入海帶芽煮約 2 分鐘，加鹽與白胡椒調味。",
+        "轉小火讓湯面微滾，將蛋液慢慢畫圈淋入，等蛋花浮起後關火、滴香油與撒蔥花即成。"
+      ],
+      "pro_tips": [
+        "淋蛋液時火不要太大，等幾秒成形再輕推，蛋花才會漂亮不散成碎屑。",
+        "蛋液分次慢慢畫圈淋入，比一次整碗倒下去更容易做出均勻蛋花。"
+      ],
+      "tool_cta": {
+        "label": "煮 4～6 人份想等比例放大食材與水量？前往雅寶工具箱換算比例",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "酸辣高麗菜",
+        "url": "https://library.ahpal.com/recipes/recipe-19.html"
+      },
+      "next_recipe": null,
+      "youtube_id": ""
     }
   ]
 }
