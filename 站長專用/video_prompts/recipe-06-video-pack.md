@@ -1,3 +1,5 @@
+https://youtube.com/shorts/GBqGnB7snw0?feature=share
+
 # RECIPE-06：九層塔煎蛋（蓬鬆焦香厚蛋版） — AI 影片製作與導流包
 
 - 專屬食譜網址：https://library.ahpal.com/recipes/recipe-06.html
