@@ -1,0 +1,523 @@
+{
+  "checked_at": "2026-12-06T05:25:41",
+  "summary": {
+    "total_sitemaps": 9,
+    "problem_sitemaps": 0,
+    "total_entries": 28003
+  },
+  "results": [
+    {
+      "sitemap_url": "https://wiki.ahpal.com/sitemap.xml",
+      "checked_at": "2026-12-06T05:25:40",
+      "http_status": 200,
+      "content_type": "application/xml",
+      "bytes": 153802,
+      "error": "",
+      "xml_valid": true,
+      "kind": "urlset",
+      "url_count": 1583,
+      "latest_lastmod": "2026-12-03",
+      "issues": [],
+      "sample_checks": [
+        {
+          "url": "https://wiki.ahpal.com/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "https://wiki.ahpal.com/",
+          "ok": true
+        },
+        {
+          "url": "https://wiki.ahpal.com/craft-toolkit/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "https://wiki.ahpal.com/craft-toolkit/",
+          "ok": true
+        },
+        {
+          "url": "https://wiki.ahpal.com/craft-toolkit/京劇/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "https://wiki.ahpal.com/craft-toolkit/京劇/",
+          "ok": true
+        },
+        {
+          "url": "https://wiki.ahpal.com/craft-toolkit/京劇臉譜/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "https://wiki.ahpal.com/craft-toolkit/京劇臉譜/",
+          "ok": true
+        },
+        {
+          "url": "https://wiki.ahpal.com/craft-toolkit/剪紙/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "https://wiki.ahpal.com/craft-toolkit/剪紙/",
+          "ok": true
+        }
+      ],
+      "child_sitemaps": []
+    },
+    {
+      "sitemap_url": "https://tools.ahpal.com/sitemap.xml",
+      "checked_at": "2026-12-06T05:25:40",
+      "http_status": 200,
+      "content_type": "application/xml",
+      "bytes": 17092,
+      "error": "",
+      "xml_valid": true,
+      "kind": "urlset",
+      "url_count": 186,
+      "latest_lastmod": "2026-11-25",
+      "issues": [],
+      "sample_checks": [
+        {
+          "url": "https://tools.ahpal.com/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "https://tools.ahpal.com/",
+          "ok": true
+        },
+        {
+          "url": "https://tools.ahpal.com/ahpal-index/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "https://tools.ahpal.com/ahpal-index/",
+          "ok": true
+        },
+        {
+          "url": "https://tools.ahpal.com/ai-inspiration-card/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "https://tools.ahpal.com/ai-inspiration-card/",
+          "ok": true
+        },
+        {
+          "url": "https://tools.ahpal.com/announcement/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "https://tools.ahpal.com/announcement/",
+          "ok": true
+        },
+        {
+          "url": "https://tools.ahpal.com/area-converter/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "https://tools.ahpal.com/area-converter/",
+          "ok": true
+        }
+      ],
+      "child_sitemaps": []
+    },
+    {
+      "sitemap_url": "https://library.ahpal.com/sitemap.xml",
+      "checked_at": "2026-12-06T05:25:40",
+      "http_status": 200,
+      "content_type": "application/xml",
+      "bytes": 10929,
+      "error": "",
+      "xml_valid": true,
+      "kind": "urlset",
+      "url_count": 60,
+      "latest_lastmod": "2026-12-04",
+      "issues": [],
+      "sample_checks": [
+        {
+          "url": "https://library.ahpal.com/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "https://library.ahpal.com/",
+          "ok": true
+        },
+        {
+          "url": "https://library.ahpal.com/powershell/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "https://library.ahpal.com/powershell/",
+          "ok": true
+        },
+        {
+          "url": "https://library.ahpal.com/powershell/lesson-1.html",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "https://library.ahpal.com/powershell/lesson-1.html",
+          "ok": true
+        },
+        {
+          "url": "https://library.ahpal.com/powershell/lesson-2.html",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "https://library.ahpal.com/powershell/lesson-2.html",
+          "ok": true
+        },
+        {
+          "url": "https://library.ahpal.com/powershell/lesson-3.html",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "https://library.ahpal.com/powershell/lesson-3.html",
+          "ok": true
+        }
+      ],
+      "child_sitemaps": []
+    },
+    {
+      "sitemap_url": "https://www.ahpal.com/sitemap.xml",
+      "checked_at": "2026-12-06T05:25:40",
+      "http_status": 200,
+      "content_type": "application/xml; charset=utf-8",
+      "bytes": 1484,
+      "error": "",
+      "xml_valid": true,
+      "kind": "sitemapindex",
+      "url_count": 14,
+      "latest_lastmod": "2026-12-04",
+      "issues": [],
+      "sample_checks": [
+        {
+          "url": "https://www.ahpal.com/sitemap-1.xml",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        },
+        {
+          "url": "https://www.ahpal.com/sitemap-2.xml",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        },
+        {
+          "url": "https://www.ahpal.com/sitemap-3.xml",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        },
+        {
+          "url": "https://www.ahpal.com/sitemap-4.xml",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        },
+        {
+          "url": "https://www.ahpal.com/sitemap-5.xml",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        }
+      ],
+      "child_sitemaps": [
+        {
+          "loc": "https://www.ahpal.com/sitemap-1.xml",
+          "lastmod": "2026-12-04"
+        },
+        {
+          "loc": "https://www.ahpal.com/sitemap-2.xml",
+          "lastmod": "2026-12-04"
+        },
+        {
+          "loc": "https://www.ahpal.com/sitemap-3.xml",
+          "lastmod": "2026-12-04"
+        },
+        {
+          "loc": "https://www.ahpal.com/sitemap-4.xml",
+          "lastmod": "2026-12-04"
+        },
+        {
+          "loc": "https://www.ahpal.com/sitemap-5.xml",
+          "lastmod": "2026-12-04"
+        },
+        {
+          "loc": "https://www.ahpal.com/sitemap-6.xml",
+          "lastmod": "2026-12-04"
+        },
+        {
+          "loc": "https://www.ahpal.com/sitemap-7.xml",
+          "lastmod": "2026-12-04"
+        },
+        {
+          "loc": "https://www.ahpal.com/sitemap-8.xml",
+          "lastmod": "2026-12-04"
+        },
+        {
+          "loc": "https://www.ahpal.com/sitemap-9.xml",
+          "lastmod": "2026-12-04"
+        },
+        {
+          "loc": "https://www.ahpal.com/sitemap-10.xml",
+          "lastmod": "2026-12-04"
+        },
+        {
+          "loc": "https://www.ahpal.com/sitemap-11.xml",
+          "lastmod": "2026-12-04"
+        },
+        {
+          "loc": "https://www.ahpal.com/sitemap-12.xml",
+          "lastmod": "2026-12-04"
+        },
+        {
+          "loc": "https://www.ahpal.com/sitemap-13.xml",
+          "lastmod": "2026-12-04"
+        },
+        {
+          "loc": "https://www.ahpal.com/sitemap-14.xml",
+          "lastmod": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "sitemap_url": "https://memories.ahpal.com/sitemap.xml",
+      "checked_at": "2026-12-06T05:25:40",
+      "http_status": 200,
+      "content_type": "application/xml",
+      "bytes": 754515,
+      "error": "",
+      "xml_valid": true,
+      "kind": "urlset",
+      "url_count": 10761,
+      "latest_lastmod": "",
+      "issues": [],
+      "sample_checks": [
+        {
+          "url": "https://memories.ahpal.com/members/35366/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        },
+        {
+          "url": "https://memories.ahpal.com/members/40063/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        },
+        {
+          "url": "https://memories.ahpal.com/members/37849/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        },
+        {
+          "url": "https://memories.ahpal.com/bbs/relationship/thread-8947/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        },
+        {
+          "url": "https://memories.ahpal.com/members/40820/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        }
+      ],
+      "child_sitemaps": []
+    },
+    {
+      "sitemap_url": "https://bbs2.ahpal.com/sitemap.xml",
+      "checked_at": "2026-12-06T05:25:40",
+      "http_status": 200,
+      "content_type": "application/xml",
+      "bytes": 951332,
+      "error": "",
+      "xml_valid": true,
+      "kind": "urlset",
+      "url_count": 12071,
+      "latest_lastmod": "",
+      "issues": [],
+      "sample_checks": [
+        {
+          "url": "https://bbs2.ahpal.com/bbs/beauty/thread-35095/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        },
+        {
+          "url": "https://bbs2.ahpal.com/bbs/editorial/thread-37740/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        },
+        {
+          "url": "https://bbs2.ahpal.com/bbs/beauty-pics/thread-4540/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        },
+        {
+          "url": "https://bbs2.ahpal.com/bbs/jokes/thread-18951/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        },
+        {
+          "url": "https://bbs2.ahpal.com/bbs/language/thread-12430/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        }
+      ],
+      "child_sitemaps": []
+    },
+    {
+      "sitemap_url": "https://novels.ahpal.com/sitemap.xml",
+      "checked_at": "2026-12-06T05:25:41",
+      "http_status": 200,
+      "content_type": "application/xml",
+      "bytes": 277854,
+      "error": "",
+      "xml_valid": true,
+      "kind": "urlset",
+      "url_count": 3324,
+      "latest_lastmod": "",
+      "issues": [],
+      "sample_checks": [
+        {
+          "url": "https://novels.ahpal.com/novels/mo-ri-zhang-lang/0001/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        },
+        {
+          "url": "https://novels.ahpal.com/novels/dao/0001/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        },
+        {
+          "url": "https://novels.ahpal.com/novels/guo-jing-xiao-bing/0001/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        },
+        {
+          "url": "https://novels.ahpal.com/novels/jian-shen-chong-sheng/0001/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        },
+        {
+          "url": "https://novels.ahpal.com/novels/jie-jie-jin-yao/0001/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        }
+      ],
+      "child_sitemaps": []
+    },
+    {
+      "sitemap_url": "https://farm.ahpal.com/sitemap.xml",
+      "checked_at": "2026-12-06T05:25:41",
+      "http_status": 200,
+      "content_type": "application/xml",
+      "bytes": 187,
+      "error": "",
+      "xml_valid": true,
+      "kind": "urlset",
+      "url_count": 1,
+      "latest_lastmod": "2026-11-21",
+      "issues": [],
+      "sample_checks": [
+        {
+          "url": "https://farm.ahpal.com/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        }
+      ],
+      "child_sitemaps": []
+    },
+    {
+      "sitemap_url": "https://pet.ahpal.com/sitemap.xml",
+      "checked_at": "2026-12-06T05:25:41",
+      "http_status": 200,
+      "content_type": "application/xml",
+      "bytes": 353,
+      "error": "",
+      "xml_valid": true,
+      "kind": "urlset",
+      "url_count": 3,
+      "latest_lastmod": "2026-11-21",
+      "issues": [],
+      "sample_checks": [
+        {
+          "url": "https://pet.ahpal.com/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "",
+          "ok": true
+        },
+        {
+          "url": "https://pet.ahpal.com/pet-index/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "https://pet.ahpal.com/",
+          "ok": true
+        },
+        {
+          "url": "https://pet.ahpal.com/wall/",
+          "status": 200,
+          "error": "",
+          "noindex": false,
+          "canonical": "https://pet.ahpal.com/wall.html",
+          "ok": true
+        }
+      ],
+      "child_sitemaps": []
+    }
+  ]
+}
