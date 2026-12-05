@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>食譜自然同步站長精選與新聞守門發布閉環：人類、爬蟲、AI 與 AdSense／SEO／GSC 100 分實戰全書 | 雅寶圖書館</title>
+<meta name="description" content="從 home_cooking.json 自動同步 curated.json 參與自然洗牌、原子寫入防呆，到 ALL12 新聞守門攔截、sys.exit(0) 與 ExitCode 修復，完整拆解人類、爬蟲、AI 與 AdSense／SEO／GSC 100 分架構與營運紀律。">
+<link rel="canonical" href="https://library.ahpal.com/strategy/recipe-curated-news-guard-loop-100.html">
+<style>
+body{margin:0;background:#f8fafc;color:#1f2937;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;line-height:1.9;font-size:16px}
+header{background:#0f3d5e;padding:12px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+header a{color:#f8fafc;text-decoration:none;font-size:0.95rem;font-weight:600;padding:2px 6px;border-radius:4px}
+header a:hover{background:rgba(255,255,255,0.14)}
+.lib-main{max-width:940px;margin:24px auto 56px;padding:0 20px}
+.lib-breadcrumb{background:#eef2f6;border:1px solid #d8e1ea;border-radius:8px;padding:8px 14px;font-size:0.9rem;color:#334155;margin-bottom:18px}
+.lib-breadcrumb a{color:#0f3d5e;text-decoration:none;font-weight:600}
+.lib-breadcrumb a:hover{text-decoration:underline}
+h1{margin:0 0 12px;font-size:1.95rem;line-height:1.35;color:#0f3d5e}
+.lib-meta{margin:0 0 18px;color:#475569;font-size:0.95rem}
+.badge-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.badge{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;padding:4px 11px;border-radius:999px;font-size:0.86rem;font-weight:600}
+.toc-box{background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:18px 22px;margin:18px 0 24px}
+.toc-box h2{margin:0 0 10px;font-size:1.2rem;color:#0f3d5e}
+.toc-box ol{margin:0;padding-left:20px}
+.toc-box li{margin:6px 0}
+.toc-box a{color:#0f3d5e;text-decoration:none;font-weight:600}
+.toc-box a:hover{text-decoration:underline}
+section.chapter{background:#ffffff;border:1px solid #e2e8f0;border-left:4px solid #0f3d5e;border-radius:10px;padding:22px 24px;margin:22px 0;box-shadow:0 1px 3px rgba(15,23,42,0.04)}
+section.chapter h2{margin:0 0 14px;font-size:1.42rem;color:#0f3d5e;border-bottom:1px solid #e2e8f0;padding-bottom:8px}
+section.chapter h3{margin:20px 0 10px;font-size:1.15rem;color:#1e3a8a}
+section.chapter p{margin:10px 0}
+section.chapter ul,section.chapter ol{margin:10px 0;padding-left:22px}
+section.chapter li{margin:7px 0}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:0.94rem}
+th,td{border:1px solid #cbd5e1;padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f1f5f9;color:#0f3d5e}
+pre{background:#0f172a;color:#f8fafc;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:0.88rem;line-height:1.6}
+code{font-family:Consolas,"Courier New",monospace}
+.callout{background:#fffbeb;border-left:4px solid #d97706;padding:14px 16px;border-radius:6px;color:#78350f;margin:14px 0}
+.callout a{color:#92400e;font-weight:700}
+.score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:14px 0}
+.score-card{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:14px 16px}
+.score-card strong{display:block;color:#0f3d5e;font-size:1.05rem;margin-bottom:6px}
+footer{background:#f1f5f9;border-top:1px solid #cbd5e1;padding:22px;text-align:center;color:#475569;font-size:0.9rem}
+footer a{color:#0f3d5e;text-decoration:none;margin:0 10px;font-weight:600}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348"
+     crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "食譜自然同步站長精選與新聞守門發布閉環：人類、爬蟲、AI 與 AdSense／SEO／GSC 100 分實戰全書",
+  "description": "從 home_cooking.json 自動同步 curated.json 參與自然洗牌、原子寫入防呆，到 ALL12 新聞守門攔截、sys.exit(0) 與 ExitCode 修復，完整拆解人類、爬蟲、AI 與 AdSense／SEO／GSC 100 分架構與營運紀律。",
+  "author": {
+    "@type": "Person",
+    "name": "praystone (Paul Kobe)"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "雅寶圖書館 · library.ahpal.com",
+    "url": "https://library.ahpal.com/"
+  },
+  "datePublished": "2026-12-06",
+  "dateModified": "2026-12-06",
+  "mainEntityOfPage": "https://library.ahpal.com/strategy/recipe-curated-news-guard-loop-100.html",
+  "inLanguage": "zh-Hant"
+}
+</script>
+</head>
+<body>
+<header>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+</header>
+<main class="lib-main">
+  <nav class="lib-breadcrumb" aria-label="導覽路徑"><a href="https://library.ahpal.com/index.html">總館首頁</a> / <a href="https://library.ahpal.com/strategy/index.html">站長策略</a> / <span>食譜自然同步站長精選與新聞守門發布閉環</span></nav>
+  <h1>食譜自然同步站長精選與新聞守門發布閉環：人類、爬蟲、AI 與 AdSense／SEO／GSC 100 分實戰全書</h1>
+  <p class="lib-meta">發布日期：2026-12-06｜作者：praystone (Paul Kobe)｜館藏分類：站長策略・自動化管線、搜尋工程與廣告合規</p>
+  <div class="badge-bar">
+    <span class="badge">人類 100 分閱讀體驗</span>
+    <span class="badge">爬蟲與 GSC 100 分可索引性</span>
+    <span class="badge">AI 代理 100 分結構語意</span>
+    <span class="badge">AdSense 100 分版位合規</span>
+    <span class="badge">SEO 100 分技術與內鏈</span>
+  </div>
+
+  <nav class="toc-box" aria-label="文章目錄">
+    <h2>文章目錄</h2>
+    <ol>
+      <li><a href="#ch1">自然公平的抽樣哲學：為什麼食譜應該自動走進「站長精選」池</a></li>
+      <li><a href="#ch2">從手動併入到原子寫入：sync_recipes_to_curated() 的工程實作</a></li>
+      <li><a href="#ch3">ALL12 新聞產線實戰：守門攔截、寧缺勿濫與發布閉環</a></li>
+      <li><a href="#ch4">四方 100 分架構：人類、爬蟲、AI 與 AdSense／SEO／GSC 的共同標準</a></li>
+      <li><a href="#ch5">收工前的驗收紀律、Git 提交防呆與長期維運清單</a></li>
+    </ol>
+  </nav>
+
+<section class="chapter" id="ch1">
+<h2>一、自然公平的抽樣哲學：為什麼食譜應該自動走進「站長精選」池</h2>
+<p>在雅寶社區與雅寶圖書館的長期內容經營中，首頁「站長精選」承載著跨館藏導覽與內容曝光的重要角色。當首頁建置邏輯以 curated.json 為核心來源，結合站點重要入口與圖書館保底項目，再以每日固定種子（CURRENT_DATE_STR）進行洗牌並截取前 100 筆時，這個池子本質上就是一套公開、透明、可重現的自然抽樣機制。同一天內重複重新整理首頁，排列順序維持穩定，避免讀者與爬蟲在短時間內看到無意義的跳動；跨日後日期種子切換，抽樣結果自然換新，讓站內各類原創內容都能在時間維度上獲得輪替曝光的機會（第 1 節自然抽樣邏輯）。</p>
+<p>過去 20 道家常與電鍋料理食譜之所以沒有出現在首頁「站長精選」的抽樣結果中，並不是程式刻意封鎖美食，而是資料來源尚未打通：食譜資料存放在 home_cooking.json，而首頁抽樣讀取的是 curated.json。當候選內容不在同一個池子裡時，所謂的「公平機會」就無從談起。解決這個落差最正確的方式，既不是在模板裡硬塞固定食譜名額，也不是另外開特權後門或拆出複雜的 A/B 測試分流，而是把食譜轉成與 curated.json 相同的結構納入同一座洗牌池，讓它們在自然規則下與其他條目公平競爭（第 2 節公平性原則）。</p>
+<p>更進一步來看，一旦把食譜併入 curated.json，就不能依賴「每次新增或改菜名就手動跑一次合併腳本」。人工補洞在初期看似省事，但只要次數一多，難免漏掉某一道菜、忘記更新描述，或是改壞 JSON 逗號與引號。唯有將同步步驟寫成可重複執行的函式，掛在既有自動化流程中，才能讓「自然納入」真正變成系統的內建能力，而不是站長每天額外的體力活（第 3 節自動化必要性）。</p>
+<div class="callout">核心立場：不搞特權硬插、不拆多餘 A/B 分流，讓內容進入同一套自然洗牌池，再用自動化同步消除人工搬運誤差。</div>
+</section>
+
+<section class="chapter" id="ch2">
+<h2>二、從手動併入到原子寫入：sync_recipes_to_curated() 的工程實作</h2>
+<p>在完成 20 道食譜併入 curated.json（總計 120 筆）之後，yt_id_probe_sync.py 被重寫並加入 sync_recipes_to_curated()，排定在「寫完 home_cooking.json 之後、執行 menu.run_pipeline() 之前」自動執行。這樣一來，只要透過總拋射選單選項 [17] 執行 YouTube 影片 ID 探針同步，食譜資料更新後便會順帶把最新標題、網址與描述同步進 curated.json，整條鏈路一氣呵成（第 1 節管線掛載位置）。</p>
+<p>在實作 sync_recipes_to_curated() 時，我們特別針對資料一致性與寫檔安全性設計了四道防線：第一，以每道食譜對應的正式網址（https://library.ahpal.com/recipes/{slug}.html）作為唯一鍵去重，確保同一道菜不會在 curated.json 裡出現重複條目；第二，比對既有項目的 title 與 desc，若內容無變化就直接跳過，若有修改才更新並累加變更計數；第三，對 home_cooking.json 與 curated.json 加上容錯解析，即使檔案暫時不存在或結構為陣列／物件包裝也能安全處理；第四，導入暫存檔搭配 os.replace() 的原子寫入機制，先寫入同目錄暫存檔並刷盤，確認完成後再原子替換目標檔案，避免寫檔中斷導致 JSON 損毀（第 2 節原子寫入與去重）。</p>
+<pre><code>def _atomic_write_json(target_path: Path, payload) -&gt; None:
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    serialized = json.dumps(payload, ensure_ascii=False, indent=2)
+    tmp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=str(target_path.parent),
+            prefix=f".{target_path.name}.", suffix=".tmp", delete=False
+        ) as tf:
+            tmp_path = Path(tf.name)
+            tf.write(serialized)
+            tf.flush()
+            os.fsync(tf.fileno())
+        os.replace(str(tmp_path), str(target_path))
+        tmp_path = None
+    finally:
+        if tmp_path is not None and tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except Exception:
+                pass</code></pre>
+</section>
+
+<section class="chapter" id="ch3">
+<h2>三、ALL12 新聞產線實戰：守門攔截、寧缺勿濫與發布閉環</h2>
+<p>每日 12 分類新聞聚合（總拋射選單選項 [13]，由 auto-news-batch.ps1 驅動 src\gen_daily_news_ALL12__gen.py）是一條高頻且容易受外部稿源與模型輸出波動影響的產線。在實際執行過程中，當天共產出 9 個分類（history、tech、game、review、philosophy、music、nature、travel、food）寫入 news\2026-12-06-all12-035302-news.html，並完成分類頁、分類入口頁與首頁重建及 Telegram 通知；同時有 3 個分類被守門機制誠實攔截：life 因字數不足低於門檻判定「太短」，trend 因缺少完整「編輯判斷」段落判定「沒有編輯判斷」，car 則因主來源與備援 RSS 皆無符合主題新聞而跳過寫檔，並將瑕疵原始稿留存於 ng-raw 供事後分析（第 1 節守門攔截實況）。</p>
+<p>這套守門機制的價值在於「寧缺勿濫」。對自動化內容站而言，寫出字數過短、文末截斷、缺漏觀點或硬掛錯誤分類的頁面，只會拉低整體內容品質並消耗爬蟲配額。然而，當新聞產出與結構守門都已通過，卻在最後一步 git push 前因結束碼判斷或例外訊息包裝不夠精準而觸發中斷時，就需要把「內容品質守門」與「程序結束碼閉環」分開來看：先確保當日已驗證合格的 HTML 與索引頁安全提交推送上線，再針對程式收尾做最小且精準的修補（第 2 節守門與發布分離）。</p>
+<table>
+  <thead>
+    <tr>
+      <th>處理階段</th>
+      <th>觀察現象與瓶頸</th>
+      <th>採行對策與修復</th>
+      <th>對產線穩健度的意義</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>單篇品質守門</strong></td>
+      <td><code>life</code> 字數不足、<code>trend</code> 缺編輯判斷、<code>car</code> 無符合稿源</td>
+      <td>保留 <code>bad()</code> 與主題篩選攔截，NG 稿留存 <code>ng-raw</code> 不硬寫檔</td>
+      <td>確保上線新聞具備完整長度、明確編輯觀點與主題相關性</td>
+    </tr>
+    <tr>
+      <td><strong>程序結束碼收尾</strong></td>
+      <td><code>gen_daily_news_ALL12__gen.py</code> 收尾狀態與 <code>ExitCode</code> 檢查需明確</td>
+      <td><code>main()</code> 尾端加上 <code>sys.exit(0)</code>；<code>Run-PythonLogged</code> 加上型別與 <code>[int]</code> 轉型</td>
+      <td>讓正常完成的執行回傳明確 0，避免誤判中斷並提升排錯可讀性</td>
+    </tr>
+    <tr>
+      <td><strong>當日成果發布</strong></td>
+      <td>自動推送中斷時仍有已產出新聞檔與更新頁面待上線</td>
+      <td>先執行 <code>git add</code> / <code>git commit</code> / <code>git push origin main</code> 保住成果</td>
+      <td>不讓已完成守門的當日內容卡在本地工作區未發布</td>
+    </tr>
+  </tbody>
+</table>
+</section>
+
+<section class="chapter" id="ch4">
+<h2>四、四方 100 分架構：人類、爬蟲、AI 與 AdSense／SEO／GSC 的共同標準</h2>
+<p>在雅寶圖書館與雅寶社區的策略文件規範中，一篇真正達標的策略長文與靜態頁面，不能只討好單一對象，而必須同時讓四種視角都拿到 100 分：第一是「人類讀者」，需要清晰的標題階層、段落節奏、對比表格與實戰防呆，能快速抓住重點並安心執行；第二是「搜尋引擎爬蟲與 GSC」，需要乾淨的語意標籤、唯一的 canonical、正確的狀態碼與 Sitemap，以及可被穩定檢索與收錄的結構；第三是「AI 代理與大語言模型」，需要結構明確、術語一致、脈絡完整的章節與程式碼區塊，便於抽取摘要、比對規則與接手維護；第四是「AdSense 合規與版面品質」，需要單一發布商代碼、充足的原創深度與穩定的版面排版（第 1 節四方 100 分總綱）。</p>
+<div class="score-grid">
+  <div class="score-card">
+    <strong>人類讀者 100 分</strong>
+    結構分明、重點先行、實作步驟可複製，沒有空洞廢話與斷裂脈絡，讀完就能動手。
+  </div>
+  <div class="score-card">
+    <strong>爬蟲與 GSC 100 分</strong>
+    單一 <code>canonical</code>、精準 Title 與 Description、<code>TechArticle</code> JSON-LD 與完整內鏈，索引健康。
+  </div>
+  <div class="score-card">
+    <strong>AI 代理 100 分</strong>
+    章節語意清楚、變數與函式命名精確、邊界與防呆條件寫明，便於跨階段交接與自動化理解。
+  </div>
+  <div class="score-card">
+    <strong>AdSense 100 分</strong>
+    全站單一 <code>ca-pub-8637791667872348</code> 腳本、高價值原創長文、乾淨版面與合規互動。
+  </div>
+</div>
+<p>當這四個維度在設計階段就對齊時，網站就不會出現「為了塞關鍵字把文章寫得像機器人」或「為了趕產量把殘缺草稿硬推上線」的矛盾。相反地，越是扎實、清楚、可驗證的內容與管線，越能同時贏得讀者的信任、搜尋引擎的收錄、廣告系統的合規評價，以及 AI 協作的精準度（第 2 節四方協同效應）。</p>
+</section>
+
+<section class="chapter" id="ch5">
+<h2>五、收工前的驗收紀律、Git 提交防呆與長期維運清單</h2>
+<p>每一次收工前的收尾動作，決定了隔天開工是直接進入正軌，還是得花半小時翻找哪裡漏改或哪裡卡住。針對今天處理的食譜同步與新聞產線修補，收工前應落實「先驗證、再抽查、精準提交」三步驟：先用 py_compile 與 PowerShell Parser 驗證語法無誤，再用 Select-String 抽查關鍵修補行是否確實寫入檔案，最後只將目標檔案加入 Git 並推送至主分支，同時讓本機工作區與暫存快取保持清晰可控（第 1 節收工三步驟）。</p>
+<ol>
+  <li><strong>語法與解析驗證</strong>：修改 Python 腳本後執行 <code>python -m py_compile</code>，修改 PowerShell 腳本後執行 AST 語法解析檢查，確認零語法錯誤。</li>
+  <li><strong>關鍵行抽查確認</strong>：使用 <code>Select-String</code> 核對 <code>sys.exit(0)</code>、<code>$exitCode</code> 型別防呆與 <code>sync_recipes_to_curated()</code> 皆已確實寫入目標檔案。</li>
+  <li><strong>精準 Git 發布</strong>：明確指定要發布的檔案執行 <code>git add</code>、<code>git commit</code> 與 <code>git push origin main</code>，避免誤推暫存或敏感設定。</li>
+  <li><strong>待辦與下次觸發點記錄</strong>：清楚記下待補項目（如第 20 道食譜《海帶芽蛋花湯》影片上架後跑選項 [17] 自動同步，以及下次跑選項 [13] 觀察完整輸出），讓每次收工都成為下一次順利起步的起點。</li>
+</ol>
+</section>
+
+  <section class="chapter" id="ch-related">
+    <h2>相關館藏與實戰連結</h2>
+    <ul>
+      <li><a href="https://library.ahpal.com/strategy/shorts-library-adsense-seo-gsc-loop.html">短影音與靜態圖書館雙向導流實戰：Google AdSense 100 分、SEO 100 分與 GSC 100 分架構全書</a></li>
+      <li><a href="https://library.ahpal.com/recipes/index.html">《家常快手與電鍋料理實戰》食譜總覽</a></li>
+      <li><a href="https://library.ahpal.com/strategy/index.html">返回站長策略館藏目錄</a></li>
+      <li><a href="https://library.ahpal.com/index.html">返回雅寶圖書館總館首頁</a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+<p style="margin-top:10px;">雅寶圖書館 · library.ahpal.com · 深度原創教學與實用生活知識庫</p>
+</footer>
+</body>
+</html>
