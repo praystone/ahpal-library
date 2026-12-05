@@ -1,3 +1,5 @@
+https://youtube.com/shorts/hmL8JPAsmIo?feature=share
+
 # RECIPE-07：蒜泥白肉（十分鐘快手冷熱吃） — AI 影片製作與導流包
 
 - 專屬食譜網址：https://library.ahpal.com/recipes/recipe-07.html

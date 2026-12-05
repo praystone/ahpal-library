@@ -1,3 +1,5 @@
+https://youtube.com/shorts/WTSWJ1lSaQ0?feature=share
+
 # RECIPE-08：電鍋版剝皮辣椒雞湯 — AI 影片製作與導流包
 
 - 專屬食譜網址：https://library.ahpal.com/recipes/recipe-08.html
