@@ -1,4 +1,4 @@
-# 《家常快手與電鍋料理實戰》12 道 AI 影片製作與導流總表
+# 《家常快手與電鍋料理實戰》20 道 AI 影片製作與導流總表
 
 | 編號 | 料理名稱 | 腳本檔名 | 專屬導流網址 |
 | :--- | :--- | :--- | :--- |
@@ -14,3 +14,11 @@
 | `recipe-10` | 蒼蠅頭（韭菜花炒肉末） | `recipe-10-video-pack.md` | https://library.ahpal.com/recipes/recipe-10.html |
 | `recipe-11` | 電鍋版高麗菜飯（一鍋到底懶人餐） | `recipe-11-video-pack.md` | https://library.ahpal.com/recipes/recipe-11.html |
 | `recipe-12` | 紫菜蛋花湯（餐廳級絲滑蛋花訣竅） | `recipe-12-video-pack.md` | https://library.ahpal.com/recipes/recipe-12.html |
+| `recipe-13` | 麻油薑泥拌麵線 | `recipe-13-video-pack.md` | https://library.ahpal.com/recipes/recipe-13.html |
+| `recipe-14` | 番茄炒蛋家常版 | `recipe-14-video-pack.md` | https://library.ahpal.com/recipes/recipe-14.html |
+| `recipe-15` | 蒜香奶油煎櫛瓜 | `recipe-15-video-pack.md` | https://library.ahpal.com/recipes/recipe-15.html |
+| `recipe-16` | 醬燒杏鮑菇 | `recipe-16-video-pack.md` | https://library.ahpal.com/recipes/recipe-16.html |
+| `recipe-17` | 香菇肉燥拌飯 | `recipe-17-video-pack.md` | https://library.ahpal.com/recipes/recipe-17.html |
+| `recipe-18` | 蔥花蛋炒飯 | `recipe-18-video-pack.md` | https://library.ahpal.com/recipes/recipe-18.html |
+| `recipe-19` | 酸辣高麗菜 | `recipe-19-video-pack.md` | https://library.ahpal.com/recipes/recipe-19.html |
+| `recipe-20` | 海帶芽蛋花湯 | `recipe-20-video-pack.md` | https://library.ahpal.com/recipes/recipe-20.html |
