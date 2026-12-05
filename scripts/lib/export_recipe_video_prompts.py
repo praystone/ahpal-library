@@ -8,10 +8,16 @@ LIB_ROOT = Path(r"C:\Users\User\ahpal-library")
 INDEX_URL = "https://library.ahpal.com/recipes/index.html"
 
 
-def _short_line(text: str, max_len: int = 12) -> str:
+def _smart_short(text: str, max_len: int = 12) -> str:
     cleaned = re.sub(r"\s+", "", text or "")
     cleaned = cleaned.replace("。", "").replace("！", "").replace("？", "")
-    return cleaned[:max_len] if cleaned else "家常料理上桌"
+    if len(cleaned) <= max_len:
+        return cleaned
+    for sep in ("，", "、", "；", "：", "（"):
+        idx = cleaned[: max_len + 1].rfind(sep)
+        if idx >= 4:
+            return cleaned[:idx]
+    return cleaned[:max_len]
 
 
 def _build_12s_prompt(rec: dict) -> str:
@@ -20,10 +26,14 @@ def _build_12s_prompt(rec: dict) -> str:
     steps = rec.get("steps", [])
     tips = rec.get("pro_tips", [])
 
-    l1 = _short_line(steps[0] if len(steps) > 0 else f"備齊{dish}食材")
-    l2 = _short_line(steps[1] if len(steps) > 1 else f"使用{appliance}加熱烹調")
-    l3 = _short_line(tips[0] if tips else (steps[-1] if steps else "掌握火候拌勻入味"))
-    l4 = _short_line(f"{dish}上桌看雅寶圖書館")
+    l1 = _smart_short(steps[0] if len(steps) > 0 else f"備齊{dish}食材")
+    l2 = _smart_short(steps[1] if len(steps) > 1 else f"使用{appliance}加熱烹調")
+    l3 = _smart_short(tips[0] if tips else (steps[-1] if steps else "掌握火候拌勻入味"))
+
+    short_dish = _smart_short(dish, max_len=6)
+    l4 = f"{short_dish}上桌看雅寶圖書館"
+    if len(l4) > 14:
+        l4 = f"{short_dish}上桌看雅寶"
 
     return (
         f"請直接生成 1 支 12 秒、9:16 直式（1080×1920）美食短影音：{dish}。\n"
@@ -31,7 +41,7 @@ def _build_12s_prompt(rec: dict) -> str:
         f"- 總長 12 秒，4 個鏡頭，每鏡 3 秒。\n"
         f"- 語音方向：親切台灣國語旁白，語速中等、節奏明快，搭配輕快家常背景音與{appliance}烹調聲響。\n"
         f"- 右上角放小小「雅寶圖書館」。\n"
-        f"- 中下方壓繁體中文字幕（每句 12 字以內，無簡體字、無亂碼），旁白與字幕同步：\n"
+        f"- 中下方壓繁體中文字幕（無簡體字、無亂碼），旁白與字幕同步：\n"
         f"  0~3秒：{l1}（旁白：{l1}。）\n"
         f"  3~6秒：{l2}（旁白：{l2}。）\n"
         f"  6~9秒：{l3}（旁白：{l3}。）\n"
