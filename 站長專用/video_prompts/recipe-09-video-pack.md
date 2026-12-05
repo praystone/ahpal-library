@@ -1,3 +1,5 @@
+https://youtube.com/shorts/bXtoGNns3_Q?feature=share
+
 # RECIPE-09：蝦仁滑蛋（清脆彈牙不出水） — AI 影片製作與導流包
 
 - 專屬食譜網址：https://library.ahpal.com/recipes/recipe-09.html

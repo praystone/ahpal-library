@@ -1,3 +1,5 @@
+https://youtube.com/shorts/ZG0bJf44SoA?feature=share
+
 # RECIPE-10：蒼蠅頭（韭菜花炒肉末） — AI 影片製作與導流包
 
 - 專屬食譜網址：https://library.ahpal.com/recipes/recipe-10.html

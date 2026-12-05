@@ -1,3 +1,5 @@
+https://youtube.com/shorts/rVKQWBUoo-Q?feature=share
+
 # RECIPE-11：電鍋版高麗菜飯（一鍋到底懶人餐） — AI 影片製作與導流包
 
 - 專屬食譜網址：https://library.ahpal.com/recipes/recipe-11.html
