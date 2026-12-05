@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 import argparse
-import json
 import os
 import re
 import sys
@@ -46,7 +45,7 @@ def fetch_channel_videos_rss(channel_id: str, timeout: int = 20) -> list[dict]:
 
 
 def normalize_text(text: str) -> str:
-    cleaned = re.sub(r"【[^】]*】", " ", text)
+    cleaned = re.sub(r"【[^】]*】|（[^）]*）|\([^)]*\)", " ", text)
     cleaned = re.sub(r"[｜|／/、，,。！!？?：:（）()\[\]\-—\s]+", "", cleaned)
     return cleaned.lower()
 
@@ -54,21 +53,19 @@ def normalize_text(text: str) -> str:
 def match_video_for_recipe(rec: dict, idx: int, videos: list[dict]) -> dict | None:
     dish_title = menu.get_recipe_title(rec)
     norm_dish = normalize_text(dish_title)
+    core_dish = normalize_text(re.sub(r"（[^）]*）|\([^)]*\)", "", dish_title))
     slug = str(rec.get("slug") or "").lower()
 
     num_match = re.search(r"(\d{1,2})", slug)
     recipe_num = f"{int(num_match.group(1)):02d}" if num_match else f"{idx:02d}"
 
-    exact_or_sub = []
-    for v in videos:
-        norm_v = normalize_text(v["title"])
-        if norm_dish and (norm_dish in norm_v or norm_v in norm_dish):
-            exact_or_sub.append(v)
-
-    if len(exact_or_sub) == 1:
-        return exact_or_sub[0]
-    if len(exact_or_sub) > 1:
-        return exact_or_sub[0]
+    for candidate in (norm_dish, core_dish):
+        if not candidate:
+            continue
+        for v in videos:
+            norm_v = normalize_text(v["title"])
+            if candidate in norm_v or norm_v in candidate:
+                return v
 
     for v in videos:
         v_lower = v["title"].lower()
@@ -80,8 +77,18 @@ def match_video_for_recipe(rec: dict, idx: int, videos: list[dict]) -> dict | No
     return None
 
 
+def get_recipes_list(data) -> list[dict]:
+    if isinstance(data, list):
+        return data
+    if isinstance(data, dict):
+        recipes = data.get("recipes")
+        if isinstance(recipes, list):
+            return recipes
+    return []
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="自動探針抓取 YouTube 影片 ID 並回填食譜錨點")
+    parser = argparse.ArgumentParser(description="全自動探針抓取 YouTube 影片 ID 並回填食譜錨點")
     parser.add_argument("--channel-id", default=os.environ.get("YT_CHANNEL_ID", DEFAULT_CHANNEL_ID))
     parser.add_argument("--dry-run", action="store_true", help="只顯示比對結果，不寫入檔案")
     parser.add_argument("--force-sync", action="store_true", help="即使 ID 未變更也重新執行 build 與 HTML 錨點同步")
@@ -99,7 +106,7 @@ def main() -> None:
 
     print(f"[PROBE] 頻道 {args.channel_id} 取得 {len(videos)} 筆公開影片")
     data = menu.load_recipes()
-    recipes = data.get("recipes", [])
+    recipes = get_recipes_list(data)
 
     changed_count = 0
     for idx, rec in enumerate(recipes, start=1):
