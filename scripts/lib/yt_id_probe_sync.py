@@ -1,8 +1,13 @@
+
+#AI真懶惰連序頭都不寫
+#yt_id_probe_sync.py  雅寶食譜YT同步大權 V 1.1
 # -*- coding: utf-8 -*-
 import argparse
+import json
 import os
 import re
 import sys
+import tempfile
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -15,6 +20,122 @@ import recipe_video_anchor_menu as menu  # noqa: E402
 
 DEFAULT_CHANNEL_ID = "UC5tmPGcez6ZRlSc1QtQGpqw"
 RSS_URL_TEMPLATE = "https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
+
+# 食譜自動同步進 curated.json 的路徑（可用環境變數覆寫）
+CURATED_JSON_PATH = Path(
+    os.environ.get("AHPAL_CURATED_JSON", r"C:\Users\User\ahpal-static\curated.json")
+)
+
+
+def _atomic_write_json(target_path: Path, payload) -> None:
+    """使用暫存檔 + os.replace 原子寫入 JSON，避免寫檔中斷損毀目標檔案。"""
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    serialized = json.dumps(payload, ensure_ascii=False, indent=2)
+
+    tmp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=str(target_path.parent),
+            prefix=f".{target_path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as tf:
+            tmp_path = Path(tf.name)
+            tf.write(serialized)
+            tf.flush()
+            os.fsync(tf.fileno())
+
+        os.replace(str(tmp_path), str(target_path))
+        tmp_path = None
+    finally:
+        if tmp_path is not None and tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except Exception:
+                pass
+
+
+def sync_recipes_to_curated(
+    curated_path: Path = CURATED_JSON_PATH,
+    recipes_path: Path | None = None,
+) -> int:
+    """
+    把 home_cooking.json 的食譜同步進 curated.json（以 url 去重）。
+    - 新食譜：新增一筆 {title, url, desc}
+    - 舊食譜：title 或 desc 有變更時更新
+    - 沒變更：跳過
+    回傳實際變更的筆數。
+    """
+    recipes_file = Path(recipes_path) if recipes_path else Path(menu.JSON_PATH)
+    curated_file = Path(curated_path)
+
+    if not recipes_file.exists():
+        return 0
+
+    # 讀 curated.json（不存在或格式錯誤時視為空清單）
+    if curated_file.exists():
+        try:
+            curated = json.loads(curated_file.read_text(encoding="utf-8"))
+        except Exception:
+            curated = []
+    else:
+        curated = []
+    if not isinstance(curated, list):
+        curated = []
+
+    # 讀 home_cooking.json
+    try:
+        raw_recipes = json.loads(recipes_file.read_text(encoding="utf-8"))
+    except Exception:
+        return 0
+    recipes = raw_recipes if isinstance(raw_recipes, list) else raw_recipes.get("recipes", [])
+    if not isinstance(recipes, list):
+        return 0
+
+    by_url = {
+        str(item.get("url", "")).strip(): item
+        for item in curated
+        if isinstance(item, dict) and str(item.get("url", "")).strip()
+    }
+
+    changed = 0
+    for idx, r in enumerate(recipes, 1):
+        if not isinstance(r, dict):
+            continue
+        slug = str(r.get("slug") or f"recipe-{idx:02d}").strip()
+        title = str(
+            r.get("title") or r.get("name") or r.get("dish_name") or slug
+        ).strip()
+        desc = str(
+            r.get("desc")
+            or r.get("description")
+            or r.get("summary")
+            or f"雅寶圖書館家常與電鍋料理實戰：{title}"
+        ).strip()
+        url = f"https://library.ahpal.com/recipes/{slug}.html"
+
+        if url in by_url:
+            entry = by_url[url]
+            if entry.get("title") != title or entry.get("desc") != desc:
+                entry["title"] = title
+                entry["desc"] = desc
+                changed += 1
+        else:
+            new_entry = {"title": title, "url": url, "desc": desc}
+            curated.append(new_entry)
+            by_url[url] = new_entry
+            changed += 1
+
+    if changed > 0:
+        try:
+            _atomic_write_json(curated_file, curated)
+        except Exception as exc:
+            print(f"[WARN] 寫入 curated.json 失敗：{exc}")
+            return 0
+
+    return changed
 
 
 def fetch_channel_videos_rss(channel_id: str, timeout: int = 20) -> list[dict]:
@@ -131,6 +252,13 @@ def main() -> None:
     if changed_count > 0:
         menu.save_recipes(data)
         print(f"[SAVE] 已更新 {changed_count} 筆 youtube_id 至 {menu.JSON_PATH}")
+
+    # ── 自動同步食譜進 curated.json（每次寫檔後執行一次，原子寫入） ──
+    synced_curated = sync_recipes_to_curated()
+    if synced_curated > 0:
+        print(f"[CURATED] 已同步 {synced_curated} 筆食譜變更進 {CURATED_JSON_PATH}")
+    else:
+        print("[CURATED] 食譜與 curated.json 已一致，無需更新。")
 
     if changed_count > 0 or args.force_sync:
         menu.run_pipeline()
