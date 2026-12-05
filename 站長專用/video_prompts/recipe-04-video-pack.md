@@ -1,3 +1,5 @@
+https://youtube.com/shorts/voSBj2ycbB4?feature=share
+
 # RECIPE-04：電鍋瓜仔蒸肉餅（古早味下飯菜） — AI 影片製作與導流包
 
 - 專屬食譜網址：https://library.ahpal.com/recipes/recipe-04.html
