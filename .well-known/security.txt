@@ -1,0 +1,4 @@
+Contact: mailto:admin@ahpal.com
+Preferred-Languages: zh-TW, en
+Canonical: https://library.ahpal.com/.well-known/security.txt
+Expires: 2027-12-31T23:59:59.000Z
