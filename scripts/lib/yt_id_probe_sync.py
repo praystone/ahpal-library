@@ -1,0 +1,143 @@
+# -*- coding: utf-8 -*-
+import argparse
+import json
+import os
+import re
+import sys
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+LIB_DIR = Path(__file__).resolve().parent
+if str(LIB_DIR) not in sys.path:
+    sys.path.insert(0, str(LIB_DIR))
+
+import recipe_video_anchor_menu as menu  # noqa: E402
+
+DEFAULT_CHANNEL_ID = "UC5tmPGcez6ZRlSc1QtQGpqw"
+RSS_URL_TEMPLATE = "https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
+
+
+def fetch_channel_videos_rss(channel_id: str, timeout: int = 20) -> list[dict]:
+    url = RSS_URL_TEMPLATE.format(channel_id=channel_id)
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ahpal-probe/1.0"},
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        xml_bytes = resp.read()
+
+    root = ET.fromstring(xml_bytes)
+    ns = {
+        "atom": "http://www.w3.org/2005/Atom",
+        "yt": "http://www.youtube.com/xml/schemas/2015",
+    }
+    videos: list[dict] = []
+    for entry in root.findall("atom:entry", ns):
+        vid_el = entry.find("yt:videoId", ns)
+        title_el = entry.find("atom:title", ns)
+        pub_el = entry.find("atom:published", ns)
+        vid = (vid_el.text or "").strip() if vid_el is not None else ""
+        title = (title_el.text or "").strip() if title_el is not None else ""
+        published = (pub_el.text or "").strip() if pub_el is not None else ""
+        if vid and menu.YT_ID_RE.match(vid) and title:
+            videos.append({"video_id": vid, "title": title, "published": published})
+    return videos
+
+
+def normalize_text(text: str) -> str:
+    cleaned = re.sub(r"【[^】]*】", " ", text)
+    cleaned = re.sub(r"[｜|／/、，,。！!？?：:（）()\[\]\-—\s]+", "", cleaned)
+    return cleaned.lower()
+
+
+def match_video_for_recipe(rec: dict, idx: int, videos: list[dict]) -> dict | None:
+    dish_title = menu.get_recipe_title(rec)
+    norm_dish = normalize_text(dish_title)
+    slug = str(rec.get("slug") or "").lower()
+
+    num_match = re.search(r"(\d{1,2})", slug)
+    recipe_num = f"{int(num_match.group(1)):02d}" if num_match else f"{idx:02d}"
+
+    exact_or_sub = []
+    for v in videos:
+        norm_v = normalize_text(v["title"])
+        if norm_dish and (norm_dish in norm_v or norm_v in norm_dish):
+            exact_or_sub.append(v)
+
+    if len(exact_or_sub) == 1:
+        return exact_or_sub[0]
+    if len(exact_or_sub) > 1:
+        return exact_or_sub[0]
+
+    for v in videos:
+        v_lower = v["title"].lower()
+        if dish_title and dish_title.lower() in v_lower:
+            return v
+        if f"recipe-{recipe_num}" in v_lower or f"#{recipe_num}" in v_lower:
+            return v
+
+    return None
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="自動探針抓取 YouTube 影片 ID 並回填食譜錨點")
+    parser.add_argument("--channel-id", default=os.environ.get("YT_CHANNEL_ID", DEFAULT_CHANNEL_ID))
+    parser.add_argument("--dry-run", action="store_true", help="只顯示比對結果，不寫入檔案")
+    parser.add_argument("--force-sync", action="store_true", help="即使 ID 未變更也重新執行 build 與 HTML 錨點同步")
+    args = parser.parse_args()
+
+    if not menu.JSON_PATH.exists():
+        print(f"[ERROR] 找不到食譜資料檔：{menu.JSON_PATH}")
+        sys.exit(1)
+
+    try:
+        videos = fetch_channel_videos_rss(args.channel_id)
+    except Exception as exc:
+        print(f"[ERROR] 探針抓取 YouTube RSS 失敗：{exc}")
+        sys.exit(1)
+
+    print(f"[PROBE] 頻道 {args.channel_id} 取得 {len(videos)} 筆公開影片")
+    data = menu.load_recipes()
+    recipes = data.get("recipes", [])
+
+    changed_count = 0
+    for idx, rec in enumerate(recipes, start=1):
+        dish_title = menu.get_recipe_title(rec)
+        cur_id = str(rec.get("youtube_id") or "").strip()
+        matched = match_video_for_recipe(rec, idx, videos)
+
+        if not matched:
+            continue
+
+        new_id = matched["video_id"]
+        if new_id != cur_id:
+            print(f"[MATCH] #{idx:02d} {dish_title} -> {new_id} ({matched['title']})")
+            if not args.dry_run:
+                rec["youtube_id"] = new_id
+                changed_count += 1
+
+    if args.dry_run:
+        print(f"[DRY-RUN] 預估更新 {changed_count} 筆食譜，未寫入任何檔案。")
+        return
+
+    if changed_count > 0:
+        menu.save_recipes(data)
+        print(f"[SAVE] 已更新 {changed_count} 筆 youtube_id 至 {menu.JSON_PATH}")
+
+    if changed_count > 0 or args.force_sync:
+        menu.run_pipeline()
+        synced = 0
+        for rec in recipes:
+            yt_id = str(rec.get("youtube_id") or "").strip()
+            sub_text = str(rec.get("video_subtitle") or "").strip()
+            if yt_id or sub_text:
+                if menu.sync_html_anchor(rec, yt_id, sub_text, "", ""):
+                    synced += 1
+        print(f"[SYNC] 已完成 pipeline 建置與 {synced} 份食譜 HTML 錨點同步。")
+    else:
+        print("[SKIP] 無新的 YouTube ID 變更，略過建置與 HTML 同步。")
+
+
+if __name__ == "__main__":
+    main()
