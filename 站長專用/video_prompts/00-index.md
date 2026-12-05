@@ -22,3 +22,13 @@
 | `recipe-18` | 蔥花蛋炒飯 | `recipe-18-video-pack.md` | https://library.ahpal.com/recipes/recipe-18.html |
 | `recipe-19` | 酸辣高麗菜 | `recipe-19-video-pack.md` | https://library.ahpal.com/recipes/recipe-19.html |
 | `recipe-20` | 海帶芽蛋花湯 | `recipe-20-video-pack.md` | https://library.ahpal.com/recipes/recipe-20.html |
+| `recipe-21` | 蛤蜊絲瓜麵線 | `recipe-21-video-pack.md` | https://library.ahpal.com/recipes/recipe-21.html |
+| `recipe-22` | 電鍋麻油猴頭菇炊飯 | `recipe-22-video-pack.md` | https://library.ahpal.com/recipes/recipe-22.html |
+| `recipe-23` | 塔香三杯杏鮑菇 | `recipe-23-video-pack.md` | https://library.ahpal.com/recipes/recipe-23.html |
+| `recipe-24` | 電鍋剝皮辣椒雞湯 | `recipe-24-video-pack.md` | https://library.ahpal.com/recipes/recipe-24.html |
+| `recipe-25` | 番茄滑蛋炒蝦仁 | `recipe-25-video-pack.md` | https://library.ahpal.com/recipes/recipe-25.html |
+| `recipe-26` | 電鍋梅干扣肉 | `recipe-26-video-pack.md` | https://library.ahpal.com/recipes/recipe-26.html |
+| `recipe-27` | 蒜香奶油櫛瓜炒培根 | `recipe-27-video-pack.md` | https://library.ahpal.com/recipes/recipe-27.html |
+| `recipe-28` | 電鍋紫米紅豆甜湯 | `recipe-28-video-pack.md` | https://library.ahpal.com/recipes/recipe-28.html |
+| `recipe-29` | 醬燒豆腐鑲肉 | `recipe-29-video-pack.md` | https://library.ahpal.com/recipes/recipe-29.html |
+| `recipe-30` | 薑絲蛤蜊冬瓜湯 | `recipe-30-video-pack.md` | https://library.ahpal.com/recipes/recipe-30.html |

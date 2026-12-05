@@ -1374,6 +1374,708 @@
       },
       "next_recipe": null,
       "youtube_id": ""
+    },
+    {
+      "rescue": "若絲瓜出水偏少可補少量熱水；蛤蜊一開殼就要撈或關火，久煮會縮水變韌。",
+      "title": "蛤蜊絲瓜麵線",
+      "id": 21,
+      "time_minutes": 15,
+      "ingredients": [
+        {
+          "item": "絲瓜",
+          "amount": "350g",
+          "note": ""
+        },
+        {
+          "item": "蛤蜊",
+          "amount": "300g",
+          "note": ""
+        },
+        {
+          "item": "手工麵線",
+          "amount": "120g",
+          "note": ""
+        },
+        {
+          "item": "薑絲",
+          "amount": "15g",
+          "note": ""
+        },
+        {
+          "item": "米酒",
+          "amount": "1 大匙",
+          "note": ""
+        },
+        {
+          "item": "鹽",
+          "amount": "適量",
+          "note": ""
+        }
+      ],
+      "slug": "recipe-21",
+      "category": "家常快手",
+      "steps": [
+        "蛤蜊吐沙洗淨；絲瓜去皮切滾刀塊；麵線另起滾水煮約 1.5～2 分鐘撈起瀝乾並拌少許油防沾黏。",
+        "鍋中放少許油爆香薑絲，下絲瓜塊中火炒軟出水，加入約 150ml 水煮滾。",
+        "放入蛤蜊與米酒蓋鍋約 1 分鐘，見蛤蜊陸續開殼立刻放入麵線拌勻，試鹹度後起鍋。"
+      ],
+      "shorts_hook": "15 分鐘上桌！蛤蜊一開殼就起鍋，絲瓜清甜不發黑。",
+      "dish_name": "蛤蜊絲瓜麵線",
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-21.html",
+      "appliance": "瓦斯爐／IH爐＋炒鍋",
+      "servings": "2～3 人份",
+      "prep_minutes": 5,
+      "cook_minutes": 10,
+      "pro_tips": [
+        "若絲瓜出水偏少可補少量熱水；蛤蜊一開殼就要撈或關火，久煮會縮水變韌。"
+      ],
+      "summary": "蛤蜊絲瓜麵線（家常快手，約 15 分鐘）。15 分鐘上桌！蛤蜊一開殼就起鍋，絲瓜清甜不發黑。 若絲瓜出水偏少可補少量熱水；蛤蜊一開殼就要撈或關火，久煮會縮水變韌。",
+      "tool_cta": {
+        "label": "想依用餐人數等比例放大食材與水量？前往雅寶工具箱換算",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "海帶芽蛋花湯",
+        "url": "https://library.ahpal.com/recipes/recipe-20.html"
+      },
+      "next_recipe": {
+        "title": "電鍋麻油猴頭菇炊飯",
+        "url": "https://library.ahpal.com/recipes/recipe-22.html"
+      },
+      "youtube_id": ""
+    },
+    {
+      "rescue": "猴頭菇一定要先擠乾再煸，否則吸飽多餘水分會讓炊飯偏濕軟；黑麻油避免大火久炸發苦。",
+      "title": "電鍋麻油猴頭菇炊飯",
+      "id": 22,
+      "time_minutes": 35,
+      "ingredients": [
+        {
+          "item": "白米",
+          "amount": "2 杯",
+          "note": ""
+        },
+        {
+          "item": "猴頭菇",
+          "amount": "150g",
+          "note": ""
+        },
+        {
+          "item": "老薑片",
+          "amount": "25g",
+          "note": ""
+        },
+        {
+          "item": "黑麻油",
+          "amount": "2 大匙",
+          "note": ""
+        },
+        {
+          "item": "醬油",
+          "amount": "1.5 大匙",
+          "note": ""
+        },
+        {
+          "item": "米酒",
+          "amount": "1.5 大匙",
+          "note": ""
+        },
+        {
+          "item": "水",
+          "amount": "2 杯",
+          "note": ""
+        }
+      ],
+      "slug": "recipe-22",
+      "category": "電鍋料理",
+      "steps": [
+        "白米洗淨沥乾；猴頭菇解凍擠乾水分、切適口塊狀。",
+        "平底鍋放黑麻油與老薑片小火煸香至薑片微捲，下猴頭菇拌炒出香氣後關火。",
+        "將白米、水、醬油、米酒與煸香的麻油猴頭菇倒入內鍋拌勻，外鍋加 1.5 杯水按下開關，跳起後悶 10 分鐘再鬆飯。"
+      ],
+      "shorts_hook": "電鍋一鍵炊飯！麻油薑香先煸再蒸，粒粒分明超下飯。",
+      "dish_name": "電鍋麻油猴頭菇炊飯",
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-22.html",
+      "appliance": "大同電鍋／萬用電鍋",
+      "servings": "2～3 人份",
+      "prep_minutes": 11,
+      "cook_minutes": 24,
+      "pro_tips": [
+        "猴頭菇一定要先擠乾再煸，否則吸飽多餘水分會讓炊飯偏濕軟；黑麻油避免大火久炸發苦。"
+      ],
+      "summary": "電鍋麻油猴頭菇炊飯（電鍋料理，約 35 分鐘）。電鍋一鍵炊飯！麻油薑香先煸再蒸，粒粒分明超下飯。 猴頭菇一定要先擠乾再煸，否則吸飽多餘水分會讓炊飯偏濕軟；黑麻油避免大火久炸發苦。",
+      "tool_cta": {
+        "label": "想依用餐人數等比例放大食材與水量？前往雅寶工具箱換算",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "蛤蜊絲瓜麵線",
+        "url": "https://library.ahpal.com/recipes/recipe-21.html"
+      },
+      "next_recipe": {
+        "title": "塔香三杯杏鮑菇",
+        "url": "https://library.ahpal.com/recipes/recipe-23.html"
+      },
+      "youtube_id": ""
+    },
+    {
+      "rescue": "杏鮑菇先乾煸去水再下醬汁，口感會更像肉塊且不易出水稀釋醬汁；九層塔最後下才不會變黑。",
+      "title": "塔香三杯杏鮑菇",
+      "id": 23,
+      "time_minutes": 15,
+      "ingredients": [
+        {
+          "item": "杏鮑菇",
+          "amount": "350g",
+          "note": ""
+        },
+        {
+          "item": "九層塔葉",
+          "amount": "30g",
+          "note": ""
+        },
+        {
+          "item": "蒜片",
+          "amount": "20g",
+          "note": ""
+        },
+        {
+          "item": "薑片",
+          "amount": "20g",
+          "note": ""
+        },
+        {
+          "item": "麻油",
+          "amount": "1 大匙",
+          "note": ""
+        },
+        {
+          "item": "醬油膏",
+          "amount": "1.5 大匙",
+          "note": ""
+        },
+        {
+          "item": "米酒",
+          "amount": "1 大匙",
+          "note": ""
+        },
+        {
+          "item": "糖",
+          "amount": "1 小匙",
+          "note": ""
+        }
+      ],
+      "slug": "recipe-23",
+      "category": "家常快手",
+      "steps": [
+        "杏鮑菇切滾刀塊，乾鍋或少油中火先煸出水分並表面微焦，盛出備用。",
+        "原鍋加麻油、薑片與蒜片小火炒香，倒入杏鮑菇與醬油膏、米酒、糖翻炒均勻。",
+        "轉中小火收汁至醬汁巴附杏鮑菇，最後關火拌入九層塔葉利用餘溫炒出香氣即起鍋。"
+      ],
+      "shorts_hook": "免開炸鍋！三杯杏鮑菇先煸再收汁，九層塔香一秒上桌。",
+      "dish_name": "塔香三杯杏鮑菇",
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-23.html",
+      "appliance": "瓦斯爐／IH爐＋炒鍋",
+      "servings": "2～3 人份",
+      "prep_minutes": 5,
+      "cook_minutes": 10,
+      "pro_tips": [
+        "杏鮑菇先乾煸去水再下醬汁，口感會更像肉塊且不易出水稀釋醬汁；九層塔最後下才不會變黑。"
+      ],
+      "summary": "塔香三杯杏鮑菇（家常快手，約 15 分鐘）。免開炸鍋！三杯杏鮑菇先煸再收汁，九層塔香一秒上桌。 杏鮑菇先乾煸去水再下醬汁，口感會更像肉塊且不易出水稀釋醬汁；九層塔最後下才不會變黑。",
+      "tool_cta": {
+        "label": "想依用餐人數等比例放大食材與水量？前往雅寶工具箱換算",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "電鍋麻油猴頭菇炊飯",
+        "url": "https://library.ahpal.com/recipes/recipe-22.html"
+      },
+      "next_recipe": {
+        "title": "電鍋剝皮辣椒雞湯",
+        "url": "https://library.ahpal.com/recipes/recipe-24.html"
+      },
+      "youtube_id": ""
+    },
+    {
+      "rescue": "剝皮辣椒本身已有鹹度，建議最後再微調鹽分避免過鹹；雞肉先川燙能讓湯頭更清澈。",
+      "title": "電鍋剝皮辣椒雞湯",
+      "id": 24,
+      "time_minutes": 40,
+      "ingredients": [
+        {
+          "item": "去骨雞腿肉",
+          "amount": "400g",
+          "note": ""
+        },
+        {
+          "item": "剝皮辣椒",
+          "amount": "6 條",
+          "note": ""
+        },
+        {
+          "item": "剝皮辣椒湯汁",
+          "amount": "4 大匙",
+          "note": ""
+        },
+        {
+          "item": "乾香菇",
+          "amount": "4 朵",
+          "note": ""
+        },
+        {
+          "item": "薑片",
+          "amount": "15g",
+          "note": ""
+        },
+        {
+          "item": "水",
+          "amount": "600ml",
+          "note": ""
+        }
+      ],
+      "slug": "recipe-24",
+      "category": "電鍋料理",
+      "steps": [
+        "雞腿肉切塊川燙去血水洗淨；乾香菇泡軟切絲，香菇水留用。",
+        "將雞肉、香菇、薑片、剝皮辣椒與湯汁放入內鍋，加入香菇水與清水至總水量約 600～700ml。",
+        "電鍋外鍋放 1.5 杯水蒸至跳起，悶 10 分鐘後試鹹度，若不夠鹹再以少許鹽或剝皮辣椒汁微調。"
+      ],
+      "shorts_hook": "天冷必煮！電鍋剝皮辣椒雞湯，微辣回甘暖胃不死鹹。",
+      "dish_name": "電鍋剝皮辣椒雞湯",
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-24.html",
+      "appliance": "大同電鍋／萬用電鍋",
+      "servings": "2～3 人份",
+      "prep_minutes": 13,
+      "cook_minutes": 27,
+      "pro_tips": [
+        "剝皮辣椒本身已有鹹度，建議最後再微調鹽分避免過鹹；雞肉先川燙能讓湯頭更清澈。"
+      ],
+      "summary": "電鍋剝皮辣椒雞湯（電鍋料理，約 40 分鐘）。天冷必煮！電鍋剝皮辣椒雞湯，微辣回甘暖胃不死鹹。 剝皮辣椒本身已有鹹度，建議最後再微調鹽分避免過鹹；雞肉先川燙能讓湯頭更清澈。",
+      "tool_cta": {
+        "label": "想依用餐人數等比例放大食材與水量？前往雅寶工具箱換算",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "塔香三杯杏鮑菇",
+        "url": "https://library.ahpal.com/recipes/recipe-23.html"
+      },
+      "next_recipe": {
+        "title": "番茄滑蛋炒蝦仁",
+        "url": "https://library.ahpal.com/recipes/recipe-25.html"
+      },
+      "youtube_id": ""
+    },
+    {
+      "rescue": "蛋液加一點太白粉水能鎖住水分，半熟就要關火靠餘溫熟成，炒太老會變乾。",
+      "title": "番茄滑蛋炒蝦仁",
+      "id": 25,
+      "time_minutes": 15,
+      "ingredients": [
+        {
+          "item": "牛番茄",
+          "amount": "2 顆（約 300g）",
+          "note": ""
+        },
+        {
+          "item": "草蝦仁",
+          "amount": "220g",
+          "note": ""
+        },
+        {
+          "item": "雞蛋",
+          "amount": "3 顆",
+          "note": ""
+        },
+        {
+          "item": "蔥花",
+          "amount": "15g",
+          "note": ""
+        },
+        {
+          "item": "米酒",
+          "amount": "1 小匙",
+          "note": ""
+        },
+        {
+          "item": "太白粉水",
+          "amount": "1 大匙",
+          "note": ""
+        },
+        {
+          "item": "鹽",
+          "amount": "適量",
+          "note": ""
+        }
+      ],
+      "slug": "recipe-25",
+      "category": "家常快手",
+      "steps": [
+        "蝦仁開背去腸泥，加少許米酒與白胡椒抓勻；雞蛋打散加入太白粉水拌勻；番茄切小塊。",
+        "熱鍋下油先滑炒蝦仁至約八分熟撈起；再下番茄塊炒出茄紅素與微汁。",
+        "倒入蛋液輕推至半熟凝固，放回蝦仁與蔥花快速拌合即起鍋。"
+      ],
+      "shorts_hook": "滑蛋不老的祕訣！番茄蝦仁加這一步，滑嫩多汁超下飯。",
+      "dish_name": "番茄滑蛋炒蝦仁",
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-25.html",
+      "appliance": "瓦斯爐／IH爐＋炒鍋",
+      "servings": "2～3 人份",
+      "prep_minutes": 5,
+      "cook_minutes": 10,
+      "pro_tips": [
+        "蛋液加一點太白粉水能鎖住水分，半熟就要關火靠餘溫熟成，炒太老會變乾。"
+      ],
+      "summary": "番茄滑蛋炒蝦仁（家常快手，約 15 分鐘）。滑蛋不老的祕訣！番茄蝦仁加這一步，滑嫩多汁超下飯。 蛋液加一點太白粉水能鎖住水分，半熟就要關火靠餘溫熟成，炒太老會變乾。",
+      "tool_cta": {
+        "label": "想依用餐人數等比例放大食材與水量？前往雅寶工具箱換算",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "電鍋剝皮辣椒雞湯",
+        "url": "https://library.ahpal.com/recipes/recipe-24.html"
+      },
+      "next_recipe": {
+        "title": "電鍋梅干扣肉",
+        "url": "https://library.ahpal.com/recipes/recipe-26.html"
+      },
+      "youtube_id": ""
+    },
+    {
+      "rescue": "梅干菜一定要多洗幾次把細沙洗乾淨，否則咬到沙會影響口感；五花肉先煎過再蒸比較不油膩。",
+      "title": "電鍋梅干扣肉",
+      "id": 26,
+      "time_minutes": 60,
+      "ingredients": [
+        {
+          "item": "帶皮五花肉",
+          "amount": "500g",
+          "note": ""
+        },
+        {
+          "item": "客家梅干菜",
+          "amount": "60g",
+          "note": ""
+        },
+        {
+          "item": "蒜末",
+          "amount": "15g",
+          "note": ""
+        },
+        {
+          "item": "醬油",
+          "amount": "2.5 大匙",
+          "note": ""
+        },
+        {
+          "item": "米酒",
+          "amount": "1 大匙",
+          "note": ""
+        },
+        {
+          "item": "冰糖",
+          "amount": "1 小匙",
+          "note": ""
+        },
+        {
+          "item": "水",
+          "amount": "200ml",
+          "note": ""
+        }
+      ],
+      "slug": "recipe-26",
+      "category": "電鍋料理",
+      "steps": [
+        "梅干菜泡水洗淨多次去除沙粒，擠乾後切段並與蒜末、少許糖拌勻。",
+        "五花肉整塊入鍋煎至表皮微焦定型，切片後與梅干菜分層排入內鍋，淋上醬油、米酒與水。",
+        "電鍋外鍋放 2 杯水蒸煮，跳起後悶 15 分鐘，肉質軟爛入味即可上桌。"
+      ],
+      "shorts_hook": "古早味電鍋扣肉！梅干洗淨不卡沙，軟嫩入味配飯神器。",
+      "dish_name": "電鍋梅干扣肉",
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-26.html",
+      "appliance": "大同電鍋／萬用電鍋",
+      "servings": "2～3 人份",
+      "prep_minutes": 20,
+      "cook_minutes": 40,
+      "pro_tips": [
+        "梅干菜一定要多洗幾次把細沙洗乾淨，否則咬到沙會影響口感；五花肉先煎過再蒸比較不油膩。"
+      ],
+      "summary": "電鍋梅干扣肉（電鍋料理，約 60 分鐘）。古早味電鍋扣肉！梅干洗淨不卡沙，軟嫩入味配飯神器。 梅干菜一定要多洗幾次把細沙洗乾淨，否則咬到沙會影響口感；五花肉先煎過再蒸比較不油膩。",
+      "tool_cta": {
+        "label": "想依用餐人數等比例放大食材與水量？前往雅寶工具箱換算",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "番茄滑蛋炒蝦仁",
+        "url": "https://library.ahpal.com/recipes/recipe-25.html"
+      },
+      "next_recipe": {
+        "title": "蒜香奶油櫛瓜炒培根",
+        "url": "https://library.ahpal.com/recipes/recipe-27.html"
+      },
+      "youtube_id": ""
+    },
+    {
+      "rescue": "櫛瓜水分多，大火快炒或中火短時間完成即可，炒太久會出水軟爛。",
+      "title": "蒜香奶油櫛瓜炒培根",
+      "id": 27,
+      "time_minutes": 12,
+      "ingredients": [
+        {
+          "item": "櫛瓜",
+          "amount": "250g",
+          "note": ""
+        },
+        {
+          "item": "培根",
+          "amount": "80g",
+          "note": ""
+        },
+        {
+          "item": "蒜末",
+          "amount": "15g",
+          "note": ""
+        },
+        {
+          "item": "無鹽奶油",
+          "amount": "10g",
+          "note": ""
+        },
+        {
+          "item": "黑胡椒",
+          "amount": "少許",
+          "note": ""
+        }
+      ],
+      "slug": "recipe-27",
+      "category": "家常快手",
+      "steps": [
+        "櫛瓜洗淨切厚片或半月片；培根切小段。",
+        "平底鍋放培根中火煎出油脂至微酥，推至一側下蒜末炒香。",
+        "放入櫛瓜快速翻炒約 2～3 分鐘至熟透仍保有脆度，最後下無鹽奶油與黑胡椒拌勻起鍋。"
+      ],
+      "shorts_hook": "12 分鐘快手菜！培根油脂搭櫛瓜，最後一顆奶油香氣炸裂。",
+      "dish_name": "蒜香奶油櫛瓜炒培根",
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-27.html",
+      "appliance": "瓦斯爐／IH爐＋炒鍋",
+      "servings": "2～3 人份",
+      "prep_minutes": 5,
+      "cook_minutes": 8,
+      "pro_tips": [
+        "櫛瓜水分多，大火快炒或中火短時間完成即可，炒太久會出水軟爛。"
+      ],
+      "summary": "蒜香奶油櫛瓜炒培根（家常快手，約 12 分鐘）。12 分鐘快手菜！培根油脂搭櫛瓜，最後一顆奶油香氣炸裂。 櫛瓜水分多，大火快炒或中火短時間完成即可，炒太久會出水軟爛。",
+      "tool_cta": {
+        "label": "想依用餐人數等比例放大食材與水量？前往雅寶工具箱換算",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "電鍋梅干扣肉",
+        "url": "https://library.ahpal.com/recipes/recipe-26.html"
+      },
+      "next_recipe": {
+        "title": "電鍋紫米紅豆甜湯",
+        "url": "https://library.ahpal.com/recipes/recipe-28.html"
+      },
+      "youtube_id": ""
+    },
+    {
+      "rescue": "冰糖建議等豆子蒸軟後再放，若太早下糖會讓豆皮不易煮透。",
+      "title": "電鍋紫米紅豆甜湯",
+      "id": 28,
+      "time_minutes": 50,
+      "ingredients": [
+        {
+          "item": "紫米",
+          "amount": "0.5 杯",
+          "note": ""
+        },
+        {
+          "item": "紅豆",
+          "amount": "0.5 杯",
+          "note": ""
+        },
+        {
+          "item": "冰糖",
+          "amount": "40g",
+          "note": ""
+        },
+        {
+          "item": "水",
+          "amount": "800ml",
+          "note": ""
+        }
+      ],
+      "slug": "recipe-28",
+      "category": "電鍋料理",
+      "steps": [
+        "紅豆與紫米分別洗淨，加水浸泡至少 2～4 小時（或冷藏隔夜）。",
+        "將泡好的紅豆、紫米與 800ml 水放入內鍋，外鍋加 1.5 杯水蒸至跳起，悶 10 分鐘。",
+        "加入冰糖攪拌至融化，再以外鍋 0.5 杯水蒸一次至甜味入心即可。"
+      ],
+      "shorts_hook": "綿密不破皮！電鍋紫米紅豆湯，冰糖最後放才煮得透。",
+      "dish_name": "電鍋紫米紅豆甜湯",
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-28.html",
+      "appliance": "大同電鍋／萬用電鍋",
+      "servings": "2～3 人份",
+      "prep_minutes": 16,
+      "cook_minutes": 34,
+      "pro_tips": [
+        "冰糖建議等豆子蒸軟後再放，若太早下糖會讓豆皮不易煮透。"
+      ],
+      "summary": "電鍋紫米紅豆甜湯（電鍋料理，約 50 分鐘）。綿密不破皮！電鍋紫米紅豆湯，冰糖最後放才煮得透。 冰糖建議等豆子蒸軟後再放，若太早下糖會讓豆皮不易煮透。",
+      "tool_cta": {
+        "label": "想依用餐人數等比例放大食材與水量？前往雅寶工具箱換算",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "蒜香奶油櫛瓜炒培根",
+        "url": "https://library.ahpal.com/recipes/recipe-27.html"
+      },
+      "next_recipe": {
+        "title": "醬燒豆腐鑲肉",
+        "url": "https://library.ahpal.com/recipes/recipe-29.html"
+      },
+      "youtube_id": ""
+    },
+    {
+      "rescue": "肉餡填好後可抹一點乾太白粉再煎，能幫助肉與豆腐黏合不易散開。",
+      "title": "醬燒豆腐鑲肉",
+      "id": 29,
+      "time_minutes": 20,
+      "ingredients": [
+        {
+          "item": "板豆腐",
+          "amount": "1 塊（約 350g）",
+          "note": ""
+        },
+        {
+          "item": "豬絞肉",
+          "amount": "180g",
+          "note": ""
+        },
+        {
+          "item": "蔥花",
+          "amount": "15g",
+          "note": ""
+        },
+        {
+          "item": "醬油",
+          "amount": "1.5 大匙",
+          "note": ""
+        },
+        {
+          "item": "米酒",
+          "amount": "1 大匙",
+          "note": ""
+        },
+        {
+          "item": "太白粉",
+          "amount": "1 大匙",
+          "note": ""
+        },
+        {
+          "item": "水",
+          "amount": "100ml",
+          "note": ""
+        }
+      ],
+      "slug": "recipe-29",
+      "category": "家常快手",
+      "steps": [
+        "板豆腐切厚片，中間輕挖淺凹槽；豬絞肉加蔥花、少許醬油、米酒與太白粉拌出黏性，填入豆腐凹槽並輕壓。",
+        "平底鍋放少許油，肉面朝下中火煎定型後翻面略煎。",
+        "倒入剩餘醬汁與水加蓋燜煮約 4～5 分鐘至肉熟入味，收汁後即可盛盤。"
+      ],
+      "shorts_hook": "家常下飯菜！豆腐鑲肉先煎定型再醬燒，入味不散開。",
+      "dish_name": "醬燒豆腐鑲肉",
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-29.html",
+      "appliance": "瓦斯爐／IH爐＋炒鍋",
+      "servings": "2～3 人份",
+      "prep_minutes": 6,
+      "cook_minutes": 14,
+      "pro_tips": [
+        "肉餡填好後可抹一點乾太白粉再煎，能幫助肉與豆腐黏合不易散開。"
+      ],
+      "summary": "醬燒豆腐鑲肉（家常快手，約 20 分鐘）。家常下飯菜！豆腐鑲肉先煎定型再醬燒，入味不散開。 肉餡填好後可抹一點乾太白粉再煎，能幫助肉與豆腐黏合不易散開。",
+      "tool_cta": {
+        "label": "想依用餐人數等比例放大食材與水量？前往雅寶工具箱換算",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "電鍋紫米紅豆甜湯",
+        "url": "https://library.ahpal.com/recipes/recipe-28.html"
+      },
+      "next_recipe": {
+        "title": "薑絲蛤蜊冬瓜湯",
+        "url": "https://library.ahpal.com/recipes/recipe-30.html"
+      },
+      "youtube_id": ""
+    },
+    {
+      "rescue": "冬瓜切薄一點比較快熟透；蛤蜊開殼就要停火，避免肉質縮水。",
+      "title": "薑絲蛤蜊冬瓜湯",
+      "id": 30,
+      "time_minutes": 15,
+      "ingredients": [
+        {
+          "item": "冬瓜",
+          "amount": "300g",
+          "note": ""
+        },
+        {
+          "item": "蛤蜊",
+          "amount": "300g",
+          "note": ""
+        },
+        {
+          "item": "嫩薑絲",
+          "amount": "20g",
+          "note": ""
+        },
+        {
+          "item": "米酒",
+          "amount": "1 大匙",
+          "note": ""
+        },
+        {
+          "item": "鹽",
+          "amount": "適量",
+          "note": ""
+        },
+        {
+          "item": "水",
+          "amount": "650ml",
+          "note": ""
+        }
+      ],
+      "slug": "recipe-30",
+      "category": "家常快手",
+      "steps": [
+        "蛤蜊吐沙洗淨；冬瓜去皮去籽切薄片或小塊。",
+        "鍋中加 650ml 水與薑絲煮滾，放入冬瓜煮約 5～7 分鐘至半透明熟軟。",
+        "加入蛤蜊與米酒，煮至蛤蜊殼打開立即關火，依口味加少許鹽調味即成。"
+      ],
+      "shorts_hook": "清爽退火！薑絲蛤蜊冬瓜湯，開殼就停火湯頭鮮甜。",
+      "dish_name": "薑絲蛤蜊冬瓜湯",
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-30.html",
+      "appliance": "瓦斯爐／IH爐＋炒鍋",
+      "servings": "2～3 人份",
+      "prep_minutes": 5,
+      "cook_minutes": 10,
+      "pro_tips": [
+        "冬瓜切薄一點比較快熟透；蛤蜊開殼就要停火，避免肉質縮水。"
+      ],
+      "summary": "薑絲蛤蜊冬瓜湯（家常快手，約 15 分鐘）。清爽退火！薑絲蛤蜊冬瓜湯，開殼就停火湯頭鮮甜。 冬瓜切薄一點比較快熟透；蛤蜊開殼就要停火，避免肉質縮水。",
+      "tool_cta": {
+        "label": "想依用餐人數等比例放大食材與水量？前往雅寶工具箱換算",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "醬燒豆腐鑲肉",
+        "url": "https://library.ahpal.com/recipes/recipe-29.html"
+      },
+      "next_recipe": null,
+      "youtube_id": ""
     }
   ]
 }
