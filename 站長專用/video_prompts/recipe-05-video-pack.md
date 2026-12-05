@@ -1,3 +1,5 @@
+https://youtube.com/shorts/ts6V8YYDoDw?feature=share
+
 # RECIPE-05：電鍋版馬鈴薯燉肉（台式家常版） — AI 影片製作與導流包
 
 - 專屬食譜網址：https://library.ahpal.com/recipes/recipe-05.html

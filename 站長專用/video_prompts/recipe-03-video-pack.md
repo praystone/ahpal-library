@@ -1,3 +1,6 @@
+https://youtube.com/shorts/i3TOgqVZt1M?feature=share
+
+
 # RECIPE-03：番茄滑蛋（嫩蛋不水秘訣） — AI 影片製作與導流包
 
 - 專屬食譜網址：https://library.ahpal.com/recipes/recipe-03.html
