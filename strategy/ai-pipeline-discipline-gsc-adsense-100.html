@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 產線的放棄紀律：從 17 次減法看 GSC 與 AdSense 真正的 100 分 | 雅寶圖書館</title>
+<meta name="description" content="AI 產線的成熟度不是看它產出多少，而是看它敢放棄多少。從 v10 到 v26 的 17 次減法實戰，重新定義 GSC 100 分與 AdSense 100 分的真正標準：該收的收、該擋的擋、該停的停。">
+<link rel="canonical" href="https://library.ahpal.com/strategy/ai-pipeline-discipline-gsc-adsense-100.html">
+<style>
+body{margin:0;background:#f8fafc;color:#1f2937;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;line-height:1.9;font-size:16px}
+header{background:#0f3d5e;padding:12px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+header a{color:#f8fafc;text-decoration:none;font-size:0.95rem;font-weight:600;padding:2px 6px;border-radius:4px}
+header a:hover{background:rgba(255,255,255,0.14)}
+.lib-main{max-width:940px;margin:24px auto 56px;padding:0 20px}
+.lib-breadcrumb{background:#eef2f6;border:1px solid #d8e1ea;border-radius:8px;padding:8px 14px;font-size:0.9rem;color:#334155;margin-bottom:18px}
+.lib-breadcrumb a{color:#0f3d5e;text-decoration:none;font-weight:600}
+.lib-breadcrumb a:hover{text-decoration:underline}
+h1{margin:0 0 12px;font-size:1.95rem;line-height:1.35;color:#0f3d5e}
+.lib-meta{margin:0 0 18px;color:#475569;font-size:0.95rem}
+.badge-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.badge{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;padding:4px 11px;border-radius:999px;font-size:0.86rem;font-weight:600}
+.toc-box{background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:18px 22px;margin:18px 0 24px}
+.toc-box h2{margin:0 0 10px;font-size:1.2rem;color:#0f3d5e}
+.toc-box ol{margin:0;padding-left:20px}
+.toc-box li{margin:6px 0}
+.toc-box a{color:#0f3d5e;text-decoration:none;font-weight:600}
+.toc-box a:hover{text-decoration:underline}
+section.chapter{background:#ffffff;border:1px solid #e2e8f0;border-left:4px solid #0f3d5e;border-radius:10px;padding:22px 24px;margin:22px 0;box-shadow:0 1px 3px rgba(15,23,42,0.04)}
+section.chapter h2{margin:0 0 14px;font-size:1.42rem;color:#0f3d5e;border-bottom:1px solid #e2e8f0;padding-bottom:8px}
+section.chapter h3{margin:20px 0 10px;font-size:1.15rem;color:#1e3a8a}
+section.chapter p{margin:10px 0}
+section.chapter ul,section.chapter ol{margin:10px 0;padding-left:22px}
+section.chapter li{margin:7px 0}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:0.94rem}
+th,td{border:1px solid #cbd5e1;padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f1f5f9;color:#0f3d5e}
+pre{background:#0f172a;color:#f8fafc;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:0.88rem;line-height:1.6}
+code{font-family:Consolas,"Courier New",monospace}
+.callout{background:#fffbeb;border-left:4px solid #d97706;padding:14px 16px;border-radius:6px;color:#78350f;margin:14px 0}
+.callout a{color:#92400e;font-weight:700}
+.score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:14px 0}
+.score-card{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:14px 16px}
+.score-card strong{display:block;color:#0f3d5e;font-size:1.05rem;margin-bottom:6px}
+footer{background:#f1f5f9;border-top:1px solid #cbd5e1;padding:22px;text-align:center;color:#475569;font-size:0.9rem}
+footer a{color:#0f3d5e;text-decoration:none;margin:0 10px;font-weight:600}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "AI 產線的放棄紀律：從 17 次減法看 GSC 與 AdSense 真正的 100 分",
+  "description": "AI 產線的成熟度不是看它產出多少，而是看它敢放棄多少。從 v10 到 v26 的 17 次減法實戰，重新定義 GSC 100 分與 AdSense 100 分的真正標準。",
+  "author": {"@type": "Person", "name": "praystone (Paul Kobe)"},
+  "publisher": {"@type": "Organization", "name": "雅寶圖書館 · library.ahpal.com", "url": "https://library.ahpal.com/"},
+  "datePublished": "2026-12-06",
+  "dateModified": "2026-12-06",
+  "mainEntityOfPage": "https://library.ahpal.com/strategy/ai-pipeline-discipline-gsc-adsense-100.html",
+  "inLanguage": "zh-Hant"
+}
+</script>
+</head>
+<body>
+<header>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+</header>
+<main class="lib-main">
+  <nav class="lib-breadcrumb" aria-label="導覽路徑"><a href="https://library.ahpal.com/index.html">總館首頁</a> / <a href="https://library.ahpal.com/strategy/index.html">站長策略</a> / <span>AI 產線的放棄紀律</span></nav>
+  <h1>AI 產線的放棄紀律：從 17 次減法看 GSC 與 AdSense 真正的 100 分</h1>
+  <p class="lib-meta">發布日期：2026-12-06｜作者：praystone (Paul Kobe)｜館藏分類：站長策略・自動化管線與搜尋工程</p>
+  <div class="badge-bar">
+    <span class="badge">AI 產線減法實戰</span>
+    <span class="badge">GSC 100 分重新定義</span>
+    <span class="badge">AdSense 100 分重新定義</span>
+    <span class="badge">17 次版本修補全紀錄</span>
+  </div>
+
+  <nav class="toc-box" aria-label="文章目錄">
+    <h2>文章目錄</h2>
+    <ol>
+      <li><a href="#ch1">一、AI 產線的決策權悖論：為什麼「全自動」是陷阱</a></li>
+      <li><a href="#ch2">二、從 v10 到 v26 的 17 次減法：拿掉不該有的判斷</a></li>
+      <li><a href="#ch3">三、GSC 100 分的真正定義：該收的收、該擋的擋</a></li>
+      <li><a href="#ch4">四、AdSense 100 分的真正定義：讀者願意留下來的版面</a></li>
+      <li><a href="#ch5">五、人類、爬蟲、AI 三方的共同標準：誠實是唯一的 100 分</a></li>
+    </ol>
+  </nav>
+
+<section class="chapter" id="ch1">
+<h2>一、AI 產線的決策權悖論：為什麼「全自動」是陷阱</h2>
+<p>過去兩年，AI 自動化產線最常見的迷思，是把「全自動」當成終點。站長們以為只要把生成、清洗、驗證、發布全部串起來，讓它每天早上自己跑一次，就大功告成。但真正跑過一條每天產出十幾篇內容的產線之後，你會發現「全自動」本身不是問題，問題是它把「決策權」整包交給了程式，而程式沒有能力判斷「這一篇該不該發」。</p>
+<p>我們在雅寶社區的每日 12 分類新聞聚合產線上，親眼看到這個悖論。名義上 12 個分類每天各產一篇，但實際跑完，經常只有 8 到 10 篇上線。剩下 2 到 4 篇被「守門機制」擋下來——有的是字數不足，有的是沒有編輯判斷，有的是 RSS 裡根本沒有相關稿源。對第一次看 log 的人來說，這像「產線不穩定」；但對每天盯這條線的人來說，這才是產線健康的證據：它敢在該停的時候停。</p>
+<p>把鏡頭拉遠一點看，這其實是所有自動化系統的共同難題。自動駕駛最難的不是「怎麼加速」，是「什麼時候該煞車」；自動交易最難的不是「怎麼下單」，是「什麼時候該空手」；AI 產線最難的也不是「怎麼生成」，是「什麼時候該放棄」。一個只會往前衝、不懂得停下來的系統，跑得越快，炸得越響。這也是為什麼我們從 v10 修到 v26，17 個版本裡，真正的「功能」只佔了兩三個，其他全部是「拿掉不該有的判斷」——拿掉太寬的黑名單、拿掉錯置的結束碼、拿掉重複的條件式、拿掉過度自信的備援邏輯。</p>
+<p>這個悖論的核心在於：AI 產線的決策權必須被「分層」。第一層是模型，負責生成內容；第二層是清洗與驗證，負責判斷內容是否合格；第三層是人類，負責決定「今天要發幾篇、缺的分類要不要硬補」。把三層混在一起，交給同一個程式判斷，等於把「該不該發」的權力交給最不該擁有這個權力的角色。我們在 v13 把 `bad()` 判失敗的內容改成「直接 `return None`、不寫檔」，就是把「該不該發」的權力從模型手上收回來，交給清洗層。這一個動作，比前面十個功能修補都更關鍵。</p>
+<div class="callout">核心立場：AI 產線的成熟度不是看它「能產出多少」，而是看它「敢放棄多少」。今天 12 個分類只上線 8 篇，缺的 4 篇是紀律，不是失敗。</div>
+</section>
+
+<section class="chapter" id="ch2">
+<h2>二、從 v10 到 v26 的 17 次減法：拿掉不該有的判斷</h2>
+<p>這 17 個版本不是按計畫走的，是被每天的 log 逼出來的。每一次修補的觸發點，都是一份壞掉的 HTML、一段卡住的執行、或一則被誤殺的好稿。把這 17 次修補攤開來看，可以清楚看到「減法」才是主軸。</p>
+<h3>第一階段（v10～v13）：拿掉「重試」與「硬補」</h3>
+<p>最早的產線是「生成失敗就重試」，一個分類最多打三次 API，還會用保底 prompt 硬補。結果是 API 成本暴增 42%，而且硬補出來的內容經常是塑膠句。v10 把重試砍掉，改成「一次呼叫，失敗就本地修」；v13 更進一步，`bad()` 判失敗就直接 `return None`，連本地修都不硬補。這兩刀下去，API 成本回到正常，內容品質反而提升。</p>
+<h3>第二階段（v15～v18）：拿掉「誤殺好稿的黑名單」</h3>
+<p>v15 發現 `bad()` 去檢查「加了來源網址的全文」，把網址尾巴的 `x`、`0` 當成截斷，12 篇全部誤殺。v17 發現模型把「正文 3 段約 500 字」這種佔位符當正文吐出來。v18 發現模型把「我再确认一下字数估算」這種算字數的獨白寫進正文。每一次修補，都是拿掉一條「太寬的黑名單」，或補上一條「太窄的黑名單」。</p>
+<h3>第三階段（v19～v24）：拿掉「孤兒碼」與「重複判斷」</h3>
+<p>v23 是最典型的一次「減法」。`sys.exit(0)` 被加在 `if __name__ == "__main__":` 區塊外面，變成永遠不會正確執行的孤兒碼，每次跑完都拋 `NameError`，產線卡在「發生錯誤」。v24 拿掉「草稿」黑名單，因為正文寫「合約草稿」是正常詞彙，不該被當成思考獨白。v26 拿掉重複的 `if not items:` 區塊，因為第二個永遠不會執行，只會讓 log 印出過時的訊息。</p>
+<h3>第四階段（v25～v26）：拿掉「不一致的判斷」</h3>
+<p>v25 把 `repair_locally` 的截斷門檻從 1000 改到 1150，因為 1000 字截完加來源行約 1060 字，離 `bad()` 的 1200 門檻還有空間，但 1000～1200 字之間的文章會被誤殺。v26 把 `repair_locally` 的「缺編輯判斷」判斷，跟 `has_editorial_judgment` 對齊，因為兩邊不一致會讓 log 印出「缺編輯判斷」的 warning，但文章照樣過，看起來像有問題、其實沒有。</p>
+<table>
+  <thead>
+    <tr><th>版本</th><th>拿掉了什麼</th><th>為什麼要拿掉</th><th>效果</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>v10</td><td>重試迴圈、保底 prompt</td><td>API 成本暴增 42%，硬補內容是塑膠句</td><td>成本回到正常</td></tr>
+    <tr><td>v13</td><td>`bad()` 失敗後的硬補</td><td>硬補的內容品質低落，不如不發</td><td>壞稿從源頭不寫檔</td></tr>
+    <tr><td>v15</td><td>「來源行也算進字數」的檢查</td><td>網址尾巴被當成截斷，12 篇全誤殺</td><td>好稿不再被誤殺</td></tr>
+    <tr><td>v17</td><td>佔位符行（`[標題]`、`正文 3 段`）</td><td>模型把寫作計畫當正文吐出來</td><td>HTML 乾淨</td></tr>
+    <tr><td>v18</td><td>算字數獨白（`我再确认`、`数一下`）</td><td>模型把算字數的過程寫進正文</td><td>正文不再有雜訊</td></tr>
+    <tr><td>v23</td><td>`sys.exit(0)` 孤兒碼</td><td>加在 `if __name__` 外面，永遠拋 `NameError`</td><td>產線不再「發生錯誤」</td></tr>
+    <tr><td>v24</td><td>「草稿」黑名單</td><td>正文寫「合約草稿」是正常詞彙</td><td>好稿不再被誤殺</td></tr>
+    <tr><td>v26</td><td>重複的 `if not items:`</td><td>第二個永遠不執行，log 印過時訊息</td><td>程式碼乾淨</td></tr>
+  </tbody>
+</table>
+<p>這 17 次修補裡，只有少數幾次是「加功能」（例如 v16 加跨分類來源去重、v22 換 RSS 來源），其他全部是「拿掉東西」。這不是巧合，而是 AI 產線的本質：<strong>它的難度不在「怎麼讓它多做」，而在「怎麼讓它少做錯」。</strong></p>
+<div class="callout">減法比加法難，因為加法是「我相信這個功能有用」，減法是「我承認這個判斷錯了」。前者只需要勇氣，後者需要面對 log 的誠實。</div>
+</section>
+
+<section class="chapter" id="ch3">
+<h2>三、GSC 100 分的真正定義：該收的收、該擋的擋</h2>
+<p>大部分人講 GSC 100 分，講的是「收錄越多越好、索引越快越好、排名越高越好」。這個理解只對了一半。GSC 真正在乎的不是「你收了多少頁」，而是「你收的頁面值不值得收」。一個站如果索引了 5000 頁，但其中 3000 頁是低價值重複內容，GSC 不會給你 100 分，它會把你的整體評價往下拉。</p>
+<p>所以 GSC 100 分的第一條原則是：<strong>該收的收、該擋的擋。</strong>該收的是有原創見解、有完整結構、有明確讀者價值的頁面；該擋的是重複內容、空殼頁面、純導覽頁、參數重複頁。這也是為什麼我們在新聞產線上加「守門機制」：不是為了讓每篇都上線，而是為了讓「不該上線的」被擋在門外。</p>
+<h3>1. 乾淨的 sitemap 比大的 sitemap 重要</h3>
+<p>很多人以為 sitemap 越大越好，把所有頁面都塞進去。錯。sitemap 的價值在於「告訴 GSC 哪些頁面值得優先檢索」，如果你把 5000 頁全部塞進去，GSC 只會挑前幾百頁檢索，後面的等於白寫。正確做法是：只把「狀態碼 200、有原創內容、有明確 canonical」的頁面放進 sitemap，其餘的（例如分類頁、分頁、參數頁）用 `noindex` 或 `robots.txt` 擋掉。</p>
+<h3>2. 唯一 canonical 比多重 canonical 安全</h3>
+<p>每一頁只能有一個 canonical，而且必須指向「這一頁真正該被索引的版本」。如果一頁有多個 canonical，或 canonical 指向錯的版本，GSC 會直接忽略這個 canonical，甚至把整頁判定為重複內容。我們在新聞產線的 HTML 模板裡，canonical 是「寫死」的，不靠模型生成，就是為了避免這個問題。</p>
+<h3>3. 「已檢索未索引」不是壞事，是訊號</h3>
+<p>GSC 的「已檢索但目前未建立索引」這欄，很多人看到就緊張。但它其實是一個訊號：GSC 已經看過這一頁，但覺得「還不值得收錄」。原因可能是內容太薄、結構不清楚、跟其他頁面重複、或內鏈太少。正確做法不是「重新提交」，而是「補強這一頁」——加原創段落、加內部連結、加結構化資料。</p>
+<h3>4. 索引速度不是重點，索引品質才是</h3>
+<p>很多人追求「新頁面幾小時內被收錄」，但 GSC 真正在乎的是「收錄的頁面有沒有價值」。一個站如果每天產 20 篇低價值內容，GSC 會越來越不願意來；一個站如果每週產 2 篇深度長文，GSC 會越來越願意來。這是「品質訊號」的累積，不是「數量競賽」。</p>
+<div class="score-grid">
+  <div class="score-card">
+    <strong>GSC 100 分：該收的收</strong>
+    有原創見解、有完整結構、有明確讀者價值的頁面，全部收進 sitemap，並用唯一 canonical 指向正確版本。
+  </div>
+  <div class="score-card">
+    <strong>GSC 100 分：該擋的擋</strong>
+    重複內容、空殼頁面、純導覽頁、參數重複頁，用 `noindex` 或 `robots.txt` 擋掉，不讓它們稀釋整體評價。
+  </div>
+  <div class="score-card">
+    <strong>GSC 100 分：該補的補</strong>
+    「已檢索未索引」的頁面，補原創段落、補內部連結、補結構化資料，讓它值得被收錄。
+  </div>
+</div>
+</section>
+
+<section class="chapter" id="ch4">
+<h2>四、AdSense 100 分的真正定義：讀者願意留下來的版面</h2>
+<p>大部分人講 AdSense 100 分，講的是「廣告合規、不違反政策、不誤導點擊」。這個理解只對了一半。AdSense 真正在乎的不只是「合規」，而是「讀者願不願意留在這個頁面」。一個頁面如果廣告塞得亂七八糟，讀者三秒就關掉，AdSense 會判定「這個頁面的讀者體驗差」，廣告單價會被壓低。反過來說，一個頁面如果內容扎實、版面乾淨、讀者願意讀完，AdSense 會判定「這個頁面的讀者體驗好」，廣告單價會提高。</p>
+<h3>1. 廣告是內容的延伸，不是內容的替代</h3>
+<p>最健康的 AdSense 版面，是「讀者讀完一段內容，自然看到一個廣告，覺得這個廣告跟內容有關」。最不健康的版面，是「讀者一進來就看到三個廣告，找不到內容」。我們在新聞產線的 HTML 模板裡，廣告腳本放在 `<head>`，但廣告版位不硬塞，讓讀者先看到內容，再看到廣告。這是「先內容、後變現」的原則。</p>
+<h3>2. 版面穩定比廣告數量重要</h3>
+<p>CLS（Cumulative Layout Shift，累積版面位移）是 AdSense 評分的一個重要指標。如果讀者正在讀一段內容，廣告突然載入、把內容往下推，讀者會覺得「這個網站很爛」。我們在新聞產線的 HTML 模板裡，用固定的 `padding-bottom` 保留廣告空間，讓廣告載入時不會推擠內容。這是「版面穩定」的原則。</p>
+<h3>3. 原創深度比關鍵字密度重要</h3>
+<p>AdSense 審查員看的是「這一頁有沒有原創價值」，不是「這一頁塞了幾個關鍵字」。一頁 3000 字的原創長文，比十頁 300 字的關鍵字堆砌，更容易過審、更容易拿到高單價。我們在圖書館的策略文章裡，每一篇都要求 8000 字以上、有獨特見解、有完整結構，就是為了這個原則。</p>
+<h3>4. 讀者停留時間比點擊率重要</h3>
+<p>很多人以為 AdSense 只看點擊率，其實它更看重「讀者停留時間」與「讀者互動」。一個讀者如果在你頁面停留 5 分鐘、讀完 80% 內容、點了一個廣告，這個點擊的價值遠高於「停留 10 秒、亂點三個廣告」的讀者。所以與其追求「多放廣告、多騙點擊」，不如追求「讓讀者願意讀完」。</p>
+<div class="callout">AdSense 100 分的核心不是「廣告越多越好」，而是「讀者願意留下來的版面」。讀者留下來，廣告才有價值；讀者跑掉，廣告再多也是零。</div>
+</section>
+
+<section class="chapter" id="ch5">
+<h2>五、人類、爬蟲、AI 三方的共同標準：誠實是唯一的 100 分</h2>
+<p>講完 GSC 與 AdSense，我們回到最根本的問題：一篇策略文章，怎麼同時讓人類讀者、搜尋引擎爬蟲、AI 代理都給 100 分？我的答案是：<strong>誠實。</strong>不是「討好三方的技巧」，而是「三方都無法反駁的真實」。</p>
+<h3>1. 對人類讀者誠實：不寫自己不相信的話</h3>
+<p>人類讀者最敏銳，他們能在一秒內判斷「這篇文章是不是在騙我」。如果你寫「這個方法保證有效」但其實沒試過，讀者會關掉；如果你寫「我們試了 17 次，第 12 次才成功」，讀者會留下來。誠實不是「把所有細節都寫出來」，而是「不寫自己不相信的話」。</p>
+<h3>2. 對爬蟲誠實：不造假結構、不堆砌關鍵字</h3>
+<p>爬蟲不在乎「你寫得好不好」，它在乎「你的結構對不對」。如果你的 H2 寫「第一章」但內容是「第二章的東西」，爬蟲會困惑；如果你的 canonical 指向錯的版本，爬蟲會忽略。誠實不是「討好爬蟲的規則」，而是「讓結構真實反映內容」。</p>
+<h3>3. 對 AI 代理誠實：不寫無法驗證的斷言</h3>
+<p>AI 代理在乎的是「這篇文章能不能被抽取、被比對、被接手」。如果你寫「這個方法很有效」但沒有具體數字，AI 無法驗證；如果你寫「我們試了 17 次，API 成本從 19 次降到 12 次」，AI 可以驗證。誠實不是「寫得讓 AI 好讀」，而是「寫得讓 AI 能驗證」。</p>
+<h3>4. 對自己誠實：承認失敗，比假裝成功更難</h3>
+<p>最難的誠實，是對自己誠實。今天 12 個分類只上線 8 篇，缺的 4 篇是「模型沒寫完」或「RSS 沒相關稿」。承認這個事實，比假裝「12 篇全部完美」更難。但只有承認，才能修補；只有修補，才能進步。</p>
+<table>
+  <thead>
+    <tr><th>對象</th><th>誠實的具體做法</th><th>不誠實的後果</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>人類讀者</td><td>不寫自己不相信的話，不誇大效果</td><td>讀者關掉頁面，不再回來</td></tr>
+    <tr><td>搜尋引擎爬蟲</td><td>結構真實反映內容，canonical 指向正確版本</td><td>爬蟲困惑，索引品質下降</td></tr>
+    <tr><td>AI 代理</td><td>寫可驗證的斷言，附具體數字與流程</td><td>AI 無法抽取，文章失去長期價值</td></tr>
+    <tr><td>自己</td><td>承認失敗，記錄每一次修補</td><td>同樣的錯重複發生，產線無法進步</td></tr>
+  </tbody>
+</table>
+<p>回到標題：AI 產線的放棄紀律。放棄不是「不做了」，而是「知道什麼該做、什麼不該做」。今天 12 個分類只上線 8 篇，不是產線壞了，是產線在告訴我們：「這 4 篇不值得發。」這是紀律，不是失敗。而這份紀律，正是 GSC 100 分、AdSense 100 分、人類讀者 100 分、AI 代理 100 分的共同基礎。</p>
+<div class="callout">誠實是唯一的 100 分。不是因為它最容易，而是因為它是唯一一個「三方都無法反駁」的標準。</div>
+</section>
+
+  <section class="chapter" id="ch-related">
+    <h2>相關館藏與實戰連結</h2>
+    <ul>
+      <li><a href="https://library.ahpal.com/strategy/shorts-library-adsense-seo-gsc-loop.html">短影音與靜態圖書館雙向導流實戰</a></li>
+      <li><a href="https://library.ahpal.com/strategy/recipe-curated-news-guard-loop-100.html">食譜自然同步站長精選與新聞守門發布閉環</a></li>
+      <li><a href="https://library.ahpal.com/strategy/index.html">返回站長策略館藏目錄</a></li>
+      <li><a href="https://library.ahpal.com/index.html">返回雅寶圖書館總館首頁</a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+<a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
+<p style="margin-top:10px;">雅寶圖書館 · library.ahpal.com · 深度原創教學與實用生活知識庫</p>
+</footer>
+</body>
+</html>
