@@ -182,3 +182,5 @@ __pycache__/
 
 recipes/*.mp4
 recipes/image_20261203_*.jpg
+
+站長專用/video_prompts/*.mp4
