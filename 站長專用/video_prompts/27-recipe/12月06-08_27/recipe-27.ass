@@ -1,0 +1,19 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 360
+PlayResY: 640
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Microsoft JhengHei,20,&H00FFFFFF,&H0000FFFF,&H00141414,&H80000000,-1,0,0,0,100,100,0,0,1,2,1,2,14,14,29,1
+Style: Badge,Microsoft JhengHei,14,&H00F8FAFC,&H0000FFFF,&H001E293B,&H66000000,-1,0,0,0,100,100,0,0,1,1.5,1,9,14,14,29,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:20.50,Badge,,0,0,0,,雅寶圖書館
+Dialogue: 0,0:00:00.00,0:00:04.00,Sub,,0,0,0,,櫛瓜洗淨切片，培根切小段，蒜末備好。
+Dialogue: 0,0:00:04.00,0:00:08.00,Sub,,0,0,0,,培根下鍋煎出油脂微酥，推到旁邊炒香蒜末。
+Dialogue: 0,0:00:08.00,0:00:12.00,Sub,,0,0,0,,放進櫛瓜快速翻炒兩到三分鐘，保持脆度不軟爛。
+Dialogue: 0,0:00:12.00,0:00:16.00,Sub,,0,0,0,,最後下無鹽奶油跟黑胡椒拌勻就能起鍋。
+Dialogue: 0,0:00:16.00,0:00:20.50,Sub,,0,0,0,,完整克數比例都在雅寶圖書館，點連結看食譜！
