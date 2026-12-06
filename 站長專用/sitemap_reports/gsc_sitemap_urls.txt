@@ -1,9 +1,0 @@
-https://wiki.ahpal.com/sitemap.xml
-https://tools.ahpal.com/sitemap.xml
-https://library.ahpal.com/sitemap.xml
-https://www.ahpal.com/sitemap.xml
-https://memories.ahpal.com/sitemap.xml
-https://bbs2.ahpal.com/sitemap.xml
-https://novels.ahpal.com/sitemap.xml
-https://farm.ahpal.com/sitemap.xml
-https://pet.ahpal.com/sitemap.xml
