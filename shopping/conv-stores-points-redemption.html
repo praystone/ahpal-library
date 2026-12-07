@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>超商點數折抵常漏掉？3 個門檻與 1 個順序，結帳前先看這篇｜雅寶圖書館</title>
+  <meta name="description" content="點數有卻折不到？先看排除品項、低消門檻、效期與折抵順序，結帳前 10 秒確認就能少踩雷。" />
+  <link rel="canonical" href="https://library.ahpal.com/shopping/conv-stores-points-redemption.html" />
+  <link rel="alternate" type="application/rss+xml" title="雅寶圖書館｜生活採買與避坑 RSS" href="https://library.ahpal.com/shopping/feed.xml" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --text: #334155;
+      --muted: #64748b;
+      --brand: #0f3d5e;
+      --brand-2: #0369a1;
+      --accent-bg: #e0f2fe;
+      --border: #e2e8f0;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+    }
+    a { color: var(--brand-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--ink);
+    }
+    .brand-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand-2);
+      background: var(--accent-bg);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .nav-links a { color: var(--text); padding: 4px 6px; border-radius: 6px; }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--brand);
+      background: var(--surface-soft);
+      text-decoration: none;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .breadcrumb span.current { color: var(--text); font-weight: 600; }
+    .article-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 30px;
+    }
+    .series-pill {
+      display: inline-block;
+      background: var(--accent-bg);
+      color: var(--brand-2);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 30px;
+      line-height: 1.32;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .lead {
+      margin: 0 0 18px;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--brand-2);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .toc-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 0 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .toc-bar a {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--brand);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .toc-bar a:hover { background: var(--accent-bg); text-decoration: none; }
+    h2 {
+      margin: 30px 0 12px;
+      font-size: 21px;
+      color: var(--brand);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    ol, ul { padding-left: 22px; margin: 10px 0 16px; }
+    li { margin-bottom: 6px; }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      min-width: 520px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 15px;
+    }
+    th { background: #f1f5f9; color: var(--ink); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    .callout {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-left: 4px solid var(--brand-2);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin: 16px 0;
+      color: var(--ink);
+    }
+    .video-box {
+      background: var(--surface-soft);
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-top: 12px;
+    }
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+    .site-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      margin-top: 48px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .footer-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 640px) {
+      .article-card { padding: 22px 18px; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="https://library.ahpal.com/">
+        <span>📚 雅寶圖書館</span>
+        <span class="brand-tag">生活採買與避坑</span>
+      </a>
+      <nav class="nav-links" aria-label="主導覽">
+        <a href="https://library.ahpal.com/">總館首頁</a>
+        <a class="active" href="https://library.ahpal.com/shopping/">採買避坑</a>
+        <a href="https://library.ahpal.com/recipes/">家常食譜</a>
+        <a href="https://library.ahpal.com/classical/">古典文學</a>
+        <a href="https://library.ahpal.com/powershell/">PowerShell</a>
+        <a href="https://library.ahpal.com/git/">Git 教學</a>
+        <a href="https://library.ahpal.com/shopping/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumb" aria-label="麵包屑">
+      <a href="https://library.ahpal.com/">雅寶圖書館</a>
+      <span>&rsaquo;</span>
+      <a href="https://library.ahpal.com/shopping/">生活採買與避坑</a>
+      <span>&rsaquo;</span>
+      <span class="current">超商點數折抵實戰</span>
+    </nav>
+
+    <article class="article-card">
+      <span class="series-pill">🛒 生活採買與避坑｜第 1 篇</span>
+      <h1>超商點數折抵常漏掉？3 個門檻與 1 個順序，結帳前先看這篇</h1>
+      <p class="lead"><strong>核心重點：</strong>結帳前先確認「排除品項、低消門檻與效期」，並把折抵動作放在刷付款工具前，最不容易出現點數有卻折不到的狀況。</p>
+
+      <div class="toc-bar" aria-label="段落快速跳轉">
+        <a href="#sec-pain">① 情境痛點</a>
+        <a href="#sec-steps">② 操作步驟</a>
+        <a href="#sec-tips">③ 踩雷細節</a>
+        <a href="#sec-calc">④ 省錢試算</a>
+        <a href="#sec-note">⑤ 延伸提醒</a>
+        <a href="#sec-video">⑥ 12 秒短影音</a>
+      </div>
+
+      <h2 id="sec-pain">① 情境痛點</h2>
+      <p>App 裡明明看得到點數餘額，到了櫃檯準備折抵卻沒折到，或是結帳當下才被提醒「這筆不能折」。常見原因不是點數消失，而是卡在品項限制、低消條件或操作順序不對。</p>
+
+      <h2 id="sec-steps">② 操作／比對步驟</h2>
+      <ol><li><strong>先開點數與折抵畫面：</strong>在排隊或準備結帳前先打開會員條碼與點數折抵選項，避免結帳當下網路慢或找不到入口。</li><li><strong>對照購物籃品項：</strong>先分辨哪些是一般商品、哪些可能是限制折抵的品項。</li><li><strong>確認折抵順序：</strong>先確認是否要啟用點數折抵，再進行刷卡、行動支付或發票載具操作，減少系統已進入結帳收尾而無法修改的情況。</li></ol><div class="table-wrap"><table><thead><tr><th>檢查項目</th><th>結帳前要看什麼</th><th>常見卡關原因</th></tr></thead><tbody><tr><td>品項限制</td><td>商品是否屬於可折抵範圍</td><td>部分代收、票券或特定排除品項無法折抵</td></tr><tr><td>消費門檻</td><td>單筆金額或折抵單位是否達標</td><td>未達低消或折抵門檻導致按鈕反灰／失敗</td></tr><tr><td>點數效期</td><td>點數是否仍在有效期限內</td><td>點數已到期或指定活動點數僅限特定期間</td></tr><tr><td>操作順序</td><td>先折抵、後完成付款與載具</td><td>結帳流程已推進或跨通路／跨店規則不同</td></tr></tbody></table></div>
+
+      <h2 id="sec-tips">③ 常見踩雷與小細節</h2>
+      <ul><li><strong>只看總點數、沒看效期：</strong>有些點數是短期活動點數，效期比一般點數短，放到快過期才想折容易撲空。</li><li><strong>誤以為所有商品都能折：</strong>不同活動或通路對特定商品常有排除或上限規範，結帳前多看一眼能省去櫃檯來回確認的時間。</li><li><strong>跨店或分批取規則差異：</strong>部分點數或兌換券有指定通路、門市或折抵上限，不要直接套用其他活動的經驗。</li></ul>
+
+      <h2 id="sec-calc">④ 省錢結論</h2>
+      <div class="callout"><p style="margin:0;"><strong>試算範例：</strong>假設一筆 <strong>100 元</strong> 的可折抵商品，符合條件折抵 <strong>30 元</strong> 點數後，實際支付 <strong>70 元</strong>（省下 30 元現金支出）；若未符合低消或遇到不可折品項，折抵金額為 <strong>0 元</strong>，仍需支付原條件應付金額。</p></div>
+
+      <h2 id="sec-note">⑤ 延伸提醒</h2>
+      <p>如果遇到系統顯示已扣點但未折抵、或對折抵結果有疑問，建議當下保留<strong>紙本／電子發票與交易明細</strong>，並截圖點數紀錄與活動說明畫面，方便後續核對或向官方客服／消保管道反映。</p>
+
+      <h2 id="sec-video">⑥ 12 秒短影音導流</h2>
+      <div class="video-box">
+        <p style="margin:0 0 8px;">想用 12 秒快速抓重點？完整規則與對照整理都在<strong>雅寶圖書館</strong>。</p>
+        <p style="margin:0;color:var(--muted);font-size:14px;">（影片上架 YouTube 後，可將 12 秒直式影片嵌入於此處。）</p>
+      </div>
+
+      <nav class="pager" aria-label="上下篇導覽">
+        <a href="https://library.ahpal.com/shopping/">← 回到採買避坑專區</a>
+        <a href="https://library.ahpal.com/shopping/batch-pickup-redemption-pitfalls.html">下一篇：分批取與兌換規則避坑 →</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div style="font-weight:700;color:var(--ink);margin-bottom:4px;">雅寶圖書館｜生活採買與避坑</div>
+        <div>整理日常採買折抵、分批取規則、單價比對、規格差異與消費防呆實戰。</div>
+      </div>
+      <div class="footer-links">
+        <a href="https://library.ahpal.com/">總館首頁</a>
+        <a href="https://library.ahpal.com/shopping/">採買避坑專區</a>
+        <a href="https://library.ahpal.com/shopping/feed.xml">RSS 訂閱</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
