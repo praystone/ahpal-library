@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>雅寶圖書館｜生活採買與避坑（🛒 Shopping）</title>
+    <link>https://library.ahpal.com/shopping/</link>
+    <description>超商點數折抵、分批取與兌換規則、單價比對、商品規格差異、保存細節與消費申訴防呆。</description>
+    <language>zh-Hant</language>
+    <item>
+      <title><![CDATA[超商點數折抵常漏掉？3 個門檻與 1 個順序，結帳前先看這篇]]></title>
+      <link>https://library.ahpal.com/shopping/conv-stores-points-redemption.html</link>
+      <guid isPermaLink="true">https://library.ahpal.com/shopping/conv-stores-points-redemption.html</guid>
+      <description><![CDATA[點數有卻折不到？先看排除品項、低消門檻、效期與折抵順序，結帳前 10 秒確認就能少踩雷。]]></description>
+    </item>
+    <item>
+      <title><![CDATA[分批取與兌換規則避坑：效期、轉贈、跨店 3 大盲點]]></title>
+      <link>https://library.ahpal.com/shopping/batch-pickup-redemption-pitfalls.html</link>
+      <guid isPermaLink="true">https://library.ahpal.com/shopping/batch-pickup-redemption-pitfalls.html</guid>
+      <description><![CDATA[分批取最常踩的雷不是商品，是規則。先看效期、轉贈限制與跨店兌換差異，取貨前 10 秒確認就不會白跑。]]></description>
+    </item>
+    <item>
+      <title><![CDATA[容量與單價比對：大包裝不一定便宜，3 步算出真單價]]></title>
+      <link>https://library.ahpal.com/shopping/unit-price-comparison.html</link>
+      <guid isPermaLink="true">https://library.ahpal.com/shopping/unit-price-comparison.html</guid>
+      <description><![CDATA[大包裝看起來划算，但換算每公克／每毫升單價後常被小包裝反超。3 步算出真單價，別再被「大罐較省」騙。]]></description>
+    </item>
+    <item>
+      <title><![CDATA[商品規格與型號差異：名稱很像，規格差很多]]></title>
+      <link>https://library.ahpal.com/shopping/spec-model-differences.html</link>
+      <guid isPermaLink="true">https://library.ahpal.com/shopping/spec-model-differences.html</guid>
+      <description><![CDATA[外觀與名稱幾乎一樣，規格、配件或適用條件卻不同。買前先比 3 個欄位，避免買錯型號。]]></description>
+    </item>
+    <item>
+      <title><![CDATA[包裝標示與保存細節：開封後期限、溫層與誤讀]]></title>
+      <link>https://library.ahpal.com/shopping/packaging-storage-details.html</link>
+      <guid isPermaLink="true">https://library.ahpal.com/shopping/packaging-storage-details.html</guid>
+      <description><![CDATA[保存期限是「未開封」還是「開封後」？常溫、冷藏、冷凍差在哪？3 個標示細節先看懂再買。]]></description>
+    </item>
+    <item>
+      <title><![CDATA[消費踩雷與申訴防呆：下單前、收貨時、爭議時各留什麼]]></title>
+      <link>https://library.ahpal.com/shopping/complaint-evidence-checklist.html</link>
+      <guid isPermaLink="true">https://library.ahpal.com/shopping/complaint-evidence-checklist.html</guid>
+      <description><![CDATA[申訴能不能成，常取決於你留了什麼。下單前、收貨時、爭議時三階段各留 3 樣憑證，處理速度差很多。]]></description>
+    </item>
+  </channel>
+</rss>
