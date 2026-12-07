@@ -1,0 +1,46 @@
+以下是 `recipe-01` 到 `recipe-40` 的完整總表，包含遠端完整網址、料理標題，以及截至目前 `home_cooking.json`（含剛同步寫入的 `#20`）的 YouTube ID 狀態（尚未填入的統一標示為「無」）：
+
+| 編號 | 標題 | 遠端完整網址 | YouTube ID |
+| --- | --- | --- | --- |
+| 01 | 電鍋版香菇蒜頭雞湯 | `[https://library.ahpal.com/recipes/recipe-01.html](https://library.ahpal.com/recipes/recipe-01.html)` | `zTn6kd4dQJg` |
+| 02 | 台式三杯杏鮑菇（快炒版） | `[https://library.ahpal.com/recipes/recipe-02.html](https://library.ahpal.com/recipes/recipe-02.html)` | `X5SAqYqv78g` |
+| 03 | 番茄滑蛋（嫩蛋不水秘訣） | `[https://library.ahpal.com/recipes/recipe-03.html](https://library.ahpal.com/recipes/recipe-03.html)` | `i3TOgqVZt1M` |
+| 04 | 電鍋瓜仔蒸肉餅（古早味下飯菜） | `[https://library.ahpal.com/recipes/recipe-04.html](https://library.ahpal.com/recipes/recipe-04.html)` | `voSBj2ycbB4` |
+| 05 | 電鍋版馬鈴薯燉肉（台式家常版） | `[https://library.ahpal.com/recipes/recipe-05.html](https://library.ahpal.com/recipes/recipe-05.html)` | `ts6V8YYDoDw` |
+| 06 | 九層塔煎蛋（蓬鬆焦香厚蛋版） | `[https://library.ahpal.com/recipes/recipe-06.html](https://library.ahpal.com/recipes/recipe-06.html)` | `GBqGnB7snw0` |
+| 07 | 蒜泥白肉（十分鐘快手冷熱吃） | `[https://library.ahpal.com/recipes/recipe-07.html](https://library.ahpal.com/recipes/recipe-07.html)` | `hmL8JPAsmIo` |
+| 08 | 電鍋版剝皮辣椒雞湯 | `[https://library.ahpal.com/recipes/recipe-08.html](https://library.ahpal.com/recipes/recipe-08.html)` | `WTSWJ1lSaQ0` |
+| 09 | 蝦仁滑蛋（清脆彈牙不出水） | `[https://library.ahpal.com/recipes/recipe-09.html](https://library.ahpal.com/recipes/recipe-09.html)` | `bXtoGNns3_Q` |
+| 10 | 蒼蠅頭（韭菜花炒肉末） | `[https://library.ahpal.com/recipes/recipe-10.html](https://library.ahpal.com/recipes/recipe-10.html)` | `ZG0bJf44SoA` |
+| 11 | 電鍋版高麗菜飯（一鍋到底懶人餐） | `[https://library.ahpal.com/recipes/recipe-11.html](https://library.ahpal.com/recipes/recipe-11.html)` | `rVKQWBUoo-Q` |
+| 12 | 紫菜蛋花湯（餐廳級絲滑蛋花訣竅） | `[https://library.ahpal.com/recipes/recipe-12.html](https://library.ahpal.com/recipes/recipe-12.html)` | `Iaxlc22fKak` |
+| 13 | 麻油薑泥拌麵線 | `[https://library.ahpal.com/recipes/recipe-13.html](https://library.ahpal.com/recipes/recipe-13.html)` | `vOzk8v0s2SU` |
+| 14 | 番茄炒蛋家常版 | `[https://library.ahpal.com/recipes/recipe-14.html](https://library.ahpal.com/recipes/recipe-14.html)` | `dAu__7-0fKQ` |
+| 15 | 蒜香奶油煎櫛瓜 | `[https://library.ahpal.com/recipes/recipe-15.html](https://library.ahpal.com/recipes/recipe-15.html)` | `FG3IHENKMXE` |
+| 16 | 醬燒杏鮑菇 | `[https://library.ahpal.com/recipes/recipe-16.html](https://library.ahpal.com/recipes/recipe-16.html)` | `nmXlRkaZsBE` |
+| 17 | 香菇肉燥拌飯 | `[https://library.ahpal.com/recipes/recipe-17.html](https://library.ahpal.com/recipes/recipe-17.html)` | `JhqH5I5MmNo` |
+| 18 | 蔥花蛋炒飯 | `[https://library.ahpal.com/recipes/recipe-18.html](https://library.ahpal.com/recipes/recipe-18.html)` | `PpAAdVrpOfY` |
+| 19 | 酸辣高麗菜 | `[https://library.ahpal.com/recipes/recipe-19.html](https://library.ahpal.com/recipes/recipe-19.html)` | `D4832MjWc6g` |
+| 20 | 海帶芽蛋花湯 | `[https://library.ahpal.com/recipes/recipe-20.html](https://library.ahpal.com/recipes/recipe-20.html)` | `i3_Ei5-vQn4` |
+| 21 | 蛤蜊絲瓜麵線 | `[https://library.ahpal.com/recipes/recipe-21.html](https://library.ahpal.com/recipes/recipe-21.html)` | 無 |
+| 22 | 電鍋麻油猴頭菇炊飯 | `[https://library.ahpal.com/recipes/recipe-22.html](https://library.ahpal.com/recipes/recipe-22.html)` | 無 |
+| 23 | 塔香三杯杏鮑菇 | `[https://library.ahpal.com/recipes/recipe-23.html](https://library.ahpal.com/recipes/recipe-23.html)` | 無 |
+| 24 | 電鍋剝皮辣椒雞湯 | `[https://library.ahpal.com/recipes/recipe-24.html](https://library.ahpal.com/recipes/recipe-24.html)` | 無 |
+| 25 | 番茄滑蛋炒蝦仁 | `[https://library.ahpal.com/recipes/recipe-25.html](https://library.ahpal.com/recipes/recipe-25.html)` | 無 |
+| 26 | 電鍋梅干扣肉 | `[https://library.ahpal.com/recipes/recipe-26.html](https://library.ahpal.com/recipes/recipe-26.html)` | 無 |
+| 27 | 蒜香奶油櫛瓜炒培根 | `[https://library.ahpal.com/recipes/recipe-27.html](https://library.ahpal.com/recipes/recipe-27.html)` | 無 |
+| 28 | 電鍋紫米紅豆甜湯 | `[https://library.ahpal.com/recipes/recipe-28.html](https://library.ahpal.com/recipes/recipe-28.html)` | 無 |
+| 29 | 醬燒豆腐鑲肉 | `[https://library.ahpal.com/recipes/recipe-29.html](https://library.ahpal.com/recipes/recipe-29.html)` | 無 |
+| 30 | 薑絲蛤蜊冬瓜湯 | `[https://library.ahpal.com/recipes/recipe-30.html](https://library.ahpal.com/recipes/recipe-30.html)` | 無 |
+| 31 | 電鍋香菇雞湯 | `[https://library.ahpal.com/recipes/recipe-31.html](https://library.ahpal.com/recipes/recipe-31.html)` | 無 |
+| 32 | 沙茶牛肉炒空心菜 | `[https://library.ahpal.com/recipes/recipe-32.html](https://library.ahpal.com/recipes/recipe-32.html)` | 無 |
+| 33 | 電鍋滷豆干海帶 | `[https://library.ahpal.com/recipes/recipe-33.html](https://library.ahpal.com/recipes/recipe-33.html)` | 無 |
+| 34 | 金沙苦瓜鹹蛋 | `[https://library.ahpal.com/recipes/recipe-34.html](https://library.ahpal.com/recipes/recipe-34.html)` | 無 |
+| 35 | 電鍋玉米排骨湯 | `[https://library.ahpal.com/recipes/recipe-35.html](https://library.ahpal.com/recipes/recipe-35.html)` | 無 |
+| 36 | 塔香炒蛤蜊 | `[https://library.ahpal.com/recipes/recipe-36.html](https://library.ahpal.com/recipes/recipe-36.html)` | 無 |
+| 37 | 電鍋滷肉燥 | `[https://library.ahpal.com/recipes/recipe-37.html](https://library.ahpal.com/recipes/recipe-37.html)` | 無 |
+| 38 | 蠔油芥藍菜 | `[https://library.ahpal.com/recipes/recipe-38.html](https://library.ahpal.com/recipes/recipe-38.html)` | 無 |
+| 39 | 電鍋芋頭排骨粥 | `[https://library.ahpal.com/recipes/recipe-39.html](https://library.ahpal.com/recipes/recipe-39.html)` | 無 |
+| 40 | 麻油高麗菜 | `[https://library.ahpal.com/recipes/recipe-40.html](https://library.ahpal.com/recipes/recipe-40.html)` | 無 |
+
+目前統計是 **20 筆已有 ID**（01～20）、**20 筆為「無」**（21～40）。等後續影片上傳完成、補上 ID 後，再跑一次探針或同步腳本就能把剩餘 20 篇也接上。

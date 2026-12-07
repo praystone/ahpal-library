@@ -1,0 +1,5 @@
+file 'C:/Users/User/ahpal-library/站長專用/video_prompts/27-recipe/12月06-08_27/Prep_zucchini_and_bacon_85609afb.mp4'
+file 'C:/Users/User/ahpal-library/站長專用/video_prompts/27-recipe/12月06-08_27/Frying_bacon_and_garlic_db616efc.mp4'
+file 'C:/Users/User/ahpal-library/站長專用/video_prompts/27-recipe/12月06-08_27/Stir_frying_zucchini_slices_ec9db771.mp4'
+file 'C:/Users/User/ahpal-library/站長專用/video_prompts/27-recipe/12月06-08_27/Adding_butter_and_black_pepper_b959e013.mp4'
+file 'C:/Users/User/ahpal-library/站長專用/video_prompts/27-recipe/12月06-08_27/Garlic_butter_zucchini_and_bacon_b233f072.mp4'
