@@ -223,7 +223,7 @@ def build_prompt(series_key: str, series: dict, topic: dict) -> str:
 
 【系列】{series['name']}
 【主題】{topic['title']}
-【讀者的真實痛點】{topic['pain']}
+【讀者的真實痛點】{topic.get('pain', '')}
 【這篇必須講透的重點】
 {must}
 【參考官方文件（只做技術事實與定義核對，嚴禁抄襲原句）】
@@ -321,7 +321,7 @@ def _inject_adsense_head(html_str: str) -> str:
 
 def build_full_html(series_key: str, series: dict, topic: dict, article_html: str, prev_topic=None, next_topic=None) -> str:
     title = topic["title"]
-    desc = f"{title}：{topic['pain']}。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。"
+    desc = f"{title}：{topic.get('pain', '')}。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。"
     canonical = f"https://library.ahpal.com/{series_key}/{topic['slug']}.html"
     refs_html = "".join(f'<li><a href="{r}" target="_blank" rel="noopener">{r}</a></li>' for r in topic.get("refs", []))
     prev_link = f'<a href="./{prev_topic["slug"]}.html">← 上一課：{prev_topic["title"]}</a>' if prev_topic else '<a href="./">← 返回系列目錄</a>'
@@ -367,13 +367,13 @@ def update_series_index(series_key: str, series: dict) -> int:
             done += 1
             cards += f'''<div class="card done">
 <h2><a href="./{t["slug"]}.html">{t["title"]}</a></h2>
-<p>{t["pain"]}。</p>
+<p>{t.get("pain", "")}。</p>
 <p class="status-ok">✅ 已上線 · <a href="./{t["slug"]}.html">閱讀完整長文 →</a></p>
 </div>\n'''
         else:
             cards += f'''<div class="card pending">
 <h2>{t["title"]}</h2>
-<p>{t["pain"]}。</p>
+<p>{t.get("pain", "")}。</p>
 <p class="status-wait">⏳ 排程建置中</p>
 </div>\n'''
 
@@ -554,7 +554,7 @@ def build_one(client, series_key: str, series: dict, topic: dict, force: bool, p
     must = "\n".join(f"- {m}" for m in topic["must_cover"])
     refs = "\n".join(f"- {r}" for r in topic["refs"])
 
-    p1_prompt = f"""請針對主題「{topic['title']}」（痛點：{topic['pain']}）產出前半段 HTML 教學內容。
+    p1_prompt = f"""請針對主題「{topic['title']}」（痛點：{topic.get('pain', '')}）產出前半段 HTML 教學內容。
 必講重點：
 {must}
 參考規格（僅核對事實）：
@@ -575,7 +575,7 @@ def build_one(client, series_key: str, series: dict, topic: dict, force: bool, p
 <pre><code>...</code></pre>
 <div class="ok"><strong>驗證方式：</strong>說明執行後看到什麼輸出代表成功、如何驗證結果正確。</div>"""
 
-    p2_prompt = f"""請針對主題「{topic['title']}」（痛點：{topic['pain']}）產出後半段 HTML 教學內容。
+    p2_prompt = f"""請針對主題「{topic['title']}」（痛點：{topic.get('pain', '')}）產出後半段 HTML 教學內容。
 必講重點：
 {must}
 
