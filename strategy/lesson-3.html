@@ -3,32 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>站長策略第 3 課：Cloudflare Pages 靜態邊緣快取、404 邊界與索引收錄控制 | 雅寶圖書館</title>
-<meta name="description" content="拆解 Cloudflare Pages 靜態託管下的 Sitemap 精準提交、HTTP 狀態碼邊界、內部站務目錄隔離與防止重複網址分散權重的實務策略。">
+<title>第 3 課：內容護城河——從自動聚合到深度原創，怎麼做出讀者願意收藏的知識庫 | 雅寶圖書館</title>
+<meta name="description" content="第 3 課：內容護城河——從自動聚合到深度原創，怎麼做出讀者願意收藏的知識庫：只靠單一來源改寫的文章同質性太高，讀者看一眼就關掉，搜尋排名也撐不久。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。">
 <link rel="canonical" href="https://library.ahpal.com/strategy/lesson-3.html">
 <style>
-body{margin:0;background:#f8fafc;color:#1f2937;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;line-height:1.85}
-header{background:#0f3d5e;padding:12px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
-header a{color:#f8fafc;text-decoration:none;font-size:0.95rem;font-weight:600;padding:2px 6px;border-radius:4px}
-header a:hover{background:rgba(255,255,255,0.14)}
-.lib-main{max-width:900px;margin:24px auto 48px;padding:0 20px}
-.lib-breadcrumb{background:#eef2f6;border:1px solid #d8e1ea;border-radius:8px;padding:8px 14px;font-size:0.9rem;color:#334155;margin-bottom:18px}
-.lib-breadcrumb a{color:#0f3d5e;text-decoration:none;font-weight:600}
-.lib-breadcrumb a:hover{text-decoration:underline}
-h1{margin:0 0 10px;font-size:1.85rem;line-height:1.35;color:#0f3d5e}
-.lib-meta{margin:0 0 18px;color:#475569;font-size:0.94rem}
-section{background:#ffffff;border:1px solid #e2e8f0;border-left:4px solid #0f3d5e;border-radius:10px;padding:18px 22px;margin:18px 0;box-shadow:0 1px 3px rgba(15,23,42,0.04)}
-section h2{margin:0 0 12px;font-size:1.25rem;color:#0f3d5e;border-bottom:1px solid #f1f5f9;padding-bottom:6px}
-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:0.95rem}
-th,td{border:1px solid #cbd5e1;padding:10px 12px;text-align:left;vertical-align:top}
-th{background:#f1f5f9;color:#0f3d5e}
-pre{background:#0f172a;color:#f8fafc;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:0.9rem;line-height:1.6}
-code{font-family:Consolas,"Courier New",monospace}
-.callout{background:#fffbeb;border-left:4px solid #d97706;padding:12px 14px;border-radius:6px;color:#78350f;margin:12px 0}
-.nav-next{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:16px 0;padding:12px 14px;background:#f1f5f9;border-radius:8px;border:1px solid #cbd5e1}
-.nav-next a{color:#0f3d5e;font-weight:600;text-decoration:none}
-footer{background:#f1f5f9;border-top:1px solid #cbd5e1;padding:20px;text-align:center;color:#475569;font-size:0.9rem}
-footer a{color:#0f3d5e;text-decoration:none;margin:0 10px;font-weight:600}
+body{font-family:system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;margin:0;line-height:1.9;color:#1f2937;background:#fff}
+header{background:#005A9C;padding:14px 20px}
+header a{color:#fff;text-decoration:none;margin-right:18px;font-weight:600}
+header a:hover{text-decoration:underline}
+.crumb{max-width:880px;margin:0 auto;padding:16px 20px 0;font-size:14px}
+.crumb a{color:#005A9C}
+.wrap{max-width:880px;margin:0 auto;padding:10px 20px 40px}
+h1{font-size:30px;line-height:1.35}
+h2{margin-top:38px;border-left:5px solid #FF8A00;padding-left:12px}
+h3{margin-top:26px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.6}
+code{font-family:Consolas,"Microsoft JhengHei",monospace}
+p code,li code,td code{background:#f1f5f9;padding:2px 6px;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #e5e7eb;padding:9px;text-align:left;vertical-align:top}
+th{background:#f8fafc}
+.callout{background:#FFF7ED;border:1px solid #FDBA74;border-left:5px solid #FF8A00;padding:14px 18px;border-radius:10px;margin:16px 0}
+.warn{background:#FEF2F2;border:1px solid #FECACA;border-left:5px solid #EF4444;padding:14px 18px;border-radius:10px;margin:16px 0}
+.ok{background:#F0FDF4;border:1px solid #BBF7D0;border-left:5px solid #22C55E;padding:14px 18px;border-radius:10px;margin:16px 0}
+.nav-next{display:flex;justify-content:space-between;gap:12px;margin-top:36px;padding-top:18px;border-top:1px solid #e5e7eb}
+.nav-next a{color:#005A9C;font-weight:600}
+.refs{font-size:15px}
+.refs li{margin:8px 0}
+footer{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-size:14px;color:#64748b}
+footer a{color:#005A9C;margin:0 8px}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348"
      crossorigin="anonymous"></script>
@@ -37,109 +40,192 @@ footer a{color:#0f3d5e;text-decoration:none;margin:0 10px;font-weight:600}
 <header>
 <a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
 </header>
-<main class="lib-main">
-  <nav class="lib-breadcrumb" aria-label="導覽路徑"><a href="https://library.ahpal.com/index.html">總館首頁</a> / <a href="https://library.ahpal.com/strategy/index.html">站長策略</a> / <span>第 3 課</span></nav>
-  <h1>站長策略第 3 課：Cloudflare Pages 靜態邊緣快取、404 邊界與索引收錄控制</h1>
-  <p class="lib-meta">站長實務系列・搜尋引擎收錄與邊緣快取｜適用環境：Cloudflare Pages + Google Search Console</p>
-  <section id="sec-pain">
-    <h2>開頭痛點：為什麼明明推上線了，搜尋引擎卻收錄了一堆不該出現的內部或重複頁面？</h2>
-    <p>靜態網站部署到 Cloudflare Pages 後，預設會把倉庫內所有公開路徑直接暴露在邊緣節點上。如果站長在建立目錄時沒有切分「公開知識頁」與「內部工作區」，或者同時存在無副檔名網址與 <code>.html</code> 網址，就會快速累積三個收錄隱患：</p>
-    <ul>
-      <li><strong>內部備忘錄或測試頁意外曝光：</strong>放在專案根目錄下的站務筆記、資料 JSON 或輔助腳本若未在產生器過濾，很容易被外部爬蟲抓進索引。</li>
-      <li><strong>軟 404（Soft 404）混淆判斷：</strong>部分單頁應用設定會把不存在的路徑全部導回首頁並回傳 HTTP 200，導致搜尋引擎把大量無效連結當成重複首頁處理。</li>
-      <li><strong>Sitemap 與實際線上檔案脫鉤：</strong>手動增刪章節後若忘記重產 <code>sitemap.xml</code>，新頁面缺乏主動入口，舊頁面則持續回報失效警告。</li>
-    </ul>
-  </section>
-  <section id="sec-table">
-    <h2>核心觀念對照表</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>收錄控制項目</th>
-          <th>放任預設部署模式</th>
-          <th>邊界隔離＋精準索引模式</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>目錄邊界</td>
-          <td>站務文件、原始資料與公開頁面混在同層</td>
-          <td><code>gen_sitemap.py</code> 明確排除內部資料夾與非 HTML 資產，只收錄已凍結成品</td>
-        </tr>
-        <tr>
-          <td>網址形態統一</td>
-          <td><code>/classical/lunyu/</code> 與 <code>/classical/lunyu/index.html</code> 混用</td>
-          <td>全站連結、標準網址標籤與 <code>sitemap.xml</code> 一律統一為明確的 <code>.html</code> 路徑</td>
-        </tr>
-        <tr>
-          <td>無效路徑處理</td>
-          <td>全部靜默轉址回首頁（假 200）</td>
-          <td>真實不存在的路徑回傳標準 404 狀態，不製造大量重複內容訊號</td>
-        </tr>
-        <tr>
-          <td>版本快取更新</td>
-          <td>依賴瀏覽器自然過期，修改後難以確認是否生效</td>
-          <td>透過 Git Commit 觸發 Cloudflare Pages 原子化部署，並以腳本實測線上標頭</td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
-  <section id="sec-1">
-    <h2>1. 核心原理與機制拆解：原子化部署與 Sitemap 白名單過濾</h2>
-    <p>Cloudflare Pages 的核心優勢在於「每次 Git Push 都是一次完整的原子化快照部署」。當新版本建置完成後，全球邊緣節點會瞬間切換到最新產出的靜態檔案集合，不會出現一半舊版、一半新版的過渡狀態。</p>
-    <p>為了讓搜尋引擎把抓取配額（Crawl Budget）百分之百集中在高價值知識頁，<code>sitemap.xml</code> 必須採取嚴格的白名單產生機制：只掃描經過本機結構驗收的公開目錄（首頁、系統教學、古典館藏與站長策略），並為每筆網址填入該檔案真實的最後修改日期（<code>&lt;lastmod&gt;</code>），讓 Search Console 能精準辨識哪些頁面剛有實質更新。</p>
-  </section>
-  <section id="sec-2">
-    <h2>2. 實務細節與常見誤區：內鏈一致性與目錄索引頁角色</h2>
-    <p>在維護多層級靜態知識庫時，三個細節最能拉開索引品質差距：</p>
-    <ul>
-      <li><strong>所有站內超連結都指向標準網址本尊：</strong>從麵包屑、上下篇按鈕到系列目錄頁，全部直接連結到帶有 <code>.html</code> 的完整路徑，不製造需要二次 301 轉址的中繼連結。</li>
-      <li><strong>書目首頁與館藏首頁承擔集線器（Hub）任務：</strong>每一本典籍的 <code>index.html</code> 都要清楚列出所有已凍結章節的摘要與直達連結，確保新章節一旦上線，就立刻獲得來自上層目錄頁的穩定權重傳遞。</li>
-      <li><strong>資料層 JSON 與表現層 HTML 職責分離：</strong>原始內容存放在 <code>data/</code> 目錄作為產線輸入，網頁則輸出為純靜態 HTML，讓任何搜尋引擎爬蟲無需執行複雜前端腳本即可讀取完整正文。</li>
-    </ul>
-    <div class="callout">實務原則：Sitemap 不是倉庫檔案總表，而是站長向搜尋引擎遞交的「精選推薦清單」，只放入結構完整、值得長期收錄的頁面。</div>
-  </section>
-  <section id="sec-3">
-    <h2>3. 完整可複製執行的實戰腳本：Sitemap 網址與線上狀態交叉比對器</h2>
-    <p>每次推送新頁面後，可執行這段 PowerShell 7.7 腳本，直接讀取本機 <code>sitemap.xml</code> 內的每一筆 <code>&lt;loc&gt;</code> 網址，逐一驗證線上是否全數回傳 HTTP 200：</p>
-    <pre><code>$ErrorActionPreference = "Stop"
-[xml]$sm = Get-Content -LiteralPath "C:\Users\User\ahpal-library\sitemap.xml" -Raw -Encoding utf8
-$urls = $sm.urlset.url.loc
-Write-Host "準備檢查 Sitemap 內共 $($urls.Count) 筆網址..." -ForegroundColor Cyan
+<div class="crumb"><a href="../">圖書館首頁</a> &gt; <a href="./">站長策略</a> &gt; 第 3 課</div>
+<main class="wrap">
+<h1>第 3 課：內容護城河——從自動聚合到深度原創，怎麼做出讀者願意收藏的知識庫</h1>
+<h2>開頭痛點：為什麼照直覺做會出事</h2>
+<p>很多團隊的內容產線，實際上只有一個動作：找一篇國外文章或一份官方公告，讀懂之後換句話說，補上幾句自己的評論，排個版就上線。這個做法在單篇來看沒問題，但它有一個致命特性——<strong>它的產出上限，等於來源的資訊量</strong>。讀者如果在別的網站已經看過同一份公告，你在他的眼裡就不是「另一個觀點」，而是「同一個東西的重複播放」，於是在前三秒就關掉分頁。</p>
+<p>更麻煩的是搜尋表現。Google 的垃圾內容政策（spam policies）把「大量產製、缺乏原創價值的內容」列為明確的打擊對象；而「建立有幫助的內容」（creating helpful content）那份文件，反覆強調的是為人而寫、展現第一手經驗與獨特見解。兩份文件合起來看，訊號非常清楚：<strong>內容本身沒有增量，就算一時排上去，也撐不久</strong>。排名不是被演算法「懲罰」掉的，是被讀者的行為訊號與同題競爭者的資訊密度自然推下去的。</p>
+<p>所以問題不是「要不要寫得快」，而是「快之後還剩下什麼」。這課要處理的就是這件事：把快訊聚合當成漏斗的上游，把深度原創當成資產，並且用自動化的品質閘門，讓「同質化」這件事在發布前就被擋下來，而不是上線兩週後看報表才發現。</p>
 
-foreach ($u in $urls) {
-    $r = Invoke-WebRequest -Uri $u -UseBasicParsing -TimeoutSec 15
-    if ($r.StatusCode -ne 200) {
-        Write-Warning "非 200 回應: $u -> $($r.StatusCode)"
-    }
+<h2>核心觀念對照表</h2>
+<table>
+<tr><th>比較維度</th><th>常見誤區做法</th><th>正確產線做法</th><th>關鍵結論</th></tr>
+<tr><td>選題來源</td><td>看到什麼紅就寫什麼，跟著關鍵字工具跑</td><td>先問「讀者在這一步會卡在哪」，再回頭找來源</td><td>選題從讀者的卡點出發，不從關鍵字出發</td></tr>
+<tr><td>資訊來源</td><td>單一來源改寫，全部論點都來自同一篇</td><td>至少三種來源角色：官方文件、實戰案例、踩坑紀錄</td><td>來源數量不等於來源多樣，角色要互補</td></tr>
+<tr><td>文章結構</td><td>一段一個重點，長度均勻，像新聞稿</td><td>有主線：痛點→原理→細節→腳本→驗證，段落長度刻意不均</td><td>深度文的節奏是「解釋—示範—驗收」</td></tr>
+<tr><td>段落職責</td><td>每段都在「介紹」，沒有段落負責「下判斷」</td><td>每段有明確職責：定義、舉例、反例、結論、例外</td><td>讀者收藏的是判斷，不是介紹</td></tr>
+<tr><td>證據密度</td><td>「效果很好」「大幅提升」這類形容詞</td><td>具體參數、實際輸出、失敗訊息、耗時數據</td><td>能被重現的細節才有說服力</td></tr>
+<tr><td>同質化風險</td><td>靠編輯目測「感覺不一樣」</td><td>用相似度比對與語句黑名單在發布前擋下</td><td>品質要能被機器檢查，才不會因人而異</td></tr>
+<tr><td>流量承接</td><td>文末放一條「延伸閱讀」清單</td><td>語境式內部連結：工具、名詞、長文各一個出口</td><td>快訊負責進站，長文負責留人與收藏</td></tr>
+<tr><td>驗收標準</td><td>看字數夠不夠、排版順不順</td><td>看腳本能不能跑、輸出是否符合預期、閘門是否全綠</td><td>沒有驗證方式的教學，等於沒有寫完</td></tr>
+</table>
+
+<h2>1. 核心原理與機制拆解</h2>
+<p><strong>先分清兩種文體的寫作標準。</strong>「快訊聚合」的任務是<em>降低讀者的搜尋成本</em>：它要快、要準、要能一句話講清楚發生什麼事，結構通常是倒金字塔——結論在最前面，背景往後放，篇幅短，段落之間可以跳躍。它的價值在「時間差」，過了三天價值就大幅衰減。<strong>「一本書級深度教學」的任務剛好相反</strong>：它要<em>降低讀者的執行成本</em>。讀者不是來看發生什麼事，是來看「我照著做會不會成功」。所以它的結構必須是有順序的：先講清楚這個問題為什麼難（痛點），再拆開機制（原理），接著補上實務上會遇到的細節與誤區，然後給一段能複製執行的腳本，最後用可觀察的輸出證明它真的能跑。它的價值在「可重複使用」，讀者三個月後還會回來查，這就是收藏的來源。</p>
+<p>兩者共用同一個觀念：<strong>資訊增益</strong>。也就是「讀者看完你這篇，比看原始來源多知道了什麼」。如果答案是「多知道了你的排版」，那這篇就是同質化內容，無論字數多少。判斷資訊增益最快的問句是：這一節裡，有哪一句是<em>只有做過這件事的人才寫得出來</em>的？如果一句都沒有，這篇就還在聚合層，不要偽裝成深度文。</p>
+<p><strong>多源核對法</strong>是量產資訊增益的核心機制，它的關鍵在於三種來源扮演<em>不同角色</em>，而不是「多找幾篇來抄」：</p>
+<p>第一，<strong>官方文件定定義</strong>。官方文件的價值在於用詞精確、邊界清楚，適合拿來當名詞解釋與規則依據。它會告訴你「這個功能叫什麼、什麼情況下不適用」，但它不會告訴你「在台灣的網路環境下，這個步驟實際上會卡多久」。引用官方文件時，要引用它的<em>條件句</em>，不要只引用它的<em>好處句</em>。</p>
+<p>第二，<strong>實戰案例補流程</strong>。真正的執行順序、參數怎麼填、前後步驟的依賴關係、哪一步最花時間，這些只會出現在實際做過的人的紀錄裡。官方文件寫的是「應該怎麼運作」，案例寫的是「實際怎麼跑起來」。深度教學的正文主幹，通常來自這一層。</p>
+<p>第三，<strong>踩坑清單解決最後一哩路</strong>。讀者照著做完，最後 5% 卡住的地方——權限不足、版本不相容、編碼錯誤、路徑含空白、API 回傳格式跟文件不一樣——這些東西官方文件不會列，案例文章通常也懶得寫，但它決定了讀者會不會在留言區罵你。把踩坑清單寫成「症狀→原因→解法」三欄，是深度文最有收藏價值的一段。</p>
+<p><strong>三層內容的分工，決定了內部連結該怎麼設計。</strong>把整個知識庫想成漏斗：<em>快訊</em>在最上層，負責被搜到、被分享，流量大但留存低；<em>百科</em>（名詞解釋、規格對照）在中層，負責接住「這是什麼意思」的追問；<em>圖書館長文</em>與<em>工具箱</em>在最下層，負責讓讀者留下來、加書籤、回訪。所以快訊文不該是一條死路，它應該在三個地方埋出口：第一次提到某個專有名詞時，連到百科；提到「怎麼做」時，連到工具箱；講到「完整流程」時，連到圖書館長文。錨文字要用<strong>讀者會搜尋的詞</strong>（例如「標籤閉合檢查」），不要用「點這裡」或「延伸閱讀」。同一段只放一個出口，避免注意力被切碎。這種寫法比文末的連結清單有效得多，因為它出現在讀者<em>剛好產生疑問的那一句</em>下面。</p>
+
+<h2>2. 實務細節與常見誤區</h2>
+<p><strong>誤區一：把「翻譯加心得」當成深度文。</strong>症狀是整篇的論點都可以在單一來源找到對應段落，只是換了語言與例子。修法是強迫自己補上「官方文件沒寫的那一段」——通常就是實際執行的順序與失敗經驗。如果補不出來，就承認這是快訊，不要掛上「完整教學」的標題，標題與內容不符本身就是讀者跳出的一個原因。</p>
+<p><strong>誤區二：三個來源全部是同一種類型。</strong>找了三篇教學文章，但它們都引用同一份官方文件、都舉同一個範例，這時候「多源」是假的。核對的時候要檢查來源的<em>角色</em>是否互補，而不是數量。實務上最常見的組合是：一份官方規格、一份別人的實作紀錄、一份 issue tracker 或論壇上的錯誤回報。第三份往往最難找，但也最有價值。</p>
+<p><strong>誤區三：踩坑清單寫成「注意事項」。</strong>「請注意版本相容性」這種句子沒有任何資訊量。可用的寫法是：在什麼版本、執行什麼指令、看到什麼錯誤訊息、原因是什麼、改成什麼就通了。錯誤訊息要照抄，因為讀者是用錯誤訊息去搜尋的，你照抄，他才找得到你。</p>
+<p><strong>誤區四：品質檢查放在發布之後。</strong>靠人工校稿會有兩個問題：標準不穩定，而且越晚發現成本越高。品質閘門要自動化，而且要在<em>發布前</em>執行，當成產線的一個步驟，不通過就不產生上架排程。設計閘門時有三個原則：規則必須是機器可判定的（能用正規表達式或結構檢查，就不要用「感覺」）；誤判要能白名單處理（例如引號內的範例文字不該被判定為套話）；每一條規則都要對應一個真實發生過的災難，否則規則會無限膨脹，最後沒人敢用。</p>
+<p><strong>誤區五：內部連結用「延伸閱讀」清單打發。</strong>文末清單的點擊率通常很低，因為它出現在讀者已經準備離開的位置。改成語境式連結後，還要做一件事：確認連結的<em>目的地</em>真的回答了那句話的疑問。如果快訊裡寫「這個做法在資料量大時會有效能問題」，卻連到一篇無關的長文，讀者只會覺得被騙，第二次就不點了。</p>
+<p><strong>誤區六：只寫成功路徑。</strong>讀者真正會收藏的，往往是「失敗長什麼樣子」。在腳本段落之後補一小段「如果你看到這個輸出，代表哪裡錯了」，會讓整篇的可用性大幅提升，也讓你的文章在別的教學文之中有明顯的差異點。</p>
+
+<h2>3. 完整可複製執行的實戰腳本</h2>
+<p>說明這段腳本解決什麼問題、執行環境要求：</p>
+<p>這段腳本要解決的是「品質檢查靠人眼、標準不穩定」的問題。它在文章發布前讀取草稿 HTML，自動檢查五件事：一、結構是否完整（開頭是否為 <code>&lt;h2&gt;</code>、是否有對照表、<code>&lt;pre&gt;</code> 與 <code>&lt;code&gt;</code> 是否成對閉合、是否有驗證區塊）；二、是否混入思考獨白與寫作規劃語句；三、是否出現空泛套話；四、外部連結的網域是否達到多源核對的最低門檻；五、與既有已發布文章的相似度是否過高（同質化改寫）。任何一項 FAIL，結束碼為 1，直接阻擋上架。</p>
+<p>執行環境要求：Python 3.9 以上，只使用標準庫（<code>re</code>、<code>sys</code>、<code>pathlib</code>、<code>html.parser</code>、<code>urllib.parse</code>），不需要安裝任何套件。草稿存成 UTF-8 編碼的 <code>.html</code> 檔。若要比對同質化，另外準備一個裝滿已發布文章的目錄。</p>
+<pre><code>#!/usr/bin/env python3
+-*- coding: utf-8 -*-
+"""
+quality_gate.py — 內容發布前的自動品質閘門
+用法：
+    python quality_gate.py draft.html
+    python quality_gate.py draft.html --corpus ./published
+結束碼：0 = 通過；1 = 有 FAIL；2 = 參數或檔案錯誤
+"""
+
+import re
+import sys
+from pathlib import Path
+from html.parser import HTMLParser
+from urllib.parse import urlparse
+
+VOID_TAGS = {
+    "area", "base", "br", "col", "embed", "hr", "img", "input",
+    "link", "meta", "param", "source", "track", "wbr",
 }
-Write-Host "全部 $($urls.Count) 筆 Sitemap 網址線上 HTTP 200 驗證通過。" -ForegroundColor Green</code></pre>
-  </section>
-  <section id="sec-4">
-    <h2>4. 常見踩雷與排查清單</h2>
-    <ul>
-      <li><strong>踩雷一：在專案內建立含中文或空白的內部筆記資料夾並一起推上公開倉庫。</strong><br>排查方式：將站務內部文件列為版本控制排除對象，或在提交前明確指定公開目錄路徑，不讓未公開版本進入線上公開路徑。</li>
-      <li><strong>踩雷二：頁面內的標準網址標籤與 <code>sitemap.xml</code> 裡的網址大小寫或結尾不一致。</strong><br>排查方式：由同一份設定常數 <code>SITE_BASE = "https://library.ahpal.com"</code> 統一組裝所有網址，杜絕手工拼字誤差。</li>
-      <li><strong>踩雷三：剛推送完立刻檢查線上網址卻看到舊內容。</strong><br>排查方式：先確認 GitHub Actions 與 Cloudflare Pages 建置狀態燈號轉綠後，再執行巡檢腳本驗證。</li>
-    </ul>
-  </section>
-  <section id="sec-5">
-    <h2>5. 適用與不適用邊界</h2>
-    <p><strong>適用情境：</strong>適合部署於 Cloudflare Pages、GitHub Pages 或任何靜態 CDN 節點的知識型網站、教學文檔庫與數位典藏站，特別適合重視長期自然搜尋流量與低維護成本的站長。</p>
-    <p><strong>不適用情境：</strong>若頁面內容屬於每位登入會員專屬的個人化後台（例如個人訂單或私密訊息），則不應放入公開 <code>sitemap.xml</code>，而應透過驗證機制與 <code>noindex</code> 標記隔離。</p>
-  </section>
-  <section id="sec-ref">
-    <h2>參考來源</h2>
-    <ul>
-      <li><a href="https://library.ahpal.com/sitemap.xml">雅寶圖書館標準網站地圖（sitemap.xml）</a></li>
-      <li><a href="https://library.ahpal.com/strategy/lesson-1.html">站長策略第 1 課：多子網域知識架構、Canonical 邊界與凍結發布紀律</a></li>
-      <li><a href="https://library.ahpal.com/strategy/lesson-2.html">站長策略第 2 課：全網域 RSS 燈塔訊號網與自動化巡檢管線</a></li>
-    </ul>
-    <div class="nav-next">
-      <a href="https://library.ahpal.com/strategy/lesson-2.html">← 上一課：第 2 課 全網域 RSS 燈塔訊號網與自動化巡檢管線</a>
-      <a href="https://library.ahpal.com/strategy/lesson-4.html">下一課：第 4 課 付費 API 批量內容產線的 JSON Schema 規範與品質閘門 →</a>
-    </div>
-  </section>
+1) 思考獨白與寫作規劃：模型把內心話寫進正文
+THOUGHT_RULES = [
+    (r"讓我(們)?(先|來|一起)", "思考獨白：出現「讓我們先／來」"),
+    (r"首先我們來看看", "思考獨白：出現「首先我們來看看」"),
+    (r"以下是(我|為你|本篇的)", "生成過程語句：出現「以下是…」"),
+    (r"我(們)?將(會)?(在|於)(這|本)(篇|節)", "規劃語句：出現「我們將在本文…」"),
+    (r"(字數|篇幅)(約|大約|限制)", "規劃語句：出現字數／篇幅說明"),
+    (r"(待補|TODO|TBD)", "未完成標記：出現待補或 TODO"),
+]
+2) 空泛套話：拿掉之後讀者不會少任何資訊的句子
+EMPTY_RULES = [
+    (r"非常重要|至關重要|極為關鍵", "空泛套話：非常重要／至關重要"),
+    (r"不可忽視|不容小覷", "空泛套話：不可忽視"),
+    (r"極大(地)?提升|大幅(地)?提升", "空泛套話：極大提升"),
+    (r"眾所周知|大家都知道</code></pre>
+
+<h2>4. 常見踩雷與排查清單</h2>
+
+<h3>坑 1：把「快訊骨架」直接拉長成「深度教學」</h3>
+<p>快訊的驗收標準是「讀者 30 秒內知道發生什麼事」，深度教學的驗收標準是「讀者三天後照著做還做得出來」。兩者用同一套「背景→重點→影響→結論」的 H2 骨架，就算字數從 800 拉到 4000，資訊密度仍然停在快訊等級——這就是同質性的真正來源：全網共用同一份新聞稿，你只是在中間加了形容詞與轉折詞。判斷方式很簡單：把小標全部遮住，只看每段第一句；如果清一色是「XX 宣布…」「隨著…」「值得注意的是…」，那它還是快訊。</p>
+
+<table>
+<thead>
+<tr><th>維度</th><th>快訊聚合</th><th>一本書級深度教學</th></tr>
+</thead>
+<tbody>
+<tr><td>回答的核心問題</td><td>發生了什麼事、跟我有什麼關係</td><td>我該怎麼做、為什麼是這樣做而不是那樣做</td></tr>
+<tr><td>骨架</td><td>倒金字塔：結論→三個重點→影響範圍</td><td>問題定義→名詞與邊界→操作流程→決策分支→踩坑清單→驗收標準</td></tr>
+<tr><td>段落單位</td><td>一個事實配一句話</td><td>一個判斷＋一組證據＋一個反面案例</td></tr>
+<tr><td>最低證據量</td><td>官方公告 1 份</td><td>官方文件定定義＋2 個實戰案例補流程＋1 份踩坑清單</td></tr>
+<tr><td>讀者產出</td><td>能轉述給同事聽</td><td>能照做並交出成品，或做出「先不做」的決策</td></tr>
+<tr><td>內容生命週期</td><td>約 72 小時</td><td>12 個月以上，且會被反覆回查</td></tr>
+</tbody>
+</table>
+
+<p><strong>排查清單</strong></p>
+<ul>
+<li>每個 H2 底下是否至少有一個「決策分支」（如果情境是 A 就…，如果是 B 就…）？沒有的話，只是加長版快訊。</li>
+<li>把全文案例抽掉後，剩下的資訊量是否趨近於零？若是，代表你沒有原創結構，只有原創語氣。</li>
+<li>每 150～250 字是否出現一個具體數字、指令、欄位名稱或操作步驟？低於這個密度就是灌水。</li>
+<li>有沒有一段「讀者最可能做錯的地方」？沒有反面案例的教學文，收藏率一定低。</li>
+<li>標題是否還帶著快訊語感（「震撼」「一次看懂」）？深度教學的標題應該長得像目錄，而不是像新聞推播。</li>
+</ul>
+
+<h3>坑 2：把「單源改寫」誤認為「有做功課」</h3>
+<p>同質性高的根因不是文筆，是證據來源只有一份。多源核對法的分工必須寫進 SOP，不能靠編輯當天的心情：</p>
+<ul>
+<li><strong>官方文件定定義。</strong>欄位名稱、版本號、額度上限、計價單位、生效日期，一律以官方文件為準，並在文中標明「依 2025-XX 版文件」。官方文件是所有爭議的最終裁決者，但它幾乎不解釋實務。</li>
+<li><strong>實戰案例補流程。</strong>官方只寫「可以做」，不會寫「第三步會卡在權限設定」。流程步驟至少要兩個獨立來源：自己的實測紀錄、社群 issue 串、或客戶端回饋。單一實測仍然是單源，因為你可能只是運氣好。</li>
+<li><strong>踩坑清單解決最後一哩路。</strong>把「照著官方做完還是失敗」的場景，寫成一條條可執行的 if-then：「如果上傳後狀態停在 pending 超過 10 分鐘，先檢查 A 再檢查 B」。這一段是讀者願意按下收藏的真正原因，也是競爭對手最難抄的部分。</li>
+</ul>
+<p>三種來源不可互相替代：拿社群貼文當定義會寫錯規格，拿官方文件補流程會寫出「理論上可行」的空殼，只寫流程不寫踩坑則讀者做完失敗，回頭就不會再來。</p>
+
+<p><strong>排查清單</strong></p>
+<ul>
+<li>全文出現「據了解」「業界普遍認為」「有網友指出」卻沒有具名來源或連結 → 一律視為單源，退回。</li>
+<li>同一個定義在文中出現兩種說法，卻沒有說明是版本差異 → 退回補齊。</li>
+<li>流程超過五步，卻沒有任何一句「這裡會失敗」 → 缺踩坑清單。</li>
+<li>是否至少有一個成本數字（時間、金錢、人力）與一個反面案例？兩個都沒有，就還是改寫。</li>
+<li>每個關鍵段落能否指回「哪份文件、哪個案例」？指不出來的段落，就是你的推測，要嘛標明是推測，要嘛刪掉。</li>
+</ul>
+
+<h3>坑 3：發佈前靠人眼把關，發佈後靠記憶導流</h3>
+<p>內容護城河會漏水，通常漏在兩個手動環節：一是審稿只看錯字，沒擋掉思考獨白與空泛套話；二是快訊寫完就結束，沒有把流量交給工具箱、百科與長文。兩件事都應該自動化。</p>
+<p><strong>品質閘門：三類規則寫成程式，發佈前跑一次。</strong>第一類擋思考獨白（「讓我」「我們先來看看」「接下來我會說明」），第二類擋空泛套話（「在這個快速變化的時代」「眾所周知」「不容忽視」「賦能」「形成閉環」），第三類檢查標籤是否成對閉合、必要章節是否缺漏。</p>
+
+<pre><code># gate.py — 發佈前跑一次，回傳非 0 就擋下
+import re, sys, pathlib
+
+NARRATION = [r"讓我", r"我們先來", r"接下來我會", r"這篇文章要", r"字數約"]
+FILLER    = [r"快速變化的時代", r"眾所周知", r"不容忽視", r"綜上所述",
+             r"希望對你有幫助", r"賦能", r"形成閉環", r"值得深思"]
+TAGS      = ["h2", "h3", "p", "ul", "li", "pre", "code", "table"]
+
+def gate(path):
+    html = pathlib.Path(path).read_text(encoding="utf-8")
+    errs = []
+    for pat in NARRATION:
+        if re.search(pat, html):
+            errs.append(f"思考獨白：{pat}")
+    for pat in FILLER:
+        if re.search(pat, html):
+            errs.append(f"空泛套話：{pat}")
+    for tag in TAGS:
+        if html.count(f"&lt;{tag}") != html.count(f"&lt;/{tag}"):
+            errs.append(f"標籤未閉合：&lt;{tag}&gt;")
+    if "&lt;h2&gt;5." not in html:
+        errs.append("缺少第 5 節決策邊界")
+    return errs
+
+if __name__ == "__main__":
+    problems = gate(sys.argv[1])
+    print("\n".join(problems) or "PASS")
+    sys.exit(1 if problems else 0)
+</code></pre>
+
+<p><strong>內部連結導流：把「推薦」變成規則。</strong>快訊的價值不只是當下的點閱，而是它每天都會產生新的入口頁。固定三段導流：名詞出現的地方指向百科條目；操作步驟出現的地方指向工具箱頁；出現「該不該做」的判斷時指向圖書館長文。錨文字一律用讀者的問題句（「這個欄位填錯會怎樣」），不要用「點這裡」或裸網址。長文端則反向補上「本文由哪幾篇快訊彙整而成」的時間軸，讓長文吃得到快訊的長尾流量。</p>
+
+<p><strong>排查清單</strong></p>
+<ul>
+<li>全站掃一遍 <code>&lt;a&gt;</code>，錨文字是「這裡」「連結」「官網」「更多」的一律改寫成問題句。</li>
+<li>每篇快訊至少 3 條站內連結、0 條裸網址；結尾放一個「這篇的下一步」模組，最多 3 個去處。</li>
+<li>檢查孤島頁：工具箱與百科條目若沒有任何快訊指向它，就是斷點，補連結而不是重新寫文。</li>
+<li>看 Click-through：快訊到工具箱的點擊率低於 3%，先改錨文字與插入位置，不要急著改產品頁。</li>
+<li>每季跑一次死鏈與轉址檢查，並確認閘門腳本仍在 CI 裡，沒有被註解掉。</li>
+</ul>
+
+<h2>5. 適用與不適用邊界</h2>
+
+<div class="callout"><strong>決策邊界：</strong>同一條產線要有兩種產品，但不能用同一套標準驗收。</div>
+
+<p><strong>該用「快訊聚合」的情況：</strong>事件發生 72 小時內、官方已發公告、讀者只需要知道結論與影響範圍、你要搶的是索引時效。此時追求速度與正確性，不追求收藏率，也不必勉強塞入踩坑清單。</p>
+
+<p><strong>該用「一本書級深度教學」的情況：</strong>讀者的決策不可逆（資料遷移、付費採購、法規遵循）、流程超過五步且有分支、同一個問題每年會被重問一次、搜尋結果前五名全部是單源改寫。這四項中符合兩項以上，才值得投入多源核對的成本。</p>
+
+<p><strong>中間路線：</strong>同一主題已累積五篇以上快訊、你手上有實測數據但還不足以寫成完整方法論時，先做「策展型長文」——把快訊串成時間軸、補上你的實測觀察、指向工具箱，等案例足夠再升級為深度教學。</p>
+
+<p><strong>不該用的情況：</strong>官方文件尚未公開、你沒有實測也沒有可引用的案例、涉及醫療或法律建議而無專業背書、事件仍在變動。這幾種情境硬寫深度教學，只會產出看起來很長、但每個結論都無法驗證的內容，反而傷害整站的信任度。另外，純影音頁與無法改寫的合作供稿，不適用程式閘門的全文規則，應改為人工加註來源與編註。</p>
+
+<p><strong>停止條件：</strong>某主題的深度長文在上線 90 天後，站內搜尋流量與內部連結點擊皆為零，就不要再投入新的人力改寫；轉為維護既有長文、補內部連結、更新版本資訊。護城河是靠「可被反覆回查的少數長文」累積出來的，不是靠篇數。</p>
+<h2>參考來源</h2>
+<ul class="refs"><li><a href="https://developers.google.com/search/docs/essentials/spam-policies" target="_blank" rel="noopener">https://developers.google.com/search/docs/essentials/spam-policies</a></li><li><a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content" target="_blank" rel="noopener">https://developers.google.com/search/docs/fundamentals/creating-helpful-content</a></li></ul>
+<p>以上來源僅做技術定義與規格核對，正文場景、對照表與產線腳本皆為原創重寫。</p>
+<div class="nav-next"><span><a href="./lesson-2.html">← 上一課：第 2 課：GSC 收錄與 AdSense 體檢——為什麼文章發了卻不收錄、審核一直卡關</a></span><span><a href="./lesson-4.html">下一課：第 4 課：多子站矩陣分工——主站、工具箱、百科、圖書館與論壇的協同作戰 →</a></span></div>
 </main>
 <footer>
 <a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>

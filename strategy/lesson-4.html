@@ -3,32 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>站長策略第 4 課：付費 API 批量內容產線的 JSON Schema 規範與品質閘門 | 雅寶圖書館</title>
-<meta name="description" content="說明如何先以 3 至 5 篇人工黃金樣板定型結構，再透過嚴格的 JSON Schema 驗證、自動化退件規則與分批凍結機制，安全放大付費 API 內容產能。">
+<title>第 4 課：多子站矩陣分工——主站、工具箱、百科、圖書館與論壇的協同作戰 | 雅寶圖書館</title>
+<meta name="description" content="第 4 課：多子站矩陣分工——主站、工具箱、百科、圖書館與論壇的協同作戰：所有功能與文章全塞在主站，導致目錄混亂、部署變慢、單一專案額度見底。雅寶圖書館深度教學，附可複製執行的實戰範例與排查清單。">
 <link rel="canonical" href="https://library.ahpal.com/strategy/lesson-4.html">
 <style>
-body{margin:0;background:#f8fafc;color:#1f2937;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;line-height:1.85}
-header{background:#0f3d5e;padding:12px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
-header a{color:#f8fafc;text-decoration:none;font-size:0.95rem;font-weight:600;padding:2px 6px;border-radius:4px}
-header a:hover{background:rgba(255,255,255,0.14)}
-.lib-main{max-width:900px;margin:24px auto 48px;padding:0 20px}
-.lib-breadcrumb{background:#eef2f6;border:1px solid #d8e1ea;border-radius:8px;padding:8px 14px;font-size:0.9rem;color:#334155;margin-bottom:18px}
-.lib-breadcrumb a{color:#0f3d5e;text-decoration:none;font-weight:600}
-.lib-breadcrumb a:hover{text-decoration:underline}
-h1{margin:0 0 10px;font-size:1.85rem;line-height:1.35;color:#0f3d5e}
-.lib-meta{margin:0 0 18px;color:#475569;font-size:0.94rem}
-section{background:#ffffff;border:1px solid #e2e8f0;border-left:4px solid #0f3d5e;border-radius:10px;padding:18px 22px;margin:18px 0;box-shadow:0 1px 3px rgba(15,23,42,0.04)}
-section h2{margin:0 0 12px;font-size:1.25rem;color:#0f3d5e;border-bottom:1px solid #f1f5f9;padding-bottom:6px}
-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:0.95rem}
-th,td{border:1px solid #cbd5e1;padding:10px 12px;text-align:left;vertical-align:top}
-th{background:#f1f5f9;color:#0f3d5e}
-pre{background:#0f172a;color:#f8fafc;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:0.9rem;line-height:1.6}
-code{font-family:Consolas,"Courier New",monospace}
-.callout{background:#fffbeb;border-left:4px solid #d97706;padding:12px 14px;border-radius:6px;color:#78350f;margin:12px 0}
-.nav-next{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:16px 0;padding:12px 14px;background:#f1f5f9;border-radius:8px;border:1px solid #cbd5e1}
-.nav-next a{color:#0f3d5e;font-weight:600;text-decoration:none}
-footer{background:#f1f5f9;border-top:1px solid #cbd5e1;padding:20px;text-align:center;color:#475569;font-size:0.9rem}
-footer a{color:#0f3d5e;text-decoration:none;margin:0 10px;font-weight:600}
+body{font-family:system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;margin:0;line-height:1.9;color:#1f2937;background:#fff}
+header{background:#005A9C;padding:14px 20px}
+header a{color:#fff;text-decoration:none;margin-right:18px;font-weight:600}
+header a:hover{text-decoration:underline}
+.crumb{max-width:880px;margin:0 auto;padding:16px 20px 0;font-size:14px}
+.crumb a{color:#005A9C}
+.wrap{max-width:880px;margin:0 auto;padding:10px 20px 40px}
+h1{font-size:30px;line-height:1.35}
+h2{margin-top:38px;border-left:5px solid #FF8A00;padding-left:12px}
+h3{margin-top:26px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.6}
+code{font-family:Consolas,"Microsoft JhengHei",monospace}
+p code,li code,td code{background:#f1f5f9;padding:2px 6px;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #e5e7eb;padding:9px;text-align:left;vertical-align:top}
+th{background:#f8fafc}
+.callout{background:#FFF7ED;border:1px solid #FDBA74;border-left:5px solid #FF8A00;padding:14px 18px;border-radius:10px;margin:16px 0}
+.warn{background:#FEF2F2;border:1px solid #FECACA;border-left:5px solid #EF4444;padding:14px 18px;border-radius:10px;margin:16px 0}
+.ok{background:#F0FDF4;border:1px solid #BBF7D0;border-left:5px solid #22C55E;padding:14px 18px;border-radius:10px;margin:16px 0}
+.nav-next{display:flex;justify-content:space-between;gap:12px;margin-top:36px;padding-top:18px;border-top:1px solid #e5e7eb}
+.nav-next a{color:#005A9C;font-weight:600}
+.refs{font-size:15px}
+.refs li{margin:8px 0}
+footer{border-top:1px solid #e5e7eb;padding:18px 20px;text-align:center;font-size:14px;color:#64748b}
+footer a{color:#005A9C;margin:0 8px}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348"
      crossorigin="anonymous"></script>
@@ -37,122 +40,169 @@ footer a{color:#0f3d5e;text-decoration:none;margin:0 10px;font-weight:600}
 <header>
 <a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
 </header>
-<main class="lib-main">
-  <nav class="lib-breadcrumb" aria-label="導覽路徑"><a href="https://library.ahpal.com/index.html">總館首頁</a> / <a href="https://library.ahpal.com/strategy/index.html">站長策略</a> / <span>第 4 課</span></nav>
-  <h1>站長策略第 4 課：付費 API 批量內容產線的 JSON Schema 規範與品質閘門</h1>
-  <p class="lib-meta">站長實務系列・AI 批量產線與品質控制｜適用環境：Python 3.11 + JSON Schema + 靜態站生成器</p>
-  <section id="sec-pain">
-    <h2>開頭痛點：為什麼直接叫語言模型「一次生成整本 HTML」最後一定會失控？</h2>
-    <p>當站長準備從手工撰寫邁向付費 API 批量擴充（例如一次生成數十篇典籍導讀或技術單元）時，最常犯的錯誤就是直接讓模型輸出整份完整 HTML。只要生成數量超過十篇，各種結構漂移就會接踵而來：</p>
-    <ul>
-      <li><strong>版面樣式與導覽列走樣：</strong>模型偶爾會自行改寫 CSS 類別名稱、漏掉麵包屑導覽，甚至在頁尾重複塞入多餘的廣告或宣告標籤。</li>
-      <li><strong>思考過程與口頭禪混入正文：</strong>若缺乏後處理過濾，模型有時會把「好的，以下為您生成……」或規劃提示詞直接寫進網頁段落裡。</li>
-      <li><strong>局部節錄與全篇標示混淆：</strong>批量生成古籍章節時，模型容易在未收錄全篇的情況下誤寫成「全文完整解析」，破壞館藏公信力。</li>
-    </ul>
-  </section>
-  <section id="sec-table">
-    <h2>核心觀念對照表</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>批量生產環節</th>
-          <th>直接讓模型輸出整頁 HTML</th>
-          <th>黃金樣板＋JSON 資料驅動產線</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>模型輸出格式</td>
-          <td>自由發揮的整段 HTML 原始碼</td>
-          <td>嚴格受限的純 JSON 結構（僅填寫原文、導讀、詞解等內容欄位）</td>
-        </tr>
-        <tr>
-          <td>版型與導覽控制</td>
-          <td>每頁由模型重新拼裝，容易漏標籤</td>
-          <td>由經過驗證的 Python 渲染器統一套版，保證全站 100% 一致</td>
-        </tr>
-        <tr>
-          <td>品質驗收方式</td>
-          <td>人工逐頁打開瀏覽器肉眼檢查</td>
-          <td>自動化品質閘門檢查字數下限、禁用詞、必填陣列長度與標籤數量</td>
-        </tr>
-        <tr>
-          <td>上線節奏</td>
-          <td>一次生成上百頁直接整包推上線</td>
-          <td>先建 3～5 篇黃金樣板定型，再以每批 5～10 篇小批量驗收凍結</td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
-  <section id="sec-1">
-    <h2>1. 核心原理與機制拆解：先立 3～5 篇黃金樣板，再做資料與版型解耦</h2>
-    <p>要讓付費 API 成為高效率且零失誤的內容引擎，第一步不是急著寫批量呼叫迴圈，而是先手工打磨出 <strong>3 到 5 篇黃金樣板（Golden Samples）</strong>。這些樣板一方面用來驗證最終 HTML 在桌機與手機上的閱讀體驗，另一方面也直接成為提供給模型的 Few-Shot 結構範例。</p>
-    <p>在產線架構上，必須把「內容資料（JSON）」與「網頁版型（Python 渲染器）」徹底拆開。API 只需要專注產出符合規範的 JSON 物件（例如 <code>chapter_title</code>、<code>is_excerpt</code>、<code>original_text</code>、<code>guide_paragraphs</code> 與 <code>glossary</code>），所有 HTML 骨架、導覽列、標準網址與廣告宣告全部交由決定性的 Python 程式組裝，從根源杜絕版面走樣。</p>
-  </section>
-  <section id="sec-2">
-    <h2>2. 實務細節與常見誤區：自動化品質閘門（Quality Gate）的五道防線</h2>
-    <p>當付費 API 回傳一批 JSON 資料準備寫入倉庫前，自動化腳本必須先執行五道程式化檢查，任何一項不通過就直接退件重算，絕不進入 HTML 渲染階段：</p>
-    <ul>
-      <li><strong>欄位完整性與型別檢查：</strong>確認標題、導讀段落陣列（至少 2 段）與詞解陣列（至少 3 條）皆非空值，且沒有多餘的未知鍵值。</li>
-      <li><strong>字數與深度下限檢查：</strong>導讀總字數低於設定門檻（例如古典單章導讀低於 180 字、深度教學低於 1500 字）直接判定為內容過於單薄。</li>
-      <li><strong>簡體字與對話殘留過濾：</strong>掃描是否夾雜模型對話口頭禪或常見簡體字形，確保全站維持純淨繁體中文語境。</li>
-      <li><strong>局部節錄強制標記檢查：</strong>只要屬於精選節錄篇章，<code>is_excerpt</code> 必須為布林值 <code>true</code>，且 <code>excerpt_note</code> 必須清楚說明收錄範圍。</li>
-      <li><strong>渲染後結構二次驗證：</strong>生成 HTML 後再次確認每頁只有一組標準網址宣告、一組廣告腳本與完整的結尾標籤。</li>
-    </ul>
-    <div class="callout">實務原則：付費 API 負責高效率填寫結構化知識，Python 渲染器負責百分之百穩定的版面秩序，兩者各司其職才能兼顧產能與品質。</div>
-  </section>
-  <section id="sec-3">
-    <h2>3. 完整可複製執行的實戰腳本：古典 JSON 批量資料品質閘門</h2>
-    <p>這段 Python 驗證器可直接接在付費 API 批量產出之後，逐一檢查每本典籍 JSON 檔案內的所有章節是否符合黃金樣板規範：</p>
-    <pre><code>import json
-from pathlib import Path
-import re
+<div class="crumb"><a href="../">圖書館首頁</a> &gt; <a href="./">站長策略</a> &gt; 第 4 課</div>
+<main class="wrap">
+<h1>第 4 課：多子站矩陣分工——主站、工具箱、百科、圖書館與論壇的協同作戰</h1>
+<h2>開頭痛點：為什麼照直覺做會出事</h2>
+<p>一開始的直覺通常是「反正都是自己的內容，全部塞進同一個 Pages 專案最省事」。於是主站 repo 裡同時長出 <code>/tools/</code>、<code>/wiki/</code>、<code>/learn/</code>、<code>/forum/</code>、<code>/faq/</code>，目錄深度動輒四層，同一篇文章的連結在選單、側欄、頁尾各出現一次，版本還不一致。接下來的症狀幾乎是可預期的：第一，建置時間從 40 秒膨脹到十幾分鐘，改一個工具頁的錯字也要全站重新產生，免費方案的每月建置次數很快見底。第二，任何一次部署都是「全站一起冒險」，論壇外掛或某篇長文的格式錯誤，會讓首頁與所有教學頁同時掛掉，故障半徑等於 100%。第三，目錄混亂讓爬蟲通道被稀釋：sitemap 一次丟出上萬條 URL，其中夾雜大量低價值的分頁與標籤頁，重要教學頁反而排不進 crawl budget。第四，導覽列出現三個版本，使用者在不同區塊看到不同選單，品牌識別直接被切碎。這些不是「內容太多」的問題，而是「職責沒有分站」的問題。</p>
 
-FORBIDDEN = re.compile(r"(以下為您|好的，|思考過程|字數規劃|顺着|从来|结构：)")
+<h2>核心觀念對照表</h2>
+<table>
+<tr><th>比較維度</th><th>常見誤區做法</th><th>正確產線做法</th><th>關鍵結論</th></tr>
+<tr><td>站點職責</td><td>主站什麼都放，工具、詞條、長文、論壇混在同一棵目錄</td><td>主站只做聚合與入口，其餘依內容型態拆到子網域</td><td>一個站只回答一種「使用者意圖」</td></tr>
+<tr><td>內容型態</td><td>詞條寫成三千字教學，教學拆成一句話解釋</td><td>百科寫「這是什麼」，圖書館寫「怎麼做、為什麼」</td><td>深度與廣度分開，模板才能各自最佳化</td></tr>
+<tr><td>部署單位</td><td>全部掛在同一個 Pages 專案，一起建置、一起上線</td><td>每個子網域一個獨立 Pages 專案，各自建置與回滾</td><td>部署邊界就是故障邊界</td></tr>
+<tr><td>建置成本</td><td>小改動觸發全站重 build，額度被雜項吃掉</td><td>只有被改到的站重建，主站維持穩定產出</td><td>建置次數要留給真正改版</td></tr>
+<tr><td>頂部導覽</td><td>用 JavaScript 動態注入選單，或各站自己複製一份</td><td>同一份靜態導覽區塊，硬編碼絕對 URL，逐頁輸出</td><td>導覽是品牌識別，也是爬蟲通道</td></tr>
+<tr><td>爬蟲通道</td><td>靠 JS 才生成的連結，或跨站相對路徑</td><td>每頁都有可爬取的 <code>&lt;a href&gt;</code> 絕對連結，各站自附 sitemap</td><td>連結要能被直接抓取，不依賴執行腳本</td></tr>
+<tr><td>故障半徑</td><td>一個子目錄壞掉，整個網域首頁一起 500</td><td>圖書館掛掉時，主站、工具箱、百科照常服務</td><td>獨立部署換來可預期的穩定性</td></tr>
+<tr><td>新內容落點</td><td>憑當下心情找個資料夾塞進去</td><td>用決策檢查表判斷是否該開新 Pages 專案</td><td>落點規則先寫好，才不會又長回主站</td></tr>
+</table>
 
-def validate_book_json(json_file: Path) -> None:
-    data = json.loads(json_file.read_text(encoding="utf-8"))
-    chapters = data.get("chapters", [])
-    assert len(chapters) >= 1, f"{json_file.name}: 缺少 chapters"
+<h2>1. 核心原理與機制拆解</h2>
+<p>多子站矩陣的本質是「用網域邊界切割職責邊界」。主站（例如 <code>www</code> 或根網域）只負責聚合與入口：品牌首頁、精選內容、最新更新、全站搜尋的入口按鈕、以及通往各子站的路標。它不承載深知識，也不放互動工具，頁面數量應該少到可以在一次建置內穩定完成。工具箱（<code>tools.</code>）負責互動實用：單一功能一頁，前端邏輯為主、文字為輔，追求載入快與即時回饋，不需要長篇說明，說明文字連回圖書館。百科（<code>wiki.</code>）負責詞條廣度：一詞一頁、標題即名詞、範本化結構（定義、別名、相關詞、延伸閱讀），靠大量內鏈把廣度撐起來，允許頁面短，但不允許缺定義。圖書館（<code>library.</code>）負責教學深度：系列課、長文、可執行程式碼、步驟與驗收，頁面少但篇幅長，是信任感與搜尋長尾的主要来源。論壇（<code>forum.</code>）則是使用者生成內容與問答，和圖書館形成「先讀後問」的互補關係。判斷邊界最實用的一句話是：如果這個頁面的價值在「查一個名詞」，去百科；在「完成一件事」，去圖書館；在「當場算出一個結果」，去工具箱；在「看別人怎麼問」，去論壇；在「知道本站有什麼」，才留在主站。</p>
+<p>第二個機制是統一頂部靜態導覽列。做法不是叫每個人記得貼同一段 HTML，而是維護一份導覽母檔（例如 <code>_shared/nav.html</code>），在建置時注入每個頁面的固定位置，內容包含站名、五個子站的絕對 URL、以及目前站點的高亮狀態。關鍵在「靜態」與「絕對」：導覽必須在伺服器輸出時就存在於 HTML 中，使用真正的 <code>&lt;a href="https://tools.example.com/"&gt;</code>，而不是等 JavaScript 執行後才插入節點；跨站連結一律寫完整網域，不用 <code>../tools/</code> 這種相對路徑。這樣做同時拿到兩個好處：使用者不論從哪個子網域進來，看到的品牌與路徑都一致；搜尋引擎的爬取程式能沿著這些連結直接走遍各站，符合 Google 對「連結需可爬取」的基本要求（細節以官方文件為準）。第三個機制是跨子網域部署的獨立性：主站、工具箱、百科、圖書館、論壇各自是一個 Cloudflare Pages 專案，各自綁定子網域、各自建置、各自回滾。好處是單站更新不影響其他站點穩定——圖書館正在改版、部署失敗，主站與工具箱仍然照常回應；反過來說，共用樣式或共用元件必須以「版本化」方式發布（例如打包成有版號的套件或帶版號的 CDN 路徑），不能讓某一站直接改動其他站的檔案。最後是新開子站的決策檢查表，符合下列任兩項以上，就應該獨立成一個新的 Pages 專案：一、內容型態與現有站不同（互動 vs 長文 vs 詞條）；二、預估頁面數超過主站可維護範圍，或會讓主站建置時間明顯變長；三、需要不同的建置流程或框架；四、需要不同的更新頻率與負責人；五、需要獨立的網址結構與 sitemap；六、故障時不能拖累首頁與主要導流頁；七、需要獨立的流量觀察與額度控管。反之，若只是三五頁的專案說明，留在主站即可，不要為了拆而拆。</p>
 
-    for ch in chapters:
-        slug = ch.get("slug", "unknown")
-        assert ch.get("original_text"), f"{slug}: original_text 不可為空"
-        guides = ch.get("guide_paragraphs", [])
-        glossary = ch.get("glossary", [])
-        assert len(guides) >= 2, f"{slug}: 導讀至少需 2 段"
-        assert len(glossary) >= 3, f"{slug}: 詞解至少需 3 條"
-        joined = "".join(guides) + "".join(x.get("meaning", "") for x in glossary)
-        assert len(joined) >= 150, f"{slug}: 導讀與詞解總字數過短"
-        assert not FORBIDDEN.search(joined), f"{slug}: 偵測到禁用殘留字詞"
+<h2>2. 實務細節與常見誤區</h2>
+<p>最常見的誤區是把「導覽列」當成裝飾品。用 JavaScript 動態注入選單、用 CSS hover 才出現連結、或把跨站連結寫成相對路徑，都會讓爬取通道時有時無；正確做法是導覽在 HTML 原始碼中就完整存在，且每一頁都能獨立被抓取。第二個誤區是「複製貼上治理」：五個站各自維護一份選單，改了主站忘了改百科，三個月後就出現版本漂移，這也是本課要用腳本強制比對母檔的原因。第三個誤區是子網域拆了、專案卻沒拆：多個子網域 CNAME 到同一個 Pages 專案，表面上網域分開了，實際上仍是一起建置、一起故障，等於沒拆。第四個誤區是內容錯位：把該進百科的名詞解釋寫成圖書館長文，或把教學步驟塞進工具箱頁面，長期下來會讓內部連結與搜尋意圖全部混在一起。第五個誤區是 sitemap 與 canonical 沒有跟著分站：每個子站應該有自己的 sitemap，只列自己的 URL，並在頁面標明正確的 canonical，避免同一內容被多個網域重複索引。第六個誤區是額度管理沒有意識：把測試建置、預覽部署、每日自動重建全部算在同一站上，很快就把免費方案的建置次數用光；實務上要限制自動重建頻率，並把「內容更新」與「樣式改版」分開部署。第七個誤區是忽略回滾：獨立專案的價值之一是可以單站回滾，因此每次部署前要確認上一個成功版本仍可回復，而不是只有「重新部署一次」這一招。</p>
 
-    print(f"[GATE PASS] {json_file.name} ({len(chapters)} chapters)")</code></pre>
-  </section>
-  <section id="sec-4">
-    <h2>4. 常見踩雷與排查清單</h2>
-    <ul>
-      <li><strong>踩雷一：API 回傳的 JSON 外層包了 Markdown 程式碼圍欄（<code>```json ... ```</code>）導致 <code>json.loads()</code> 報錯。</strong><br>排查方式：在解析前先用正則剝除首尾的程式碼圍欄標記，或直接啟用 API 的 Structured Outputs（JSON Schema 強制模式）。</li>
-      <li><strong>踩雷二：批量新增章節後，上一章的 <code>next_chapter</code> 指標忘記指向新章節。</strong><br>排查方式：在寫入 JSON 後執行一段鏈結重算函式，自動依照陣列順序重寫每章的 <code>prev_chapter</code> 與 <code>next_chapter</code>，避免斷鏈。</li>
-      <li><strong>踩雷三：單次批量生成數量過大，出現重複選題或段落高度雷同。</strong><br>排查方式：每次呼叫 API 時把既有章節標題清單一併傳入排除列表，並以每批 5 篇為單位進行增量凍結。</li>
-    </ul>
-  </section>
-  <section id="sec-5">
-    <h2>5. 適用與不適用邊界</h2>
-    <p><strong>適用情境：</strong>適合已有 3～5 篇黃金樣板、資料結構高度一致的系列化知識庫（例如古籍導讀、指令手冊、詞條百科與標準化實務指南），能安全地將產能放大數十倍。</p>
-    <p><strong>不適用情境：</strong>若文章屬於高度客製化的調查報導、需要第一手現場採訪或每次版面視覺設計都完全不同的專題特輯，則不適合套用固定 JSON Schema 批量生成。</p>
-  </section>
-  <section id="sec-ref">
-    <h2>參考來源</h2>
-    <ul>
-      <li><a href="https://library.ahpal.com/classical/index.html">雅寶圖書館・古典文學三書黃金樣板館藏</a></li>
-      <li><a href="https://library.ahpal.com/strategy/lesson-1.html">站長策略第 1 課：多子網域知識架構、Canonical 邊界與凍結發布紀律</a></li>
-      <li><a href="https://library.ahpal.com/strategy/lesson-3.html">站長策略第 3 課：Cloudflare Pages 靜態邊緣快取、404 邊界與索引收錄控制</a></li>
-    </ul>
-    <div class="nav-next">
-      <a href="https://library.ahpal.com/strategy/lesson-3.html">← 上一課：第 3 課 Cloudflare Pages 靜態邊緣快取與索引收錄控制</a>
-      <a href="https://library.ahpal.com/strategy/index.html">返回站長策略系列目錄（4 / 4 課已完備） →</a>
-    </div>
-  </section>
+<h2>3. 完整可複製執行的實戰腳本</h2>
+<p>說明這段腳本解決什麼問題、執行環境要求：這段腳本會在部署前掃描五個子站的 HTML，確認每一頁都含有與母檔完全一致的靜態導覽區塊、導覽中的連結全部是絕對 URL，然後可選擇逐站部署到各自的 Pages 專案，確保「單站更新不影響其他站點」。執行環境需求：bash 4 以上、已安裝 <code>find</code>、<code>awk</code>、<code>grep</code>、<code>sed</code>、<code>diff</code>，以及已登入的 <code>wrangler</code>（Node.js 18 以上）；目錄結構假設為 <code>$ROOT</code> 底下有 <code>main</code>、<code>tools</code>、<code>wiki</code>、<code>library</code>、<code>forum</code> 五個資料夾，並共用 <code>$ROOT/_shared/nav.html</code>。</p>
+<pre><code>#!/usr/bin/env bash
+多子站導覽一致性檢查 + 逐站部署
+用法：bash check-and-deploy.sh /path/to/sites
+DEPLOY=1 bash check-and-deploy.sh /path/to/sites
+set -euo pipefail
+
+ROOT="${1:-$HOME/sites}"
+SITES="main tools wiki library forum"
+NAV_START="GLOBAL_NAV_START"
+NAV_END="GLOBAL_NAV_END"
+CANON_NAV="$ROOT/_shared/nav.html"
+
+if [ ! -f "$CANON_NAV" ]; then
+  echo "缺少導覽母檔：$CANON_NAV"
+  exit 2
+fi
+
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+fail=0
+
+for s in $SITES; do
+  dir="$ROOT/$s"
+  if [ ! -d "$dir" ]; then
+    echo "SKIP $s：目錄不存在"
+    continue
+  fi
+
+  find "$dir" -type f -name '*.html' \
+    -not -path '*/node_modules/*' \
+    -not -path '*/dist/*' \
+    -not -path '*/.git/*' \
+    > "$TMP/pages-$s.txt"
+
+  n=0
+  while IFS= read -r f; do
+    n=$((n + 1))
+
+    if ! grep -qF "$NAV_START" "$f"; then
+      echo "MISS_NAV $f"
+      fail=1
+      continue
+    fi
+
+    awk -v s="$NAV_START" -v e="$NAV_END" '
+      index($0, s) { on = 1 }
+      on { print }
+      index($0, e) { on = 0 }
+    ' "$f" > "$TMP/block.txt"
+
+    if ! diff -q "$CANON_NAV" "$TMP/block.txt" > /dev/null; then
+      echo "NAV_DRIFT $f"
+      fail=1
+    fi
+
+    grep -o 'href="[^"]*"' "$TMP/block.txt" \
+      | sed 's/^href="//; s/"$//' > "$TMP/hrefs.txt"
+
+    while IFS= read -r href; do
+      case "$href" in
+        https://*|http://*) : ;;
+        *) echo "REL_LINK $f -> $href"; fail=1 ;;
+      esac
+    done < "$TMP/hrefs.txt"
+
+  done < "$TMP/pages-$s.txt"
+
+  printf '%s: 掃描 %d 個頁面\n' "$s" "$n"
+done
+
+if [ "${DEPLOY:-0}" != "1" ]; then
+  echo "檢查完成（DEPLOY=0，未部署）"
+else
+  for s in $SITES; do
+    dir="$ROOT/$s"
+    if [ ! -d "$dir/dist" ]; then
+      echo "SKIP 部署 $s：找不到 dist 目錄"
+      continue
+    fi
+    echo "部署 $s ..."
+    ( cd "$dir" && npx wrangler pages deploy dist \
+        --project-name="mysite-$s" --branch=main )
+  done
+fi
+
+exit "$fail"
+</code></pre>
+<div class="ok"><strong>驗證方式：</strong>執行後每個站會印出「<code>main: 掃描 N 個頁面</code>」這類摘要，代表掃描有跑完；整個過程若沒有出現 <code>MISS_NAV</code>、<code>NAV_DRIFT</code>、<code>REL_LINK</code> 三種訊息，且最終結束碼為 <code>0</code>（可用 <code>echo $?</code> 確認），就代表所有頁面的頂部導覽與母檔完全一致、且沒有相對路徑連結。接著挑三個子網域首頁執行 <code>curl -s https://wiki.example.com/ | grep -c 'tools.example.com'</code>，回傳大於 0 表示靜態導覽中的跨站連結確實存在於原始 HTML 中；再登入 Pages 儀表板，確認五個專案各自有獨立的部署時間與獨立的回滾紀錄，即證明各站建置互不影響。</div>
+
+<h2>4. 常見踩雷與排查清單</h2>
+
+<h3>坑 1：每個子站各寫一套導覽列，品牌識別斷裂、爬蟲也找不到路</h3>
+<p>最常見的症狀是：主站頂部有完整選單，工具箱只有一個「回首頁」連結，百科乾脆沒有導覽，圖書館的 logo 還是舊版。使用者從搜尋結果直接落在百科詞條頁時，完全看不出這是同一個品牌，也無法橫向移動到圖書館的深度教學；對搜尋引擎而言，五個站點像五個互不相關的孤島，內部連結權重無法集中。解法是<b>單一來源的頂部靜態導覽列</b>：把「主站／工具箱／百科／圖書館／論壇」的站名、絕對 URL、排序與 logo 路徑抽成一份共用設定檔，在每個子站的建置階段就注入 HTML，而不是用前端 JS 動態抓取。靜態注入有三個好處：爬蟲在原始 HTML 就讀得到全部連結、子站即便 JS 掛掉導覽仍在、品牌識別一次改全站生效。</p>
+<pre><code>// build/nav.js：五個子站共用同一份導覽設定
+const NAV = [
+  { label: '主站',   href: 'https://example.com/' },
+  { label: '工具箱', href: 'https://tools.example.com/' },
+  { label: '百科',   href: 'https://wiki.example.com/' },
+  { label: '圖書館', href: 'https://lib.example.com/' },
+  { label: '論壇',   href: 'https://forum.example.com/' }
+];
+// 部署前把 NAV 渲染成 &lt;nav&gt; 字串，注入各站版型
+// 嚴禁在各站手寫第二份選單</code></pre>
+<p>排查方式：隨便挑一個子站的任一深層頁面，在瀏覽器關閉 JavaScript 後重新載入，若頂部導覽消失或只剩首頁連結，就是踩到這個坑。另一個檢查點是互連必須使用<b>絕對 URL</b>（含子網域），不可用 <code>../wiki/</code> 這類相對路徑，否則跨子網域時會直接 404。</p>
+
+<h3>坑 2：把子站當成主站的分頁，一次改版全部站點一起掛</h3>
+<p>第二個坑是把五個站塞進同一個 Pages 專案、同一條部署流程，只是用不同資料夾區分。表面上是「好管理」，實際上是把雞蛋放進同一個籃子：主站改一個首頁文案，工具箱、百科、圖書館全部重新建置；建置腳本一壞，五個站同時下線；單一專案的建置額度與流量額度被五份內容一起吃掉，很快就見底。正確做法是<b>一個子網域對應一個獨立的 Pages 專案</b>，各自擁有 repo、建置流程、部署紀錄與額度。獨立性帶來的是故障隔離：百科新增兩百個詞條時，圖書館的教學頁完全不受影響，仍維持上一個穩定版本；論壇臨時掛掉，主站的聚合入口與工具箱照常服務。</p>
+<p>但獨立不等於放任。必須維持三條紀律：其一，導覽列與 footer 由共用設定注入（見坑 1）；其二，每個站各自產出 <code>sitemap.xml</code>，並在主站的 <code>robots.txt</code> 或站長工具中集中登記；其三，主站作為聚合入口，以「最新詞條／最新教學／最新工具」的摘要卡片連回各站，形成單向的權重導流。排查方式：查看任一子站的部署紀錄，若一次提交同時觸發多個站點的建置，代表耦合尚未拆乾淨。</p>
+
+<h3>坑 3：站點拆得太早或太晚，沒有用檢查表做決策</h3>
+<p>第三個坑是時間點判斷錯誤。<b>拆得太早</b>：總共只有十幾篇文章就開五個子網域，每站都薄得像樣品屋，內容重複、互相搶關鍵字，管理成本卻是五倍。<b>拆得太晚</b>：主站目錄已經三層深、選單長到要折疊、單次部署超過十分鐘、建置額度每月見底，這時候才拆，所有既有網址都要做 301 轉址，外鏈與排名先掉一輪。建議在每次想「再開一個分類」時，先跑一次決策檢查表，兩個以上落在右欄就該考慮獨立成新專案。</p>
+<table>
+  <thead>
+    <tr><th>檢查項目</th><th>訊號：該獨立成新 Pages 專案</th><th>訊號：先留在主站</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>內容規模</td><td>該主題已有 30 篇以上且持續增長</td><td>少於 15 篇，還在驗證需求</td></tr>
+    <tr><td>更新節奏</td><td>與主站明顯不同（如論壇每日、百科每週）</td><td>與主站同步發佈、共用同一批作者</td></tr>
+    <tr><td>互動需求</td><td>需要表單、計算器、搜尋等前端互動（工具箱）</td><td>純靜態文章閱讀</td></tr>
+    <tr><td>導覽深度</td><td>主站選單已需折疊，該主題自成一套分類樹</td><td>單層分類即可容納</td></tr>
+    <tr><td>部署成本</td><td>單次建置逾 5 分鐘，或額度用量超過七成</td><td>建置仍在 1 分鐘內完成</td></tr>
+    <tr><td>維護人力</td><td>有明確的負責人與獨立版型需求</td><td>單人維護，無力負擔多站維運</td></tr>
+  </tbody>
+</table>
+<p>別忘了定位邊界本身也是檢查項目：<b>主站</b>只做聚合與入口，不囤長文；<b>工具箱</b>只放可操作的互動元件，說明文字精簡；<b>百科</b>追求詞條廣度與交叉連結；<b>圖書館</b>承載教學深度與長篇脈絡。若一個新分類同時想寫長教學又想放計算器，通常代表它該被拆成百科詞條加工具箱頁面，而不是硬塞進主站同一個資料夾。</p>
+
+<h2>5. 適用與不適用邊界</h2>
+<div class="callout">
+<strong>決策邊界：</strong>多子站矩陣適合「內容已具規模、主題可清楚分工、且有人力維持共用導覽與 sitemap 紀律」的專案——當主站目錄開始混亂、部署時間拉長、單一專案額度見底，且各主題的更新節奏與互動需求明顯不同時，就該拆成主站、工具箱、百科、圖書館、論壇各自的獨立 Pages 專案，用統一靜態導覽串起品牌與爬蟲通道，靠部署獨立性換取故障隔離。
+反之，以下情況<b>不該用</b>：總內容量不足以撐起任一站點（會產生薄內容與關鍵字自我競爭）；只有一位維護者且無自動化建置能力（五份部署流程會壓垮日常維運）；各主題之間高度重疊、無法畫出定位邊界（拆了只是把混亂複製五份）；或尚未建立共用導覽注入與集中 sitemap 登記機制（拆站等於製造五個 SEO 孤島）。此時正確做法是先在單一 Pages 專案內用目錄分層，把內容養到規模、把建置腳本模組化，再依第 4 節的檢查表逐站遷出，並為舊網址保留 301 轉址。
+</div>
+<h2>參考來源</h2>
+<ul class="refs"><li><a href="https://developers.cloudflare.com/pages/" target="_blank" rel="noopener">https://developers.cloudflare.com/pages/</a></li><li><a href="https://developers.google.com/search/docs/crawling-indexing/links-crawlable" target="_blank" rel="noopener">https://developers.google.com/search/docs/crawling-indexing/links-crawlable</a></li></ul>
+<p>以上來源僅做技術定義與規格核對，正文場景、對照表與產線腳本皆為原創重寫。</p>
+<div class="nav-next"><span><a href="./lesson-3.html">← 上一課：第 3 課：內容護城河——從自動聚合到深度原創，怎麼做出讀者願意收藏的知識庫</a></span><span><a href="./ai-pipeline-discipline-gsc-adsense-100.html">下一課：AI 產線的放棄紀律：從 17 次減法看 GSC 與 AdSense 真正的 100 分 →</a></span></div>
 </main>
 <footer>
 <a href="https://www.ahpal.com/">雅寶首頁</a><a href="https://tools.ahpal.com/">工具箱</a><a href="https://wiki.ahpal.com/">百科</a><a href="https://library.ahpal.com/">圖書館</a><a href="https://bbs2.ahpal.com/">論壇</a>
