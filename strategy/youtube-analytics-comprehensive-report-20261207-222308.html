@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <base target="_blank">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube 數據分析與內容治理深度報告 - Paul Kobe (20261207-222308)</title>
+    <style>
+    :root {
+        --bg-color: #0f172a;
+        --card-bg: #1e293b;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --accent-color: #38bdf8;
+        --accent-green: #4ade80;
+        --accent-gold: #D4AF37;
+        --border-color: #334155;
+    }
+    body {
+        font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        margin: 0;
+        padding: 0;
+        line-height: 1.85;
+        font-size: 16px;
+    }
+    .nav-bar {
+        background: #161B22;
+        border-bottom: 2px solid var(--accent-gold);
+        padding: 12px 20px;
+    }
+    .nav-inner {
+        max-width: 1000px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+    .nav-logo {
+        color: var(--accent-gold);
+        font-weight: 700;
+        font-size: 16px;
+        text-decoration: none;
+    }
+    .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        font-size: 14px;
+    }
+    .nav-links a { color: #E6EDF3; text-decoration: none; }
+    .nav-links a:hover { color: var(--accent-gold); }
+    .nav-links a.highlight { color: #58A6FF; }
+    .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+    .header {
+        border-bottom: 2px solid var(--border-color);
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .header h1 { margin: 0; font-size: 28px; color: var(--accent-color); }
+    .header .meta { color: var(--text-muted); font-size: 14px; }
+    .grid-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 30px;
+    }
+    .card {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+    }
+    .card .value {
+        font-size: 26px;
+        font-weight: bold;
+        color: var(--accent-green);
+        margin-top: 8px;
+    }
+    .card .label { font-size: 14px; color: var(--text-muted); }
+    .card .sub-value { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .section {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 30px;
+    }
+    .section h2 {
+        margin-top: 0;
+        font-size: 20px;
+        border-left: 4px solid var(--accent-color);
+        padding-left: 12px;
+        color: var(--accent-color);
+    }
+    .section p {
+        margin: 0 0 16px;
+        color: var(--text-main);
+        text-align: justify;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+    th, td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border-color);
+        vertical-align: top;
+    }
+    th { background-color: rgba(255,255,255,0.05); color: var(--accent-color); }
+    tr:hover { background-color: rgba(255,255,255,0.02); }
+    ul { padding-left: 20px; color: var(--text-main); line-height: 1.8; }
+    .footer {
+        text-align: center;
+        padding: 30px 0 10px 0;
+        color: var(--text-muted);
+        font-size: 13px;
+        border-top: 1px solid var(--border-color);
+        margin-top: 20px;
+    }
+    </style>
+</head>
+<body>
+<!-- AHPAL 主站導覽列 -->
+<div class="nav-bar">
+  <div class="nav-inner">
+    <a href="https://www.ahpal.com/" class="nav-logo">🦞 AHPAL</a>
+    <div class="nav-links">
+      <a href="https://www.ahpal.com/">首頁</a>
+      <a href="https://www.ahpal.com/categories.html">📚 全部分類</a>
+      <a href="https://www.ahpal.com/game/">🎮 遊戲間</a>
+      <a href="https://www.ahpal.com/about.html">📖 關於我們</a>
+      <a href="https://www.ahpal.com/contact.html">📧 聯絡我們</a>
+      <a href="https://www.ahpal.com/privacy-policy.html">🔒 隱私權政策</a>
+      <a href="https://memories.ahpal.com/" class="highlight">🏛️ 回憶館</a>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+<div class="header">
+    <div>
+        <h1>📊 YouTube 數據分析與內容治理深度報告</h1>
+        <div class="meta">頻道：Paul Kobe (@StPra-pg5qq) · 雅寶站群治理整合版</div>
+    </div>
+    <div class="meta">統計區間：2026/09/08 ～ 2026/12/06（產出時間：2026-12-07 22:23:08）</div>
+</div>
+
+<div class="grid-cards">
+    <div class="card">
+        <div class="label">近 90 天總觀看次數</div>
+        <div class="value">16,665</div>
+        <div class="sub-value">較前 3 個月 +33,910.2%</div>
+    </div>
+    <div class="card">
+        <div class="label">互動觀看次數</div>
+        <div class="value">5,164</div>
+        <div class="sub-value">較前 3 個月 +10,438.8%</div>
+    </div>
+    <div class="card">
+        <div class="label">總觀看時數</div>
+        <div class="value">32.09 小時</div>
+        <div class="sub-value">較前 3 個月 +3,841.5%</div>
+    </div>
+    <div class="card">
+        <div class="label">淨訂閱人數</div>
+        <div class="value">+18</div>
+        <div class="sub-value">前 3 個月為 0</div>
+    </div>
+    <div class="card">
+        <div class="label">非重複觀眾</div>
+        <div class="value">3,326</div>
+        <div class="sub-value">新觀眾 3,218 / 回訪 21</div>
+    </div>
+    <div class="card">
+        <div class="label">曝光與點閱率</div>
+        <div class="value">3.08%</div>
+        <div class="sub-value">總曝光 17,873 次</div>
+    </div>
+</div>
+
+<div class="section" id="sec-1">
+    <h2>一、近三個月總體成效、計算口徑與逐日趨勢解析</h2>
+    <p>2026 年 9 月 8 日至 12 月 6 日這段 90 天區間，Paul Kobe（@StPra-pg5qq）頻道累計 16,665 次觀看、5,164 次互動觀看、32.09 小時觀看時數、+18 淨訂閱與 3,326 位非重複觀眾，總曝光達 17,873 次、平均曝光點閱率 3.08%。若對照先前的 2026/07/11 至 2026/10/04 區間（14,404 次觀看、4,336 次互動觀看、25.71 小時觀看時數、+17 淨訂閱、3,068 位非重複觀眾）以及前 3 個月基準，本輪量能與觸及皆呈現大幅躍升，且已發布內容涵蓋 Shorts（77 部）、一般長篇影片（11 部）與貼文（1 則）共 89 則。</p>
+    <p>解讀這份報表時，第一個不能忽略的技術背景是 YouTube 於 2026 年 8 月 27 日與 11 月 16 日調整 Shorts 觀看次數的計算邏輯：每次 Shorts 開始播放或重播皆計入「觀看次數」，而原本較接近有效觀看的指標則保留在「互動觀看次數」中。因此，總觀看次數（16,665）與互動觀看次數（5,164）之間存在明顯倍率差，分析停留與真實吸引力時，必須同時對照互動觀看、觀看時數、平均觀看時間（0:20）與續看觀眾比率，才不會把重複播放與起播次數誤判為單一觀眾深度停留。</p>
+    <p>從逐月與逐日脈絡來看，9 月（27 則內容，10,183 次觀看、2,925 次互動觀看、18.80 小時、+13 淨訂閱）與 10 月（38 則內容，5,405 次觀看、1,848 次互動觀看、11.58 小時、+4 淨訂閱）主要由青花瓷旗袍、東方古典美學與科幻宮廷等短片帶動，單日高峰出現在 9 月 19 日（2,131 次）、9 月 20 日（4,895 次）、9 月 22 日（1,915 次）與 10 月 4 日（2,967 次）。進入 11 月後，發片量降至 4 則，單月觀看降至 610 次、互動觀看 244 次、觀看時數 1.01 小時、淨訂閱 +1；直到 12 月 3 日起電鍋家常食譜集中發布，12 月 3 日至 12 月 6 日單日觀看分別為 142、318、462 與 294 次，顯示穩定更新節奏是支撐頻道水位的必要條件。</p>
+    <p>流量來源結構同樣展現出鮮明分工：近三個月以 Shorts 動態消息（11,993 次，占 72.0%）為新觀眾觸及主力，YouTube 頻道頁面（2,988 次，占 17.9%）居次，YouTube 搜尋（1,275 次，占 7.7%）則貢獻了全頻道 57.4% 的曝光次數（10,261 次）。而在最近 28 天窗口中，YouTube 搜尋（480 次，占 49.8%）與頻道頁面（320 次，占 33.2%）合計占比超過八成，說明視覺美學擅長衝刺動態曝光，而家常食譜與實用主題則更容易在主動搜尋與逛頻道時被找上。</p>
+    <div style="overflow-x:auto;">
+    <table>
+        <thead>
+            <tr><th>日期（有觀看紀錄）</th><th>觀看次數</th><th>互動觀看次數</th><th>互動占比</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>2026-09-18</td><td>12</td><td>5</td><td>41.7%</td></tr>
+            <tr><td>2026-09-19</td><td>2,131</td><td>615</td><td>28.9%</td></tr>
+            <tr><td>2026-09-20</td><td>4,895</td><td>1,268</td><td>25.9%</td></tr>
+            <tr><td>2026-09-21</td><td>158</td><td>64</td><td>40.5%</td></tr>
+            <tr><td>2026-09-22</td><td>1,915</td><td>663</td><td>34.6%</td></tr>
+            <tr><td>2026-09-23</td><td>125</td><td>44</td><td>35.2%</td></tr>
+            <tr><td>2026-09-24</td><td>782</td><td>258</td><td>33.0%</td></tr>
+            <tr><td>2026-10-01</td><td>422</td><td>147</td><td>34.8%</td></tr>
+            <tr><td>2026-10-02</td><td>424</td><td>142</td><td>33.5%</td></tr>
+            <tr><td>2026-10-04</td><td>2,967</td><td>981</td><td>33.1%</td></tr>
+            <tr><td>2026-11-15</td><td>12</td><td>7</td><td>58.3%</td></tr>
+            <tr><td>2026-11-28</td><td>45</td><td>16</td><td>35.6%</td></tr>
+            <tr><td>2026-12-03</td><td>142</td><td>67</td><td>47.2%</td></tr>
+            <tr><td>2026-12-04</td><td>318</td><td>144</td><td>45.3%</td></tr>
+            <tr><td>2026-12-05</td><td>462</td><td>211</td><td>45.7%</td></tr>
+            <tr><td>2026-12-06</td><td>294</td><td>108</td><td>36.7%</td></tr>
+        </tbody>
+    </table>
+    </div>
+</div>
+<div class="section" id="sec-2">
+    <h2>二、CSV 影片明細與「旗袍視覺 vs. 家常食譜」雙主線對照</h2>
+    <p>把 CSV 明細中的代表性影片拆開檢視，可以清楚看到頻道目前已經形成兩條性格迥異卻各有價值的內容路線。第一條是「青花瓷旗袍與東方古典／科幻視覺」路線，代表作品包括《東方古典旗袍電影感影片》（1,471 次觀看、468 次互動觀看、2.44 小時、續看比率 41.99%、+4 訂閱）、《青花瓷旗袍的靈動姿態》（1,406 次觀看、317 次互動觀看、2.45 小時、續看比率 31.28%、+1 訂閱）、《科幻風 AI 短片結合中國宮廷》（1,330 次觀看、465 次互動觀看、1.87 小時、續看比率 43.22%、+1 訂閱）以及《旗袍在未來中秋節科幻空間的靈動姿態》（1,283 次觀看、364 次互動觀看、1.43 小時、續看比率 32.66%、+2 訂閱）。這類作品視覺張力強、光影與服飾辨識度高，是前期拉高觀看基數與吸引新觀眾的核心引擎。</p>
+    <p>第二條是 12 月初集中推出的「電鍋家常食譜」路線，包含《電鍋版香菇蒜頭雞湯》（124 次觀看、72 次互動觀看、0.34 小時、續看比率 71.67%）、《電鍋版馬鈴薯燉肉》（42 次觀看、15 次互動觀看、0.11 小時、續看比率 41.18%）、《電鍋版高麗菜飯》（31 次觀看、6 次互動觀看、0.06 小時、續看比率 18.75%）與《電鍋剝皮辣椒雞湯》（28 次觀看、13 次互動觀看、0.08 小時、續看比率 47.06%）。雖然這幾支上線時間較短、目前觀看基數仍小，但《電鍋版香菇蒜頭雞湯》的續看比率高達 71.67%，《電鍋剝皮辣椒雞湯》也達 47.06%，證明只要觀眾點進來、看到具體的外鍋水量、起鍋加鹽時機與免顧火做法，留存率其實相當可觀。</p>
+    <p>此外，《AI短片YouTube標題與說明欄建議》（1,298 次觀看、526 次互動觀看、2.81 小時、續看比率 56.92%、+2 訂閱）與《月夜典雅旗袍女神》（56 次觀看、43 次互動觀看、0.16 小時、續看比率 95.45%）也提供了重要啟示：前者證明方法論與實戰經驗具備長尾停留價值；後者則印證了看似靜謐甚至略帶神態留白的古典光影畫面，在特定情境下反而能拿到極高的續看表現，創作者不必過度用刻板戲劇動作去否定安靜耐看的畫面。</p>
+    <p>從觀眾輪廓來看，近 90 天共有 3,326 位非重複觀眾，其中新觀眾 3,218 人（99.4%）、回訪觀眾僅 21 人（0.6%）、游離觀眾 20 人、一般觀眾 1 人，留言數為 0。年齡分佈以 55–64 歲（33.4%）、65 歲以上（22.6%）與 25–34 歲（20.4%）為主，男性占 52.8%、女性占 47.2%，行動裝置占 81.3%、電腦占 13.9%，台灣觀眾貢獻 30.2% 觀看與 48.2% 觀看時間，日本（7.6%）與泰國（4.5%）次之。這意味著字幕清晰度、步驟可讀性與手機直式觀看體驗，必須擺在優先位置。</p>
+    <div style="overflow-x:auto;">
+    <table>
+        <thead>
+            <tr>
+                <th>影片標題與 ID／發布日</th><th>觀看次數</th><th>互動觀看</th><th>觀看時數</th>
+                <th>平均時間／比例</th><th>不重複觀眾／續看率</th><th>訂閱淨增</th><th>縮圖曝光／點閱率</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+              <td><a href="https://studio.youtube.com/video/zTn6kd4dQJg" style="color:#38bdf8;text-decoration:none;">電鍋版香菇蒜頭雞湯｜大同電鍋／萬用電鍋家常食譜實戰（2～3 人份）｜起鍋前再加鹽肉才嫩！零油煙免顧火 #電鍋料理 #Shorts</a><br><span style="color:#94a3b8;font-size:12px;">ID: zTn6kd4dQJg · 發布：2026-12-03 · 清單觀看：0 次 (0.0h)</span></td>
+              <td>124</td>
+              <td>72</td>
+              <td>0.34 小時</td>
+              <td>00:10 (56.51%)</td>
+              <td>30 / 71.67%</td>
+              <td>+0</td>
+              <td>735 / 0.41%</td>
+            </tr>
+            <tr>
+              <td><a href="https://studio.youtube.com/video/aaJttDIJBJo" style="color:#38bdf8;text-decoration:none;">月夜典雅旗袍女神：溫婉凝眸與青花瓷韻味的極致光影 ｜ AI 視覺藝術</a><br><span style="color:#94a3b8;font-size:12px;">ID: aaJttDIJBJo · 發布：2026-10-01 · 清單觀看：0 次 (0.0h)</span></td>
+              <td>56</td>
+              <td>43</td>
+              <td>0.16 小時</td>
+              <td>00:10 (70.72%)</td>
+              <td>21 / 95.45%</td>
+              <td>+0</td>
+              <td>233 / 1.29%</td>
+            </tr>
+            <tr>
+              <td><a href="https://studio.youtube.com/video/sKu3jZRP8nw" style="color:#38bdf8;text-decoration:none;">青花瓷旗袍的靈動姿態：東方古典美學的極致展現 ｜ AI 視覺藝術 Elegant Postures in Blue-and-White Porcelain Qipao ｜  Aesthetics</a><br><span style="color:#94a3b8;font-size:12px;">ID: sKu3jZRP8nw · 發布：2026-09-20 · 清單觀看：1 次 (0.001h)</span></td>
+              <td>1,406</td>
+              <td>317</td>
+              <td>2.45 小時</td>
+              <td>00:24 (160.11%)</td>
+              <td>523 / 31.28%</td>
+              <td>+1</td>
+              <td>1,486 / 2.19%</td>
+            </tr>
+            <tr>
+              <td><a href="https://studio.youtube.com/video/ts6V8YYDoDw" style="color:#38bdf8;text-decoration:none;">電鍋版馬鈴薯燉肉（台式家常版）｜外鍋1.5杯水家常食譜實戰（2～3 人份）【雅寶圖書館】</a><br><span style="color:#94a3b8;font-size:12px;">ID: ts6V8YYDoDw · 發布：2026-12-03 · 清單觀看：0 次 (0.0h)</span></td>
+              <td>42</td>
+              <td>15</td>
+              <td>0.11 小時</td>
+              <td>00:10 (56.50%)</td>
+              <td>15 / 41.18%</td>
+              <td>+0</td>
+              <td>492 / 0.20%</td>
+            </tr>
+            <tr>
+              <td><a href="https://studio.youtube.com/video/rVKQWBUoo-Q" style="color:#38bdf8;text-decoration:none;">電鍋版高麗菜飯（一鍋到底懶人餐）｜大同電鍋／萬用電鍋家常食譜實戰（2～3 人份）【雅寶圖書館】</a><br><span style="color:#94a3b8;font-size:12px;">ID: rVKQWBUoo-Q · 發布：2026-12-03 · 清單觀看：0 次 (0.0h)</span></td>
+              <td>31</td>
+              <td>6</td>
+              <td>0.06 小時</td>
+              <td>00:07 (40.42%)</td>
+              <td>16 / 18.75%</td>
+              <td>+0</td>
+              <td>536 / 0.37%</td>
+            </tr>
+            <tr>
+              <td><a href="https://studio.youtube.com/video/HY1q7QZPOSM" style="color:#38bdf8;text-decoration:none;">東方古典旗袍電影感影片-旗袍裙擺與高跟鞋的細節流暢地帶到整體身形，伴隨著古典韻味的背景音樂和飄落的花瓣，營造出濃厚的電影感與優雅氛圍。</a><br><span style="color:#94a3b8;font-size:12px;">ID: HY1q7QZPOSM · 發布：2026-09-20 · 清單觀看：1 次 (0.0052h)</span></td>
+              <td>1,471</td>
+              <td>468</td>
+              <td>2.44 小時</td>
+              <td>00:16 (133.42%)</td>
+              <td>532 / 41.99%</td>
+              <td>+4</td>
+              <td>1,327 / 2.64%</td>
+            </tr>
+            <tr>
+              <td><a href="https://studio.youtube.com/video/3U18Ov5xZIc" style="color:#38bdf8;text-decoration:none;">科幻風 AI短片完美結合中國宮廷融合了唐代宮廷風格的音樂與視覺美學，展現了極致的藝術之美。不僅展示了技術的創新和藝術的完美結合，更彰顯了對中國文化的尊重與傳承</a><br><span style="color:#94a3b8;font-size:12px;">ID: 3U18Ov5xZIc · 發布：2026-09-22 · 清單觀看：0 次 (0.0h)</span></td>
+              <td>1,330</td>
+              <td>465</td>
+              <td>1.87 小時</td>
+              <td>00:12 (81.47%)</td>
+              <td>463 / 43.22%</td>
+              <td>+1</td>
+              <td>513 / 2.92%</td>
+            </tr>
+            <tr>
+              <td><a href="https://studio.youtube.com/video/wr6-Kg_bJOk" style="color:#38bdf8;text-decoration:none;">AI短片YouTube標題與說明欄建議</a><br><span style="color:#94a3b8;font-size:12px;">ID: wr6-Kg_bJOk · 發布：2026-10-04 · 清單觀看：0 次 (0.0h)</span></td>
+              <td>1,298</td>
+              <td>526</td>
+              <td>2.81 小時</td>
+              <td>00:18 (119.50%)</td>
+              <td>452 / 56.92%</td>
+              <td>+2</td>
+              <td>501 / 3.39%</td>
+            </tr>
+            <tr>
+              <td><a href="https://studio.youtube.com/video/nohkU6jCMTw" style="color:#38bdf8;text-decoration:none;">這支短片捕捉了旗袍在未來中秋節應景科幻空間中的靈動姿態。從流暢的身形曲線到身後交織的光影，展現傳統與現代科技的獨特碰撞。 #beautiful #beauty #fashion #aiart</a><br><span style="color:#94a3b8;font-size:12px;">ID: nohkU6jCMTw · 發布：2026-09-20 · 清單觀看：0 次 (0.0h)</span></td>
+              <td>1,283</td>
+              <td>364</td>
+              <td>1.43 小時</td>
+              <td>00:11 (74.16%)</td>
+              <td>445 / 32.66%</td>
+              <td>+2</td>
+              <td>618 / 2.27%</td>
+            </tr>
+            <tr>
+              <td><a href="https://studio.youtube.com/video/WTSWJ1lSaQ0" style="color:#38bdf8;text-decoration:none;">電鍋剝皮辣椒雞湯｜大同電鍋／萬用電鍋家常食譜實戰（2～3 人份）【雅寶圖書館】</a><br><span style="color:#94a3b8;font-size:12px;">ID: WTSWJ1lSaQ0 · 發布：2026-12-03 · 清單觀看：0 次 (0.0h)</span></td>
+              <td>28</td>
+              <td>13</td>
+              <td>0.08 小時</td>
+              <td>00:10 (57.16%)</td>
+              <td>17 / 47.06%</td>
+              <td>+0</td>
+              <td>247 / 0.00%</td>
+            </tr>
+        </tbody>
+    </table>
+    </div>
+</div>
+<div class="section" id="sec-3">
+    <h2>三、結構斷點：播放清單承接、縮圖點閱率與站群導流</h2>
+    <p>對照 CSV 中的播放清單欄位與縮圖點閱率欄位，可以清楚看見頻道目前最大的結構斷點不在於「有沒有拍片」，而在於「看完一支之後往哪裡去」以及「第一眼有沒有讓人想點進來」。在明細紀錄中，絕大多數影片的來自播放清單觀看次數與播放清單觀看時間都為 0 或極低數值，即使有零星清單觀看紀錄，整體占比也微乎其微。這說明觀眾即便從頻道頁面（17.9%）或動態消息進來，也很少順著主題播放清單連續觀看。</p>
+    <p>回訪觀眾只有 21 人（0.6%）與留言數為 0，正是播放清單與互動引導尚未串聯的直接結果。當新觀眾看完一支旗袍短片或電鍋食譜後，如果沒有清楚的主題播放清單把同類型作品接在一起，也沒有明確的延伸方向，單次流量就很難轉化為回訪與訂閱。</p>
+    <p>另一項值得重視的現象是縮圖點閱率的分歧：全頻道整體縮圖點閱率為 3.08%，旗袍與視覺類多數落在 2% 以上，但 12 月初上線的電鍋食譜中，有幾支縮圖點閱率僅 0.00% 至 0.41%。料理短影音若只放平淡鍋面或一般備料畫面，在搜尋與動態列表裡很難立刻搶眼；若能在前 1–2 秒直接亮出成品色澤、關鍵動作或一句痛點提示（例如「外鍋 1.5 杯水免顧火」、「起鍋前加鹽肉才嫩」），點擊率與留存率都會更有起色。</p>
+    <p>同時，YouTube 頻道必須與 library.ahpal.com 及 ahpal.com 站群形成導流閉環。短影音在 12 秒內負責吸睛、示範重點與建立信任，而 library.ahpal.com 則負責承接完整的食材克數比例、火候細節、防踩坑筆記與系統化長文，讓真正想動手做菜或深入閱讀的讀者能回到自家主場沉澱。</p>
+
+</div>
+<div class="section" id="sec-4">
+    <h2>四、產線風控、排程紀律與未來「內容分裂」策略</h2>
+    <p>近期在外部生成工具與帳號風控上的實戰教訓非常直接：10 組帳號一度被封掉一半，單一工具的生成額度與冷卻時間也有限制，若沒有清楚的邊界與停損意識，盲目重試或密集切換帳號只會讓剩餘資源承擔更高風險。因此，後續的產線規劃必須以「稳健、可控、不硬拚」為第一原則。</p>
+    <p>在製作流程上，建議採取「工具解耦＋本地後製把關」的路線：畫面生成、旁白或音效可視各工具額度與冷卻狀態輪替取得，但繁體中文字幕、右上角品牌標誌、音量混音、1080×1920 輸出尺寸、統一檔名規則與專案外快照備份，一律由本地腳本與工作流掌控，確保繁體字不跑版、尺寸規格一致、改檔出錯也能随时回滾。</p>
+    <p>在多帳號與排程治理上，嚴格遵守先墊庫存、單日單帳生成、守住冷卻時間、同一支影片絕不重複上傳多個帳號的紀律，並依帳號成熟度控制單日上傳量與間隔時間。排程表必須先檢查庫存與循環邏輯是否自洽，避免第一天就排入尚未產出的帳號時段，或在同一份表裡混用衝突的循環週期。</p>
+    <p>針對未來可能進行的「內容分裂／獨立分線」——例如把家常食譜線、青花瓷旗袍與東方古典美學線，甚至未來延伸的四合院等空間美學或專題線拆開經營——現在最好的做法不是急著一次拆光，而是先用播放清單、標籤、說明欄導流與命名規範把界線畫清楚。等某一條線累積出穩定片數、連播表現與受眾基礎後，再視成熟度決定獨立成專區或分流頻道，移轉與交接都會乾淨许多。</p>
+
+</div>
+<div class="section" id="sec-5">
+    <h2>五、短期、中期與長期執行計畫表</h2>
+    <p>要把上述分析與策略落實，關鍵在於把大方向拆成可執行、可驗收的分階段計畫，避免一次開太多戰線卻沒有一項真正收尾。以下規劃將近期到下一階段的重點任務分為短期、中期與長期三層，讓每一次調整都能對照數據與實務結果。</p>
+    <p>短期（本週至 12 月中）聚焦在「整理現有結構」：在 YouTube Studio 建立並歸檔核心播放清單（電鍋家常食譜、快炒／家常菜、青花瓷旗袍與東方古典美學、AI 視覺與奇幻創作精選、完整教學與深度長篇），把主軸清單放到頻道首頁顯眼位置，並在說明欄與置頂留言補上 library.ahpal.com 導流與簡單互動提問。</p>
+    <p>中期（12 月中下旬至 2027 年 1 月）聚焦在「穩健產能與節奏維繫」：沿用修正後的 10 帳號輪流生成與安全上傳節奏，先建立庫存再分批消化，強化食譜短影音前幾秒的成品與痛點呈現，並延續古典旗袍短影音的光影質感，避免 11 月那樣因斷更導致觀看大幅回檔。</p>
+    <p>長期（2027 年第一季後）聚焦在「數據驗證與分線評估」：持續追蹤來自播放清單的觀看次數、回訪觀眾人數與各系列累積量能，檢視哪一條主題線已經具備獨立成長條件。當某條線的受眾與內容厚度成熟時，再啟動獨立分線或深度擴充，讓 Paul Kobe 頻道與雅寶站群形成良性互補的長期資產。</p>
+    <div style="overflow-x:auto;">
+    <table>
+        <thead>
+            <tr><th>階段</th><th>核心任務</th><th>執行重點與防呆原則</th><th>驗收標準</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>短期（本週～12 月中）</td><td>播放清單歸檔、首頁版面配置與導流補齊</td><td>將現有影片依題材歸入清單，首頁置頂主軸清單，說明欄加入 library.ahpal.com 連結與低門檻提問</td><td>清單分類完整、首頁版面清晰、導流與留言引導到位</td></tr>
+            <tr><td>中期（12 月中下旬～2027/01）</td><td>10 帳號輪流生成＋安全排程＋本地後製</td><td>先墊庫存、單日單帳控額、守住冷卻時間、不重複多帳發同一支片，本地把關繁體字幕與 1080x1920 輸出</td><td>發片節奏穩定不中斷，不再因硬刷或亂發觸發風控</td></tr>
+            <tr><td>長期（2027 Q1 後）</td><td>主題線成熟度評估與獨立拆分／擴充</td><td>觀察播放清單連播率、回訪人數與各系列片數累積，評估食譜線或旗袍／四合院古典美學線拆分</td><td>各系列定位清楚、站群與頻道互相導流、可長期維運</td></tr>
+        </tbody>
+    </table>
+    </div>
+</div>
+
+<div class="section">
+    <h2>💡 數據解讀、治理守則與站群協作說明</h2>
+    <ul>
+        <li><strong>Shorts 計算口徑差異：</strong>2026 年 8 月 27 日與 11 月 16 日起 Shorts 每次開始播放或重播皆計入觀看次數，原定義保留在互動觀看次數中；判讀成長與留存時需兩者並看。</li>
+        <li><strong>結構優先於工具替換：</strong>播放清單歸檔、首頁版面置頂與 library.ahpal.com 導流連結，是把單次新觀眾轉化為連播與回訪的關鍵結構。</li>
+        <li><strong>產線防呆與退路紀律：</strong>外部帳號與額度存在風控與冷卻限制，改檔與批次維運應先備份、守冷卻、不硬刷，並由本地把關繁體字幕與輸出品質。</li>
+    </ul>
+</div>
+
+<div class="footer">
+© 2026 Paul Kobe · YouTube Analytics &amp; Content Governance Report<br>
+報告產生時間：2026-12-07 22:23:08 · 檔名：<code>youtube-analytics-comprehensive-report-20261207-222308.html</code><br>
+套件：<code>youtube-analytics v1.7</code> · AHPAL-SystemTools
+</div>
+</div>
+
+<link rel="stylesheet" href="https://www.ahpal.com/style/bottom-nav.css">
+<nav id="ahpal-bottom-nav" class="ahpal-bottom-nav"></nav>
+<script src="https://www.ahpal.com/js/bottom-nav.js" defer></script>
+</body>
+</html>
