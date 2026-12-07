@@ -1,40 +1,85 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>生活採買與避坑（🛒 Shopping）｜雅寶圖書館</title>
-<meta name="description" content="超商點數折抵、分批取與兌換規則、單價比對、商品規格差異、保存細節與消費申訴防呆，搭配 12 秒短影音快速看懂。" />
-<link rel="canonical" href="https://library.ahpal.com/shopping/" />
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348" crossorigin="anonymous"></script>
-<style>
-body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;line-height:1.7;margin:0;background:#f8fafc;color:#1e293b}
-.wrap{max-width:860px;margin:0 auto;padding:32px 20px 64px}
-header{margin-bottom:28px;padding-bottom:18px;border-bottom:1px solid #e2e8f0}
-.badge{display:inline-block;background:#e0f2fe;color:#0369a1;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600}
-h1{margin:12px 0 8px;font-size:28px;color:#0f172a}
-.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px 20px;margin-bottom:14px}
-.card h2{margin:0 0 6px;font-size:19px}
-.card a{color:#0f3d5e;text-decoration:none;font-weight:600}
-.card a:hover{text-decoration:underline}
-.meta{font-size:14px;color:#64748b}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生活採買與避坑（🛒 Shopping）｜雅寶圖書館</title>
+  <meta name="description" content="超商點數折抵、分批取與兌換規則、單價比對、商品規格差異、保存細節與消費申訴防呆，搭配 12 秒短影音快速看懂。" />
+  <link rel="canonical" href="https://library.ahpal.com/shopping/" />
+  <link rel="alternate" type="application/rss+xml" title="雅寶圖書館｜生活採買與避坑 RSS" href="https://library.ahpal.com/shopping/feed.xml" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8637791667872348" crossorigin="anonymous"></script>
+  <style>
+    :root{--bg:#f4f7fb;--surface:#fff;--surface-soft:#f8fafc;--ink:#0f172a;--text:#334155;--muted:#64748b;--brand:#0f3d5e;--brand-2:#0369a1;--accent-bg:#e0f2fe;--border:#e2e8f0;--shadow:0 10px 30px rgba(15,23,42,.06);--radius:14px}
+    *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);line-height:1.8}
+    a{color:var(--brand-2);text-decoration:none}a:hover{text-decoration:underline}
+    .site-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+    .nav-inner{max-width:980px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:17px;color:var(--ink)}
+    .brand-tag{font-size:12px;font-weight:600;color:var(--brand-2);background:var(--accent-bg);padding:2px 8px;border-radius:999px}
+    .nav-links{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:500}
+    .nav-links a{color:var(--text);padding:4px 6px;border-radius:6px}
+    .nav-links a:hover,.nav-links a.active{color:var(--brand);background:var(--surface-soft);text-decoration:none}
+    .container{max-width:900px;margin:0 auto;padding:24px 20px 64px}
+    .breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13.5px;color:var(--muted);margin-bottom:18px}
+    .breadcrumb span.current{color:var(--text);font-weight:600}
+    .hero{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px 30px;margin-bottom:20px}
+    .series-pill{display:inline-block;background:var(--accent-bg);color:var(--brand-2);font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;margin-bottom:10px}
+    h1{margin:0 0 8px;font-size:30px;line-height:1.32;color:var(--ink);letter-spacing:-.01em}
+    .meta{color:var(--muted);font-size:15px;margin:0}
+    .grid{display:grid;grid-template-columns:1fr;gap:14px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;transition:transform .15s ease}
+    .card:hover{transform:translateY(-2px)}
+    .card h2{margin:0 0 6px;font-size:19px;color:var(--ink)}
+    .card p{margin:0;color:var(--text);font-size:15px}
+    .card .no{display:inline-block;background:var(--accent-bg);color:var(--brand-2);font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:6px}
+    .site-footer{background:var(--surface);border-top:1px solid var(--border);margin-top:48px;color:var(--muted);font-size:14px}
+    .footer-inner{max-width:980px;margin:0 auto;padding:28px 20px;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+    .footer-links{display:flex;gap:16px;flex-wrap:wrap}
+    @media(max-width:640px){.hero{padding:22px 18px}h1{font-size:24px}}
+  </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-<span class="badge">🛒 雅寶圖書館｜生活採買與避坑</span>
-<h1>生活採買與避坑系列</h1>
-<p class="meta">貼近日常採買、折抵門檻、規格比對與防呆實戰，每篇搭配 12 秒重點精華，幫你把省下來的每一塊錢算清楚。</p>
-</header>
-<main>
-<article class="card"><h2><a href="https://library.ahpal.com/shopping/conv-stores-points-redemption.html">超商點數折抵常漏掉？3 個門檻與 1 個順序，結帳前先看這篇</a></h2><p>點數明明有，結帳卻沒折到或被告知不能折？一次看懂排除品項、低消門檻、效期與折抵順序。</p></article>
-<article class="card"><h2><a href="https://library.ahpal.com/shopping/batch-pickup-redemption-pitfalls.html">分批取與兌換規則避坑：效期、轉贈、跨店 3 大盲點</a></h2><p>分批取最常踩的雷不是商品，是規則。先看效期、轉贈限制與跨店兌換差異，取貨前 10 秒確認就不會白跑。</p></article>
-<article class="card"><h2><a href="https://library.ahpal.com/shopping/unit-price-comparison.html">容量與單價比對：大包裝不一定便宜，3 步算出真單價</a></h2><p>大包裝看起來划算，但換算每公克／每毫升單價後常被小包裝反超。3 步算出真單價，別再被「大罐較省」騙。</p></article>
-<article class="card"><h2><a href="https://library.ahpal.com/shopping/spec-model-differences.html">商品規格與型號差異：名稱很像，規格差很多</a></h2><p>外觀與名稱幾乎一樣，規格、配件或適用條件卻不同。買前先比 3 個欄位，避免買錯型號。</p></article>
-<article class="card"><h2><a href="https://library.ahpal.com/shopping/packaging-storage-details.html">包裝標示與保存細節：開封後期限、溫層與誤讀</a></h2><p>保存期限是「未開封」還是「開封後」？常溫、冷藏、冷凍差在哪？3 個標示細節先看懂再買。</p></article>
-<article class="card"><h2><a href="https://library.ahpal.com/shopping/complaint-evidence-checklist.html">消費踩雷與申訴防呆：下單前、收貨時、爭議時各留什麼</a></h2><p>申訴能不能成，常取決於你留了什麼。三階段各留 3 樣憑證，處理速度差很多。</p></article>
-</main>
-</div>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="https://library.ahpal.com/">
+        <span>📚 雅寶圖書館</span>
+        <span class="brand-tag">生活採買與避坑</span>
+      </a>
+      <nav class="nav-links" aria-label="主導覽">
+        <a href="https://library.ahpal.com/">總館首頁</a>
+        <a class="active" href="https://library.ahpal.com/shopping/">採買避坑</a>
+        <a href="https://library.ahpal.com/recipes/">家常食譜</a>
+        <a href="https://library.ahpal.com/classical/">古典文學</a>
+        <a href="https://library.ahpal.com/powershell/">PowerShell</a>
+        <a href="https://library.ahpal.com/git/">Git 教學</a>
+        <a href="https://library.ahpal.com/shopping/feed.xml">RSS</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <nav class="breadcrumb" aria-label="麵包屑">
+      <a href="https://library.ahpal.com/">雅寶圖書館</a><span>&rsaquo;</span>
+      <span class="current">生活採買與避坑</span>
+    </nav>
+    <section class="hero">
+      <span class="series-pill">🛒 生活採買與避坑｜六篇完整系列</span>
+      <h1>生活採買與避坑系列</h1>
+      <p class="meta">貼近日常採買、折抵門檻、規格比對與防呆實戰，每篇搭配 12 秒重點精華，幫你把省下來的每一塊錢算清楚。</p>
+    </section>
+    <div class="grid">
+      <article class="card"><span class="no">第 1 篇</span><h2><a href="https://library.ahpal.com/shopping/conv-stores-points-redemption.html">超商點數折抵常漏掉？3 個門檻與 1 個順序，結帳前先看這篇</a></h2><p>點數明明有，結帳卻沒折到或被告知不能折？一次看懂排除品項、低消門檻、效期與折抵順序。</p></article>
+      <article class="card"><span class="no">第 2 篇</span><h2><a href="https://library.ahpal.com/shopping/batch-pickup-redemption-pitfalls.html">分批取與兌換規則避坑：效期、轉贈、跨店 3 大盲點</a></h2><p>分批取最常踩的雷不是商品，是規則。先看效期、轉贈限制與跨店兌換差異，取貨前 10 秒確認就不會白跑。</p></article>
+      <article class="card"><span class="no">第 3 篇</span><h2><a href="https://library.ahpal.com/shopping/unit-price-comparison.html">容量與單價比對：大包裝不一定便宜，3 步算出真單價</a></h2><p>大包裝看起來划算，但換算每公克／每毫升單價後常被小包裝反超。3 步算出真單價，別再被「大罐較省」騙。</p></article>
+      <article class="card"><span class="no">第 4 篇</span><h2><a href="https://library.ahpal.com/shopping/spec-model-differences.html">商品規格與型號差異：名稱很像，規格差很多</a></h2><p>外觀與名稱幾乎一樣，規格、配件或適用條件卻不同。買前先比 3 個欄位，避免買錯型號。</p></article>
+      <article class="card"><span class="no">第 5 篇</span><h2><a href="https://library.ahpal.com/shopping/packaging-storage-details.html">包裝標示與保存細節：開封後期限、溫層與誤讀</a></h2><p>保存期限是「未開封」還是「開封後」？常溫、冷藏、冷凍差在哪？3 個標示細節先看懂再買。</p></article>
+      <article class="card"><span class="no">第 6 篇</span><h2><a href="https://library.ahpal.com/shopping/complaint-evidence-checklist.html">消費踩雷與申訴防呆：下單前、收貨時、爭議時各留什麼</a></h2><p>申訴能不能成，常取決於你留了什麼。三階段各留 3 樣憑證，處理速度差很多。</p></article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><div style="font-weight:700;color:var(--ink);margin-bottom:4px;">雅寶圖書館｜生活採買與避坑</div><div>整理日常採買折抵、分批取規則、單價比對、規格差異與消費防呆實戰。</div></div>
+      <div class="footer-links"><a href="https://library.ahpal.com/">總館首頁</a><a href="https://library.ahpal.com/shopping/">採買避坑專區</a><a href="https://library.ahpal.com/shopping/feed.xml">RSS 訂閱</a></div>
+    </div>
+  </footer>
 </body>
 </html>
