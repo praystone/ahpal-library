@@ -37,6 +37,27 @@ def make_url_node(loc: str, lastmod: str, changefreq: str, priority: str) -> str
     )
 
 
+def _append_shopping_urls(xml_text: str) -> str:
+    from pathlib import Path
+    root_dir = Path(__file__).resolve().parent.parent
+    shop_dir = root_dir / "shopping"
+    if not shop_dir.exists():
+        return xml_text
+    entries = []
+    for hp in sorted(shop_dir.glob("*.html")):
+        if hp.name == "index.html":
+            loc = "https://library.ahpal.com/shopping/"
+        else:
+            loc = f"https://library.ahpal.com/shopping/{hp.name}"
+        if f"<loc>{loc}</loc>" not in xml_text:
+            entries.append(f"  <url>\n    <loc>{loc}</loc>\n  </url>")
+    if not entries:
+        return xml_text
+    add_block = "\n".join(entries) + "\n"
+    if "</urlset>" in xml_text:
+        return xml_text.replace("</urlset>", add_block + "</urlset>", 1)
+    return xml_text
+
 def main():
     data = load_topics()
     nodes = []
@@ -146,8 +167,9 @@ def main():
         + "\n</urlset>\n"
     )
 
+    xml_content = _append_shopping_urls(xml_content)
     OUT_FILE.write_text(xml_content, encoding="utf-8")
-    print(f"✅ 已產生完整 {OUT_FILE}（共 {len(nodes)} 筆 URL）")
+    print(f"✅ 已產生完整 {OUT_FILE}（共 {xml_content.count('<loc>')} 筆 URL）")
 
 
 if __name__ == "__main__":
