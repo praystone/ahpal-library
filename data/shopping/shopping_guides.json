@@ -1,0 +1,314 @@
+[
+  {
+    "id": "SHOPPING-01",
+    "slug": "conv-stores-points-redemption",
+    "title": "超商點數兌換避坑",
+    "guide_url": "https://library.ahpal.com/shopping/conv-stores-points-redemption.html",
+    "index_url": "https://library.ahpal.com/shopping/index.html",
+    "hook": "超商點數快過期急著換，結果換錯品項或期限不符？這支帶你 30 秒看懂超商點數兌換避坑重點！",
+    "steps": [
+      "兌換前先打開 App 確認點數效期、可折抵品項與使用門市限制，別只看點數餘額就急著產生條碼。",
+      "在櫃檯完成兌換或折抵時，當場核對明細上的扣除點數、應付金額與剩餘餘額。",
+      "若遇到系統顯示異常或活動限制，先截圖與留存明細，再依規則處理。"
+    ],
+    "pitfall": "部分兌換券或點數折抵有使用期限與指定條件，過期或跳出規則外往往無法直接退回。",
+    "cta": "完整兌換檢核清單與避坑重點都在雅寶圖書館，點資訊欄或置頂留言連結就能直接對照查看！",
+    "shots": [
+      "Close-up realistic vertical shot of a smartphone loyalty points screen and convenience store counter in natural daylight, subtle highlight on expiry date and redemption terms, clean composition, no text overlay.",
+      "Over-the-shoulder realistic shot checking point terms and barcode on a phone before payment at a convenience store counter, calm practical lighting, smooth camera movement.",
+      "Close-up shot of checking a printed store receipt and point balance at the counter, crisp focus, realistic everyday atmosphere, no clutter.",
+      "Clean realistic shot of a smartphone and receipt neatly placed on a counter in soft lighting, calm organized mood, subtle slow push-out."
+    ],
+    "yt_title": "超商點數兌換避坑｜兌換前先看期限與規則，櫃檯核對明細不吃虧",
+    "yt_summary": "兌換前先確認點數效期、可折抵條件與限制，結帳或兌換後當場核對明細與餘額。",
+    "yt_tags": "#消費指南 #點數兌換 #省錢技巧 #雅寶圖書館",
+    "shorts_12s": [
+      {
+        "voice": "超商點數兌換前，先看清楚效期與規則。",
+        "caption": "點數兌換前先看效期規則",
+        "slot": "0~3秒"
+      },
+      {
+        "voice": "確認可折抵條件與限制，再出示兌換條碼。",
+        "caption": "確認可折條件再出條碼",
+        "slot": "3~6秒"
+      },
+      {
+        "voice": "完成後在櫃檯當場核對明細與剩餘點數。",
+        "caption": "櫃檯當場核對明細餘額",
+        "slot": "6~9秒"
+      },
+      {
+        "voice": "完整兌換避坑清單都在雅寶圖書館，點連結看更多！",
+        "caption": "完整避坑看雅寶圖書館",
+        "slot": "9~12秒"
+      }
+    ],
+    "video": {
+      "status": "pending",
+      "video_id": "",
+      "embed_url": "",
+      "updated_at": ""
+    }
+  },
+  {
+    "id": "SHOPPING-02",
+    "slug": "unit-price-comparison",
+    "title": "單價比價",
+    "guide_url": "https://library.ahpal.com/shopping/unit-price-comparison.html",
+    "index_url": "https://library.ahpal.com/shopping/index.html",
+    "hook": "看到大包裝寫「特價」就直接搬回家？不一定比較便宜，這支教你用單價比價快速挑出真划算！",
+    "steps": [
+      "拿兩個不同容量的同類商品比一比，先看清楚各自的淨重或容量標示，再看標價。",
+      "把價格換算成每公克、每毫升或每單位的單價，直接對照哪一個成本更低。",
+      "同時考量家裡消耗速度，避免買了大容量卻放到過期或用不完。"
+    ],
+    "pitfall": "包裝變大不代表單價更低，算單價才能避開「看起來便宜、實際買貴」的盲點。",
+    "cta": "完整單價比價方法與實例都在雅寶圖書館，點資訊欄或置頂留言連結就能直接對照！",
+    "shots": [
+      "Realistic vertical shot of two different-sized consumer packages side by side on a clean retail shelf, bright natural lighting, clear focus on package sizes, no text overlay.",
+      "Close-up shot inspecting net weight and price tag details on two packages side by side, crisp focus, clean realistic lighting, smooth camera push-in.",
+      "Realistic shot of a hand comparing two packages and picking the better unit-value option, natural everyday movement, clear clean framing.",
+      "Clean vertical shot of the chosen package resting on a bright counter with calm daylight, neat composition, subtle motion."
+    ],
+    "yt_title": "單價比價技巧｜大包裝不一定划算，算清每公克／每毫升再下手",
+    "yt_summary": "先看淨重或容量再算單價，並搭配實際消耗速度評估，避免只看標價買貴。",
+    "yt_tags": "#單價比價 #買東西技巧 #省錢攻略 #雅寶圖書館",
+    "shorts_12s": [
+      {
+        "voice": "看到大包裝特價，不一定真的比較划算。",
+        "caption": "大包裝不一定比較划算",
+        "slot": "0~3秒"
+      },
+      {
+        "voice": "先看清楚容量或重量，再算實際單價。",
+        "caption": "先看容量再算實際單價",
+        "slot": "3~6秒"
+      },
+      {
+        "voice": "對照實際單價與用量，挑出真正划算的。",
+        "caption": "對照用量挑出真划算",
+        "slot": "6~9秒"
+      },
+      {
+        "voice": "完整單價比價方法都在雅寶圖書館，點連結看更多！",
+        "caption": "完整比價看雅寶圖書館",
+        "slot": "9~12秒"
+      }
+    ],
+    "video": {
+      "status": "pending",
+      "video_id": "",
+      "embed_url": "",
+      "updated_at": ""
+    }
+  },
+  {
+    "id": "SHOPPING-03",
+    "slug": "spec-model-differences",
+    "title": "規格與型號差異",
+    "guide_url": "https://library.ahpal.com/shopping/spec-model-differences.html",
+    "index_url": "https://library.ahpal.com/shopping/index.html",
+    "hook": "外觀長得幾乎一樣，型號卻差一碼？買錯型號或規格不合超麻煩，這支帶你快速核對重點！",
+    "steps": [
+      "下單或結帳前，先把商品型號、版本代碼與核心規格列出來，不要只憑外觀或印象判斷。",
+      "逐項對照尺寸、適用條件、相容性或功能差異，確認是否符合自己的實際使用情境。",
+      "若同系列有多款型號，花幾秒確認差異點，能大幅降低買錯退換的折騰。"
+    ],
+    "pitfall": "型號常只差一個英文字母或數字，規格、配件或保固條件就可能不同，核對清楚再買。",
+    "cta": "完整型號與規格比對重點都在雅寶圖書館，點資訊欄或置頂留言連結就能直接對照！",
+    "shots": [
+      "Clean realistic vertical shot of two similar-looking products side by side on a neutral surface, bright even lighting, subtle focus on model markings, no text overlay.",
+      "Macro close-up shot inspecting model code and specification label details on a product, sharp focus, clean studio-like realistic lighting.",
+      "Realistic shot of checking compatibility and spec details carefully with calm hand movement, clear framing, no clutter.",
+      "Clean vertical shot of the verified product neatly positioned in bright natural light, calm trustworthy composition, gentle camera movement."
+    ],
+    "yt_title": "規格與型號差異｜外觀再像也要核對型號，避免買錯規格白忙一場",
+    "yt_summary": "型號差一碼規格可能就不同，購買前核對型號代碼、適用條件與關鍵規格更安心。",
+    "yt_tags": "#型號差異 #選購指南 #規格比對 #雅寶圖書館",
+    "shorts_12s": [
+      {
+        "voice": "兩個商品外觀很像，型號卻可能不同。",
+        "caption": "外觀很像型號卻不同",
+        "slot": "0~3秒"
+      },
+      {
+        "voice": "仔細核對型號代碼與關鍵規格差異。",
+        "caption": "特寫核對型號與規格",
+        "slot": "3~6秒"
+      },
+      {
+        "voice": "確認符合自己的使用需求再決定。",
+        "caption": "確認符合需求再決定",
+        "slot": "6~9秒"
+      },
+      {
+        "voice": "完整型號與規格重點都在雅寶圖書館，點連結看更多！",
+        "caption": "完整對照看雅寶圖書館",
+        "slot": "9~12秒"
+      }
+    ],
+    "video": {
+      "status": "pending",
+      "video_id": "",
+      "embed_url": "",
+      "updated_at": ""
+    }
+  },
+  {
+    "id": "SHOPPING-04",
+    "slug": "packaging-storage-details",
+    "title": "包裝與保存細節",
+    "guide_url": "https://library.ahpal.com/shopping/packaging-storage-details.html",
+    "index_url": "https://library.ahpal.com/shopping/index.html",
+    "hook": "東西買回家隨手一放，結果受潮、變質或提早過期？這支帶你把包裝與保存細節一次顧好！",
+    "steps": [
+      "拿到商品先看外包裝封口是否完整、有無破損或膨包，並確認製造與有效日期。",
+      "接著看清楚保存標示，像是陰涼乾燥、避免日照、冷藏或開封後儘速食用／使用。",
+      "依標示放進合適位置，開封後也留意密封與保存期限，品質更穩定。"
+    ],
+    "pitfall": "保存條件沒照標示走，再好的商品也可能提早走味或變質，買完當下就放對位置最省事。",
+    "cta": "完整包裝檢查與保存細節都在雅寶圖書館，點資訊欄或置頂留言連結就能直接對照！",
+    "shots": [
+      "Close-up realistic vertical shot inspecting a product package seal and expiration marking in bright natural light, clear texture, no text overlay.",
+      "Realistic close-up shot checking storage instructions on packaging in clean home lighting, sharp focus, smooth camera movement.",
+      "Realistic shot placing a packaged item into an organized pantry or cool storage spot, tidy home atmosphere, natural motion.",
+      "Clean vertical shot of neatly stored items with calm daylight, orderly home environment, subtle slow motion."
+    ],
+    "yt_title": "包裝與保存細節｜檢查封口與保存標示，買回家放對位置才安心",
+    "yt_summary": "先檢查封口完整度與有效日期，再依標示存放於陰涼乾燥或冷藏環境，維持良好品質。",
+    "yt_tags": "#保存方法 #包裝細節 #居家收納 #雅寶圖書館",
+    "shorts_12s": [
+      {
+        "voice": "買回家先看封口完整度與有效日期。",
+        "caption": "先看封口完整與效期",
+        "slot": "0~3秒"
+      },
+      {
+        "voice": "看清包裝上的保存條件與注意事項。",
+        "caption": "看清標示的保存條件",
+        "slot": "3~6秒"
+      },
+      {
+        "voice": "照標示放進陰涼乾燥或冷藏位置。",
+        "caption": "依標示放進合適位置",
+        "slot": "6~9秒"
+      },
+      {
+        "voice": "完整包裝與保存細節都在雅寶圖書館，點連結看更多！",
+        "caption": "完整細節看雅寶圖書館",
+        "slot": "9~12秒"
+      }
+    ],
+    "video": {
+      "status": "pending",
+      "video_id": "",
+      "embed_url": "",
+      "updated_at": ""
+    }
+  },
+  {
+    "id": "SHOPPING-05",
+    "slug": "batch-pickup-redemption-pitfalls",
+    "title": "分批取貨與兌換避坑",
+    "guide_url": "https://library.ahpal.com/shopping/batch-pickup-redemption-pitfalls.html",
+    "index_url": "https://library.ahpal.com/shopping/index.html",
+    "hook": "分批取貨或寄杯兌換最怕少拿、漏拿或忘記期限？這支帶你把分批取貨避坑重點一次記牢！",
+    "steps": [
+      "去取貨或兌換前，先打開紀錄確認剩餘數量、可取門市與截止期限。",
+      "在櫃檯拿到商品或品項時，當場點清數量並檢查外包裝與效期是否正常。",
+      "取貨完成後，再看一眼剩餘份數或兌換狀態，確認帳目與實際拿到的東西一致。"
+    ],
+    "pitfall": "分批取貨不要急著提了就走，當場點清數量與期限，能少掉很多事後對帳的麻煩。",
+    "cta": "完整分批取貨與兌換避坑指南都在雅寶圖書館，點資訊欄或置頂留言連結就能直接對照！",
+    "shots": [
+      "Realistic vertical shot checking remaining batch quantities and pickup details on a phone screen in clean light, clear framing, no text overlay.",
+      "Realistic shot counting multiple packaged items on a pickup counter in clear daylight, natural everyday movement, crisp focus.",
+      "Close-up realistic shot checking remaining balance or voucher status after pickup, calm practical lighting, smooth camera motion.",
+      "Clean vertical shot of neatly counted bags ready to take home in bright lighting, orderly composition, gentle movement."
+    ],
+    "yt_title": "分批取貨與兌換避坑｜先看期限再當場點清數量，少拿漏拿不吃虧",
+    "yt_summary": "出門前先確認剩餘份數與期限，取貨時當場點清數量與狀態，完成後核對剩餘紀錄。",
+    "yt_tags": "#分批取貨 #兌換避坑 #購物清單 #雅寶圖書館",
+    "shorts_12s": [
+      {
+        "voice": "分批取貨前，先看剩餘份數與期限。",
+        "caption": "出門先看剩餘份數與期限",
+        "slot": "0~3秒"
+      },
+      {
+        "voice": "在櫃檯當場點清數量，確認品項狀態。",
+        "caption": "櫃檯當場點清數量狀態",
+        "slot": "3~6秒"
+      },
+      {
+        "voice": "拿完再看一眼剩餘紀錄，確認無誤。",
+        "caption": "取完核對剩餘兌換紀錄",
+        "slot": "6~9秒"
+      },
+      {
+        "voice": "完整分批取貨避坑都在雅寶圖書館，點連結看更多！",
+        "caption": "完整避坑看雅寶圖書館",
+        "slot": "9~12秒"
+      }
+    ],
+    "video": {
+      "status": "pending",
+      "video_id": "",
+      "embed_url": "",
+      "updated_at": ""
+    }
+  },
+  {
+    "id": "SHOPPING-06",
+    "slug": "complaint-evidence-checklist",
+    "title": "申訴存證清單",
+    "guide_url": "https://library.ahpal.com/shopping/complaint-evidence-checklist.html",
+    "index_url": "https://library.ahpal.com/shopping/index.html",
+    "hook": "遇到商品瑕疵、寄錯或消費爭議，想申訴卻發現沒留證據？這支帶你把申訴存證清單準備好！",
+    "steps": [
+      "第一時間先拍清楚商品本體、問題細節與外包裝或標示，不要急著把包裝丟掉。",
+      "接著把訂單編號、付款或發票明細、客服對話與時間日期一起截圖或拍照存檔。",
+      "把照片與紀錄依時間或項目整理好，要反映或申訴時就能快速提供完整資訊。"
+    ],
+    "pitfall": "證據越清楚、時間線越完整，後續溝通或申訴就越不容易卡關，關鍵畫面一定要及早留存。",
+    "cta": "完整申訴存證清單與整理建議都在雅寶圖書館，點資訊欄或置頂留言連結就能直接對照！",
+    "shots": [
+      "Calm realistic vertical shot of a smartphone taking a clear photo of a packaged product and issue detail in bright natural light, clean framing, no text overlay.",
+      "Realistic close-up shot capturing order details and receipt record cleanly on screen in bright lighting, sharp focus, smooth camera push-in.",
+      "Realistic shot organizing photos and records neatly in a digital album or folder, calm practical mood, clear composition.",
+      "Clean vertical shot of a smartphone and receipt neatly arranged on a desk in soft daylight, orderly calm atmosphere, subtle motion."
+    ],
+    "yt_title": "申訴存證清單｜遇到消費爭議先拍清楚這幾樣，留存證據更有效率",
+    "yt_summary": "遇到商品問題或消費爭議時，及早留存商品狀態、包裝標示、訂單與明細紀錄，整理清楚更利後續處理。",
+    "yt_tags": "#消費申訴 #存證清單 #購物避坑 #雅寶圖書館",
+    "shorts_12s": [
+      {
+        "voice": "遇到商品問題或爭議，先拍清楚商品狀態。",
+        "caption": "遇到爭議先拍商品狀態",
+        "slot": "0~3秒"
+      },
+      {
+        "voice": "把訂單資訊、明細紀錄與時間一起留存。",
+        "caption": "留存訂單明細與時間",
+        "slot": "3~6秒"
+      },
+      {
+        "voice": "把照片與紀錄依序整理好，方便後續查核。",
+        "caption": "證據依序整理好備查",
+        "slot": "6~9秒"
+      },
+      {
+        "voice": "完整申訴存證清單都在雅寶圖書館，點連結看更多！",
+        "caption": "完整清單看雅寶圖書館",
+        "slot": "9~12秒"
+      }
+    ],
+    "video": {
+      "status": "pending",
+      "video_id": "",
+      "embed_url": "",
+      "updated_at": ""
+    }
+  }
+]
