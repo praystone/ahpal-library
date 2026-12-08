@@ -1,0 +1,63 @@
+# Terminal Full Output
+# Terminal: default
+# Command: ffmpeg -y -hide_banner -loglevel warning \
+#     -i /home/ubuntu/foodreel/video_base.mp4 \
+#     -i /home/ubuntu/foodreel/voice_01.wav \
+#     -i /home/ubuntu/foodreel/voice_02.wav \
+#     -i /home/ubuntu/foodreel/voice_03.wav \
+#     -i /home/ubuntu/foodreel/voice_04.wav \
+#     -i /home/ubuntu/foodreel/music.mp3 \
+#     -i /home/ubuntu/foodreel/cooking_sfx.mp3 \
+#     -filter_complex "\
+#       [0:v]trim=start=0:end=3,setpts=PTS-STARTPTS,crop=756:1344:6:0,scale=1080:1920:flags=lanczos,fps=30,setsar=1[s1];\
+#       [0:v]trim=start=3:end=6,setpts=PTS-STARTPTS,crop=756:1344:6:0,scale=1080:1920:flags=lanczos,fps=30,setsar=1[s2];\
+#       [0:v]trim=start=7.8:end=9,setpts=PTS-STARTPTS,crop=338:600:280:0,scale=1080:1920:flags=lanczos,setpts=2.5*PTS,fps=30,trim=duration=3,setpts=PTS-STARTPTS,setsar=1[s3];\
+#       [0:v]trim=start=9:end=12,setpts=PTS-STARTPTS,crop=756:1344:6:0,scale=1080:1920:flags=lanczos,fps=30,setsar=1[s4];\
+#       [s1][s2][s3][s4]concat=n=4:v=1:a=0,tpad=stop_mode=clone:stop_duration=0.2,fps=30,trim=end_frame=360,setpts=N/(30*TB),subtitles=/home/ubuntu/foodreel/captions.ass:fontsdir=/usr/share/fonts/opentype/noto[vout];\
+#       [1:a]atempo=1.12,apad=pad_dur=3,atrim=duration=3,asetpts=PTS-STARTPTS,aresample=48000[v1];\
+#       [2:a]atempo=0.973333,apad=pad_dur=3,atrim=duration=3,asetpts=PTS-STARTPTS,aresample=48000[v2];\
+#       [3:a]atempo=1.026667,apad=pad_dur=3,atrim=duration=3,asetpts=PTS-STARTPTS,aresample=48000[v3];\
+#       [4:a]atempo=1.333333,apad=pad_dur=3,atrim=duration=3,asetpts=PTS-STARTPTS,aresample=48000[v4];\
+#       [v1][v2][v3][v4]concat=n=4:v=0:a=1,aformat=channel_layouts=stereo[voice];\
+#       [5:a]atrim=duration=12,asetpts=PTS-STARTPTS,volume=0.14,aresample=48000[music];\
+#       [6:a]atrim=duration=12,asetpts=PTS-STARTPTS,volume=0.30,aresample=48000[sfx];\
+#       [voice][music][sfx]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=7,atrim=duration=12[aout]" \
+#     -map "[vout]" -map "[aout]" -t 12 -c:v libx264 -preset veryfast -crf 19 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart \
+#     /home/ubuntu/foodreel/dian_guo_lu_rou_zhao_final.mp4
+# PID: 412
+# Timestamp: 2026-12-08_00-14-08.886221
+# Original Length: 2609 characters
+# ----------------------------------------
+
+ubuntu@sandbox:~$ ffmpeg -y -hide_banner -loglevel warning \
+  -i /home/ubuntu/foodreel/video_base.mp4 \
+  -i /home/ubuntu/foodreel/voice_01.wav \
+  -i /home/ubuntu/foodreel/voice_02.wav \
+  -i /home/ubuntu/foodreel/voice_03.wav \
+  -i /home/ubuntu/foodreel/voice_04.wav \
+  -i /home/ubuntu/foodreel/music.mp3 \
+  -i /home/ubuntu/foodreel/cooking_sfx.mp3 \
+  -filter_complex "\
+    [0:v]trim=start=0:end=3,setpts=PTS-STARTPTS,crop=756:1344:6:0,scale=1080:1920:flags=lanczos,fps=30,setsar=1[s1];\
+    [0:v]trim=start=3:end=6,setpts=PTS-STARTPTS,crop=756:1344:6:0,scale=1080:1920:flags=lanczos,fps=30,setsar=1[s2];\
+    [0:v]trim=start=7.8:end=9,setpts=PTS-STARTPTS,crop=338:600:280:0,scale=1080:1920:flags=lanczos,setpts=2.5*PTS,fps=30,trim=duration=3,setpts=PTS-STARTPTS,setsar=1[s3];\
+    [0:v]trim=start=9:end=12,setpts=PTS-STARTPTS,crop=756:1344:6:0,scale=1080:1920:flags=lanczos,fps=30,setsar=1[s4];\
+    [s1][s2][s3][s4]concat=n=4:v=1:a=0,tpad=stop_mode=clone:stop_duration=0.2,fps=30,trim=end_frame=360,setpts=N/(30*TB),subtitles=/home/ubuntu/foodreel/captions.ass:fontsdir=/usr/share/fonts/opentype/noto[vout];\
+    [1:a]atempo=1.12,apad=pad_dur=3,atrim=duration=3,asetpts=PTS-STARTPTS,aresample=48000[v1];\
+    [2:a]atempo=0.973333,apad=pad_dur=3,atrim=duration=3,asetpts=PTS-STARTPTS,aresample=48000[v2];\
+    [3:a]atempo=1.026667,apad=pad_dur=3,atrim=duration=3,asetpts=PTS-STARTPTS,aresample=48000[v3];\
+    [4:a]atempo=1.333333,apad=pad_dur=3,atrim=duration=3,asetpts=PTS-STARTPTS,aresample=48000[v4];\
+    [v1][v2][v3][v4]concat=n=4:v=0:a=1,aformat=channel_layouts=stereo[voice];\
+    [5:a]atrim=duration=12,asetpts=PTS-STARTPTS,volume=0.14,aresample=48000[music];\
+    [6:a]atrim=duration=12,asetpts=PTS-STARTPTS,volume=0.30,aresample=48000[sfx];\
+    [voice][music][sfx]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=7,atrim=duration=12[aout]" \
+  -map "[vout]" -map "[aout]" -t 12 -c:v libx264 -preset veryfast -crf 19 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart \
+  /home/ubuntu/foodreel/dian_guo_lu_rou_zhao_final.mp4
+[Parsed_subtitles_32 @ 0xaaaaf6ed6d50] Error opening memory font 'LICENSE'
+[aist#1:0/pcm_s16le @ 0xaaaafb550e90] Guessed Channel Layout: mono
+[aist#2:0/pcm_s16le @ 0xaaaaf6ed1130] Guessed Channel Layout: mono
+[aist#3:0/pcm_s16le @ 0xaaab0bbe2490] Guessed Channel Layout: mono
+[aist#4:0/pcm_s16le @ 0xaaab0bbe3290] Guessed Channel Layout: mono
+[mp3 @ 0xaaab0bbdb310] Estimating duration from bitrate, this may be inaccurate
+[Parsed_subtitles_32 @ 0xaaaaf7cf2dc0] Error opening memory font 'LICENSE'
+ubuntu@sandbox:~$ 

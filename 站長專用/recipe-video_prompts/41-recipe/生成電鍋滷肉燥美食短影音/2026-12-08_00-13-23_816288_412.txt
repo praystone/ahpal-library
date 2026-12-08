@@ -1,0 +1,40 @@
+# Terminal Full Output
+# Terminal: default
+# Command: history | tail -30
+# PID: 412
+# Timestamp: 2026-12-08_00-13-23.816288
+# Original Length: 5973 characters
+# ----------------------------------------
+
+ubuntu@sandbox:~$ history | tail -30
+from PIL import Image
+im=Image.open('/home/ubuntu/foodreel/f3.jpg')
+im.crop((620,760,1040,1120)).resize((840,720)).save('/home/ubuntu/foodreel/f3_detail.jpg')
+PY
+ }
+   13  { source /home/ubuntu/.user_env && for spec in '6.1 a' '6.8 b' '8.7 c'; do set -- $spec; ffmpeg -y -hide_banner -loglevel error -ss "$1" -i /home/ubuntu/foodreel/dian_guo_lu_rou_zhao.mp4 -frames:v 1 "/home/ubuntu/foodreel/shot3_$2.jpg"; done; ffmpeg -y -hide_banner -loglevel error -i /home/ubuntu/foodreel/shot3_a.jpg -i /home/ubuntu/foodreel/shot3_b.jpg -i /home/ubuntu/foodreel/shot3_c.jpg -filter_complex "[0:v]scale=360:640[0];[1:v]scale=360:640[1];[2:v]scale=360:640[2];[0][1][2]hstack=inputs=3" -frames:v 1 /home/ubuntu/foodreel/shot3_review.jpg; }
+   14  { source /home/ubuntu/.user_env && for spec in '8.0 a' '8.3 b' '8.5 c' '8.9 d'; do set -- $spec; ffmpeg -y -hide_banner -loglevel error -ss "$1" -i /home/ubuntu/foodreel/video_base.mp4 -frames:v 1 "/home/ubuntu/foodreel/base3_$2.jpg"; done; ffmpeg -y -hide_banner -loglevel error -i /home/ubuntu/foodreel/base3_a.jpg -i /home/ubuntu/foodreel/base3_b.jpg -i /home/ubuntu/foodreel/base3_c.jpg -i /home/ubuntu/foodreel/base3_d.jpg -filter_complex "[0:v]scale=270:480[0];[1:v]scale=270:480[1];[2:v]scale=270:480[2];[3:v]scale=270:480[3];[0][1][2][3]xstack=inputs=4:layout=0_0|270_0|0_480|270_480" -frames:v 1 /home/ubuntu/foodreel/lid_review.jpg; }
+   15  { source /home/ubuntu/.user_env && ffmpeg -y -hide_banner -loglevel error -i /home/ubuntu/foodreel/base3_d.jpg -vf 'crop=450:800:200:100,scale=1080:1920:flags=lanczos' -frames:v 1 /home/ubuntu/foodreel/lid_crop_preview.jpg; }
+   16  { source /home/ubuntu/.user_env && ffmpeg -y -hide_banner -loglevel error -i /home/ubuntu/foodreel/base3_d.jpg -vf 'crop=338:600:280:90,scale=1080:1920:flags=lanczos' -frames:v 1 /home/ubuntu/foodreel/lid_crop_preview2.jpg; }
+   17  { source /home/ubuntu/.user_env && ffmpeg -y -hide_banner   -i /home/ubuntu/foodreel/video_base.mp4   -i /home/ubuntu/foodreel/voice_01.wav   -i /home/ubuntu/foodreel/voice_02.wav   -i /home/ubuntu/foodreel/voice_03.wav   -i /home/ubuntu/foodreel/voice_04.wav   -i /home/ubuntu/foodreel/music.mp3   -i /home/ubuntu/foodreel/cooking_sfx.mp3   -filter_complex "\
+    [0:v]trim=start=0:end=3,setpts=PTS-STARTPTS,crop=756:1344:6:0,scale=1080:1920:flags=lanczos,fps=30,setsar=1[s1];\
+    [0:v]trim=start=3:end=6,setpts=PTS-STARTPTS,crop=756:1344:6:0,scale=1080:1920:flags=lanczos,fps=30,setsar=1[s2];\
+    [0:v]trim=start=7.8:end=9,setpts=PTS-STARTPTS,crop=338:600:280:90,scale=1080:1920:flags=lanczos,setpts=2.5*PTS,fps=30,trim=duration=3,setpts=PTS-STARTPTS,setsar=1[s3];\
+    [0:v]trim=start=9:end=12,setpts=PTS-STARTPTS,crop=756:1344:6:0,scale=1080:1920:flags=lanczos,fps=30,setsar=1[s4];\
+    [s1][s2][s3][s4]concat=n=4:v=1:a=0,subtitles=/home/ubuntu/foodreel/captions.ass:fontsdir=/usr/share/fonts/opentype/noto[vout];\
+    [1:a]atempo=1.12,apad=pad_dur=3,atrim=duration=3,asetpts=PTS-STARTPTS,aresample=48000[v1];\
+    [2:a]atempo=0.973333,apad=pad_dur=3,atrim=duration=3,asetpts=PTS-STARTPTS,aresample=48000[v2];\
+    [3:a]atempo=1.026667,apad=pad_dur=3,atrim=duration=3,asetpts=PTS-STARTPTS,aresample=48000[v3];\
+    [4:a]atempo=1.333333,apad=pad_dur=3,atrim=duration=3,asetpts=PTS-STARTPTS,aresample=48000[v4];\
+    [v1][v2][v3][v4]concat=n=4:v=0:a=1,aformat=channel_layouts=stereo[voice];\
+    [5:a]atrim=duration=12,asetpts=PTS-STARTPTS,volume=0.14,aresample=48000[music];\
+    [6:a]atrim=duration=12,asetpts=PTS-STARTPTS,volume=0.30,aresample=48000[sfx];\
+    [voice][music][sfx]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=7,atrim=duration=12[aout]"   -map "[vout]" -map "[aout]" -t 12 -c:v libx264 -preset veryfast -crf 19 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart /home/ubuntu/foodreel/dian_guo_lu_rou_zhao.mp4; }
+   18  { source /home/ubuntu/.user_env && ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,avg_frame_rate,duration,nb_frames,sample_rate,channels -of json /home/ubuntu/foodreel/dian_guo_lu_rou_zhao.mp4; ffmpeg -v error -i /home/ubuntu/foodreel/dian_guo_lu_rou_zhao.mp4 -f null -; ffmpeg -y -hide_banner -loglevel error -ss 7.5 -i /home/ubuntu/foodreel/dian_guo_lu_rou_zhao.mp4 -frames:v 1 /home/ubuntu/foodreel/final_shot3.jpg; ls -lh /home/ubuntu/foodreel/dian_guo_lu_rou_zhao.mp4; }
+   19  { source /home/ubuntu/.user_env && ffmpeg -y -hide_banner -loglevel error -i /home/ubuntu/foodreel/base3_d.jpg -vf 'crop=338:600:280:0,scale=1080:1920:flags=lanczos' -frames:v 1 /home/ubuntu/foodreel/lid_crop_preview3.jpg; }
+   20  { source /home/ubuntu/.user_env && ffmpeg -y -hide_banner -loglevel error -i /home/ubuntu/foodreel/base3_a.jpg -vf 'crop=450:800:120:50,scale=1080:1920:flags=lanczos' -frames:v 1 /home/ubuntu/foodreel/inner_pot_preview.jpg; }
+   21  { source /home/ubuntu/.user_env && ffmpeg -y -hide_banner -loglevel error -i /home/ubuntu/foodreel/base3_a.jpg -vf 'crop=450:800:0:50,scale=1080:1920:flags=lanczos' -frames:v 1 /home/ubuntu/foodreel/inner_pot_preview2.jpg; }
+   22  { source /home/ubuntu/.user_env && ls -lh /home/ubuntu/foodreel && printf '\n--- output ---\n' && ffprobe -v error -show_entries format=duration:stream=index,codec_type,codec_name,width,height,r_frame_rate,avg_frame_rate,duration,nb_frames -of json /home/ubuntu/foodreel/dian_guo_lu_rou_zhao.mp4 && printf '\n--- source ---\n' && ffprobe -v error -show_entries format=duration:stream=index,codec_type,codec_name,width,height,r_frame_rate,avg_frame_rate,duration,nb_frames -of json /home/ubuntu/foodreel/video_base.mp4; }
+   23  { source /home/ubuntu/.user_env && ffmpeg -y -hide_banner -loglevel error -i /home/ubuntu/foodreel/base3_a.jpg -vf 'crop=338:600:0:400,scale=1080:1920:flags=lanczos' -frames:v 1 /home/ubuntu/foodreel/inner_pot_preview3.jpg; }
+   24  { source /home/ubuntu/.user_env && history | tail -30; }
+ubuntu@sandbox:~$ 
