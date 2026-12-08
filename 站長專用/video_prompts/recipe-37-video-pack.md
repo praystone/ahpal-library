@@ -71,3 +71,9 @@ https://library.ahpal.com/recipes/index.html
   6~9秒：外鍋兩杯水燜十五分（旁白：電鍋外鍋兩杯水蒸煮，跳起燜十五分。）
   9~12秒：完整食譜看雅寶圖書館（旁白：完整克數比例都在雅寶圖書館，點連結看食譜！）
 ```
+
+
+### 🎬 12秒精華預覽
+<div class="video-container">
+  <iframe src="https://www.youtube.com/embed/enoQAsW0AFY" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+</div>
