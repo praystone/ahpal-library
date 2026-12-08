@@ -71,3 +71,9 @@ https://library.ahpal.com/recipes/index.html
   6~9秒：下菜葉麻油快炒脆甜（旁白：放菜葉、麻油跟鹽快炒脆甜就起鍋。）
   9~12秒：完整食譜看雅寶圖書館（旁白：完整克數比例都在雅寶圖書館，點連結看食譜！）
 ```
+
+
+### 🎬 12秒精華預覽
+<div class="video-container">
+  <iframe src="https://www.youtube.com/embed/8c1CYP6l5Nw" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+</div>
