@@ -33,12 +33,12 @@ $DefaultCaptions = @{
     "42" = @("備妥絲瓜、蛤蜊、薑絲與調味料", "薑絲與絲瓜入鍋炒香、加水燜煮", "蛤蜊下鍋煮至開殼，湯汁鮮甜", "盛盤上桌｜完整比例看雅寶圖書館")
     "43" = @("雞腿塊川燙去血水，備蒜瓣與薑片", "雞塊與蒜頭加水放內鍋，電鍋蒸煮", "跳起燜十分鐘，最後加鹽調味更嫩", "湯清肉嫩｜完整比例看雅寶圖書館")
     "44" = @("肉片先抓醃調味，青蔥切段把蔥綠分開", "熱鍋先炒肉片到八分熟盛起，保留軟嫩", "爆香蒜末與蔥白，倒回肉片和蔥綠快炒起鍋", "蔥香上桌｜完整比例看雅寶圖書館")
-    "45" = @("食材洗淨切配，抓準比例最安心", "先炒香底味再下主料，香氣更立體", "電鍋或爐火穩穩加熱，食材熟透入味", "香噴上桌｜完整比例看雅寶圖書館")
-    "46" = @("備料整齊不慌亂，前置處理先做好", "爆香與火候掌控關鍵，避免過老乾柴", "湯汁融合食材本味，鹹淡適中剛剛好", "美味出鍋｜完整比例看雅寶圖書館")
-    "47" = @("新鮮食材備妥，刀工大小一致受熱勻", "先煸出香氣再調味，層次更豐富", "穩火燜煮至入味，保留口感不軟爛", "上桌開動｜完整比例看雅寶圖書館")
-    "48" = @("備好主副食材與調味料，步驟一目了然", "掌握下鍋順序與油溫，炒出鍋氣", "燜煮入味後微調鹹度，避免死鹹", "端上餐桌｜完整比例看雅寶圖書館")
-    "49" = @("食材處理乾淨備齊，料理更順手", "先香後嫩分層處理，口感更有層次", "加蓋燜煮入味，湯汁濃郁不膩口", "熱騰上桌｜完整比例看雅寶圖書館")
-    "50" = @("備妥食材與香料，比例先抓準", "煸炒出香再進鍋，風味更集中", "火候到位燜煮熟透，鹹香下飯", "完美上桌｜完整比例看雅寶圖書館")
+    "45" = @("白米與地瓜洗淨切塊，備妥水分", "地瓜鋪底加米與水放內鍋，電鍋蒸煮", "跳起燜十分鐘，拌勻出鍋口感綿密", "暖胃上桌｜完整比例看雅寶圖書館")
+    "46" = @("九層塔洗淨摘葉，蛋液打散加少許鹽", "熱鍋下油炒香九層塔葉，先盛起備用", "蛋液入鍋煎至半熟，倒回九層塔翻炒", "香氣撲鼻｜完整比例看雅寶圖書館")
+    "47" = @("排骨川燙去血水，備蒜頭薑片與滷汁", "排骨與辛香料、醬油冰糖入鍋拌炒上色", "移入電鍋外鍋一杯半水蒸煮，跳起燜十分", "入味軟嫩｜完整比例看雅寶圖書館")
+    "48" = @("空心菜切段梗葉分開，蒜頭切末備好", "熱鍋蒜頭爆香，先下菜梗加少許水炒勻", "菜葉下鍋加鹽，大火快炒翠綠就起鍋", "完整比例在雅寶圖書館，點連結看食譜")
+    "49" = @("牛腩塊川燙去血水，蔥薑蒜與醬汁備好", "爆香蔥薑蒜，下牛腩加醬油米酒冰糖炒勻", "外鍋兩杯水進電鍋蒸，跳起再燜十五分", "完整比例在雅寶圖書館，點連結看食譜")
+    "50" = @("番茄切塊，蛋液加少許水打散，蔥花備好", "番茄炒香加水煮滾出酸甜，加鹽與白胡椒", "蛋液細細淋入畫圈成形，撒蔥花香油起鍋", "完整比例在雅寶圖書館，點連結看食譜")
 }
 
 function Test-FfmpegReady {
@@ -53,7 +53,7 @@ function Get-RecipeFolders {
     $folders = @()
     if (-not [string]::IsNullOrWhiteSpace($BatchRootDir) -and (Test-Path -LiteralPath $BatchRootDir)) {
         $folders = Get-ChildItem -LiteralPath $BatchRootDir -Directory |
-            Where-Object { $_.Name -notlike "_*" -and ($_.Name -match '^\d+-recipe$' -or $_.Name -match 'recipe') } |
+            Where-Object { $_.Name -notlike "_*" -and $_.Name -notlike "1-40*" -and ($_.Name -match '^\d+-recipe$' -or $_.Name -match 'recipe') } |
             Sort-Object {
                 if ($_.Name -match '^0?(\d+)') { [int]$matches[1] } else { 9999 }
             }, Name
@@ -149,7 +149,22 @@ function Find-FourImages {
     return @($picked[0..3])
 }
 
-function Find-AudioFile {
+function Find-VoiceFile {
+    param([string]$TargetFolder)
+
+    $voice = Get-ChildItem -LiteralPath $TargetFolder -File -ErrorAction SilentlyContinue |
+        Where-Object {
+            $_.Extension.ToLower() -in @(".wav", ".mp3", ".m4a") -and
+            ($_.Name -like "*語音*" -or $_.Name -like "*voice*" -or $_.Name -like "*旁白*" -or $_.Name -like "*narration*")
+        } |
+        Sort-Object LastWriteTime -Descending |
+        Select-Object -First 1
+
+    if ($voice) { return $voice.FullName }
+    return $null
+}
+
+function Find-MusicFile {
     if (Test-Path -LiteralPath $DefaultMusic) { return $DefaultMusic }
     if (Test-Path -LiteralPath $DefaultWav)   { return $DefaultWav }
     return $null
@@ -196,24 +211,23 @@ function Invoke-Build12sShort {
         $OutputName = "$($folderInfo.Name)-shorts-12s.mp4"
     }
     $outMp4 = Join-Path $TargetFolder $OutputName
-    $audioPath = Find-AudioFile
+    $voicePath = Find-VoiceFile -TargetFolder $TargetFolder
+    $musicPath = Find-MusicFile
 
     Write-Host ""
     Write-Host "=== 開始合成 12 秒短影音：$($folderInfo.Name) ===" -ForegroundColor Cyan
     for ($i = 0; $i -lt 4; $i++) {
         Write-Host ("  [{0}s-{1}s] 圖: {2} | 字幕: {3}" -f ($i * 3), (($i + 1) * 3), $fourImgs[$i].Name, $Captions[$i])
     }
-    if ($audioPath) {
-        Write-Host "  [背景音樂] $audioPath"
-    } else {
-        Write-Host "  [背景音樂] 未找到 _assets\music.mp3，輸出無聲 12 秒" -ForegroundColor Yellow
-    }
+    if ($voicePath) { Write-Host "  [口白音檔] $voicePath" -ForegroundColor Green }
+    if ($musicPath) { Write-Host "  [背景音樂] $musicPath" }
 
     $tmpPy = Join-Path $env:TEMP ("ahpal_shorts_" + [guid]::NewGuid().ToString("N") + ".py")
     $payload = @{
         imgs     = @($fourImgs | ForEach-Object { $_.FullName })
         captions = @($Captions[0..3])
-        audio    = $audioPath
+        voice    = $voicePath
+        music    = $musicPath
         out_mp4  = $outMp4
         brand    = "雅寶圖書館"
     } | ConvertTo-Json -Depth 4 -Compress
@@ -229,7 +243,8 @@ from pathlib import Path
 cfg = json.loads(sys.argv[1])
 imgs = [Path(p) for p in cfg["imgs"]]
 captions = cfg["captions"]
-audio = Path(cfg["audio"]) if cfg.get("audio") else None
+voice = Path(cfg["voice"]) if cfg.get("voice") else None
+music = Path(cfg["music"]) if cfg.get("music") else None
 out_mp4 = Path(cfg["out_mp4"])
 brand = cfg.get("brand", "雅寶圖書館")
 
@@ -314,10 +329,31 @@ try:
     ], check=True)
 
     cmd_final = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(merged_v)]
-    if audio and audio.exists():
+    has_v = bool(voice and voice.exists())
+    has_m = bool(music and music.exists())
+
+    if has_v and has_m:
         cmd_final += [
-            "-stream_loop", "-1", "-i", str(audio),
-            "-filter_complex", "[1:a]volume=0.95,atrim=0:12,asetpts=PTS-STARTPTS[aout]",
+            "-i", str(voice),
+            "-stream_loop", "-1", "-i", str(music),
+            "-filter_complex",
+            "[1:a]volume=1.15,atrim=0:12,asetpts=PTS-STARTPTS[vout];"
+            "[2:a]volume=0.18,atrim=0:12,asetpts=PTS-STARTPTS[mout];"
+            "[vout][mout]amix=inputs=2:duration=first:dropout_transition=2[aout]",
+            "-map", "0:v:0", "-map", "[aout]",
+            "-t", "12", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+        ]
+    elif has_v:
+        cmd_final += [
+            "-i", str(voice),
+            "-filter_complex", "[1:a]volume=1.15,atrim=0:12,asetpts=PTS-STARTPTS[aout]",
+            "-map", "0:v:0", "-map", "[aout]",
+            "-t", "12", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+        ]
+    elif has_m:
+        cmd_final += [
+            "-stream_loop", "-1", "-i", str(music),
+            "-filter_complex", "[1:a]volume=0.85,atrim=0:12,asetpts=PTS-STARTPTS[aout]",
             "-map", "0:v:0", "-map", "[aout]",
             "-t", "12", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
         ]
@@ -385,12 +421,12 @@ function Show-Menu {
     while ($true) {
         Clear-Host
         Write-Host "==========================================================" -ForegroundColor Cyan
-        Write-Host "  雅寶圖書館｜12 秒短影音生產線批次選單（字幕＋背景音樂）" -ForegroundColor Cyan
+        Write-Host "  雅寶圖書館｜12 秒短影音生產線批次選單（字幕＋口白＋背景音樂）" -ForegroundColor Cyan
         Write-Host "==========================================================" -ForegroundColor Cyan
         Write-Host "  產線目錄：$BatchRootDir"
         Write-Host "  背景音樂： $DefaultMusic"
         Write-Host "----------------------------------------------------------"
-        Write-Host "  [1] 單一食譜一鍵合成（輸入如 41、42、44 或 04-recipe）"
+        Write-Host "  [1] 單一食譜一鍵合成（輸入如 48、49、50 或 41-recipe）"
         Write-Host "  [2] 自訂目錄與 4 段字幕（直接指定資料夾 + 1~4 鏡文字）"
         Write-Host "  [3] 批次掃描所有 *-recipe 目錄（有 4 張圖就自動合成）"
         Write-Host "  [4] 查看目前各食譜目錄圖片與成片就緒狀態"
@@ -401,7 +437,7 @@ function Show-Menu {
         $choice = (Read-Host "請輸入選項編號").Trim()
         switch ($choice) {
             "1" {
-                $inputCode = (Read-Host "請輸入食譜編號（例如 41、42、44）或目錄名稱").Trim()
+                $inputCode = (Read-Host "請輸入食譜編號（例如 48、49、50）或目錄名稱").Trim()
                 $resolved = Resolve-RecipeFolder -InputCode $inputCode
                 if ($resolved) {
                     $openAns = (Read-Host "合成完成後是否自動開啟預覽？(y/N)").Trim().ToLower()
