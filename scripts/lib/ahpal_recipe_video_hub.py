@@ -55,6 +55,12 @@ def get_yt_id(rec: dict) -> str:
     return "" if raw is None else str(raw).strip()
 
 
+def extract_num(slug: str, fallback: int) -> int:
+    """從 slug 抓任意位數編號，抓不到就用 fallback。"""
+    m = re.search(r"(\d+)", slug or "")
+    return int(m.group(1)) if m else fallback
+
+
 def atomic_write_text(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path: Path | None = None
@@ -111,7 +117,11 @@ def save_book(book: dict, make_backup: bool = True) -> Path | None:
 
 def normalize_match_key(s: str, keep_digits: bool = False) -> str:
     cleaned = re.sub(r"【[^】]*】|（[^）]*）|\([^)]*\)", " ", s)
-    pattern = r"[｜|／/、，,。！!？?：:（）()\[\]\-—_\s]+" if keep_digits else r"[｜|／/、，,。！!？?：:（）()\[\]\-—_\s0-9]+"
+    pattern = (
+        r"[｜|／/、，,。！!？?：:（）()\[\]\-—_\s]+"
+        if keep_digits
+        else r"[｜|／/、，,。！!？?：:（）()\[\]\-—_\s0-9]+"
+    )
     cleaned = re.sub(pattern, "", cleaned)
     return cleaned.lower()
 
@@ -167,9 +177,22 @@ def scan_local_videos(use_cache: bool = True) -> list[Path]:
 
 def match_local_videos_for_recipe(rec: dict, idx: int, all_videos: list[Path]) -> list[Path]:
     slug = get_slug(rec, idx).lower()
-    num_m = re.search(r"(\d{1,2})", slug)
-    num_str = f"{int(num_m.group(1)):02d}" if num_m else f"{idx:02d}"
-    num_raw = str(int(num_str))
+    num = extract_num(slug, idx)
+    num_str = f"{num:02d}"
+    num_raw = str(num)
+
+    num_patterns = {
+        f"recipe-{num_str}",
+        f"recipe_{num_str}",
+        f"recipe-{num_raw}",
+        f"recipe_{num_raw}",
+        f"/{num_str}-",
+        f"\\{num_str}-",
+        f"/{num_raw}-",
+        f"\\{num_raw}-",
+        f"#{num_str}",
+        f"#{num_raw}",
+    }
 
     dish = get_title(rec)
     core_dish = re.sub(r"（[^）]*）|\([^)]*\)", "", dish).strip()
@@ -178,15 +201,13 @@ def match_local_videos_for_recipe(rec: dict, idx: int, all_videos: list[Path]) -
 
     matched: list[Path] = []
     for vf in all_videos:
-        rel_low = str(vf.relative_to(ROOT)).lower()
+        rel_low = str(vf.relative_to(ROOT)).lower().replace("\\", "/")
         key_stem = normalize_match_key(vf.stem)
 
         hit = False
-        if slug in rel_low or f"recipe-{num_str}" in rel_low or f"recipe_{num_str}" in rel_low:
+        if slug and slug in rel_low:
             hit = True
-        elif f"/{num_str}-" in rel_low.replace("\\", "/") or f"\\{num_str}-" in rel_low:
-            hit = True
-        elif f"/{num_raw}-" in rel_low.replace("\\", "/") or f"\\{num_raw}-" in rel_low:
+        elif any(p in rel_low for p in num_patterns):
             hit = True
         elif key_core and len(key_core) >= 2 and (key_core in key_stem or key_stem in key_core):
             hit = True
@@ -199,12 +220,14 @@ def match_local_videos_for_recipe(rec: dict, idx: int, all_videos: list[Path]) -
 
 
 def inspect_html_status(slug: str) -> tuple[bool, bool, str, bool]:
-    """回傳 (html存在, 已內嵌影片ID, 內嵌的ID字串, 已寫入字幕錨點)"""
     hp = RECIPES_DIR / f"{slug}.html"
     if not hp.exists():
         return False, False, "", False
     txt = hp.read_text(encoding="utf-8", errors="ignore")
-    m = re.search(r"(?:youtube\.com/embed/|youtu\.be/|youtube-nocookie\.com/embed/)([A-Za-z0-9_-]{11})", txt)
+    m = re.search(
+        r"(?:youtube\.com/embed/|youtu\.be/|youtube-nocookie\.com/embed/)([A-Za-z0-9_-]{11})",
+        txt,
+    )
     emb_id = m.group(1) if m else ""
     has_embed = bool(emb_id)
     has_anchor = (ANCHOR_START in txt) and (ANCHOR_END in txt)
@@ -227,52 +250,61 @@ def run_audit(verbose: bool = True) -> dict:
         html_ok, has_embed, emb_id, has_anchor = inspect_html_status(slug)
         id_matched = (not valid_yt and not has_embed) or (valid_yt and emb_id == yt)
         vids = match_local_videos_for_recipe(r, idx, local_videos)
-        url = str(r.get("canonical_path") or f"https://library.ahpal.com/recipes/{slug}.html").strip()
+        url = str(
+            r.get("canonical_path") or f"https://library.ahpal.com/recipes/{slug}.html"
+        ).strip()
 
-        rows.append({
-            "idx": idx,
-            "slug": slug,
-            "title": title,
-            "url": url,
-            "yt": yt,
-            "valid_yt": valid_yt,
-            "html_ok": html_ok,
-            "has_embed": has_embed,
-            "emb_id": emb_id,
-            "id_matched": id_matched,
-            "has_anchor": has_anchor,
-            "local_videos": vids,
-        })
+        rows.append(
+            {
+                "idx": idx,
+                "slug": slug,
+                "title": title,
+                "url": url,
+                "yt": yt,
+                "valid_yt": valid_yt,
+                "html_ok": html_ok,
+                "has_embed": has_embed,
+                "emb_id": emb_id,
+                "id_matched": id_matched,
+                "has_anchor": has_anchor,
+                "local_videos": vids,
+            }
+        )
 
     has_yt = [x for x in rows if x["valid_yt"]]
     no_yt = [x for x in rows if not x["valid_yt"]]
     urgent_has_video_no_id = [x for x in no_yt if x["local_videos"]]
     need_video_and_id = [x for x in no_yt if not x["local_videos"]]
-    yt_sync_issue = [x for x in has_yt if not (x["has_embed"] and x["id_matched"] and x["has_anchor"])]
+    yt_sync_issue = [
+        x for x in has_yt if not (x["has_embed"] and x["id_matched"] and x["has_anchor"])
+    ]
 
     if verbose:
         print("\n================ 雅寶食譜影音與 ID 總體檢 ================")
-        print(f"總食譜數：{len(rows)} | 已有 YT ID：{len(has_yt)} | 缺 YT ID：{len(no_yt)} | 本機掃描影片檔：{len(local_videos)}")
+        print(
+            f"總食譜數：{len(rows)} | 已有 YT ID：{len(has_yt)} | 缺 YT ID：{len(no_yt)} "
+            f"| 本機掃描影片檔：{len(local_videos)}"
+        )
         print(f"★ 急件（本機已有影片但缺 YT ID）：{len(urgent_has_video_no_id)} 篇")
-        print(f"▲ 同步缺漏（有 YT ID 但 HTML 缺播放器、ID 不符或缺字幕錨點）：{len(yt_sync_issue)} 篇")
-        print(f"○ 待生片／待補 ID（尚無本機影片且無 YT ID）：{len(need_video_and_id)} 篇")
+        print(f"▲ 同步缺漏：{len(yt_sync_issue)} 篇")
+        print(f"○ 待生片／待補 ID：{len(need_video_and_id)} 篇")
 
         if urgent_has_video_no_id:
-            print("\n【1. 趕快去上傳／補 ID：本機已有影片檔但尚未填 youtube_id】")
+            print("\n【1. 急件：本機已有影片但缺 YT ID】")
             for x in urgent_has_video_no_id:
                 vnames = ", ".join(str(v.relative_to(ROOT)) for v in x["local_videos"])
-                print(f"  #{x['idx']:02d} [{x['slug']}] {x['title']}  <-- 本機影片: {vnames}")
+                print(f"  #{x['idx']:02d} [{x['slug']}] {x['title']}  <-- {vnames}")
 
         if yt_sync_issue:
-            print("\n【2. 趕快去同步：已有 youtube_id 但 HTML 缺播放器、ID 不符或缺字幕錨點】")
+            print("\n【2. 同步缺漏：有 YT ID 但 HTML 缺播放器或錨點】")
             for x in yt_sync_issue:
                 print(
-                    f"  #{x['idx']:02d} [{x['slug']}] {x['title']} (JSON={x['yt']}, HTML={x['emb_id'] or '無'}) "
-                    f"| ID相符={x['id_matched']} 錨點={x['has_anchor']}"
+                    f"  #{x['idx']:02d} [{x['slug']}] {x['title']} "
+                    f"(JSON={x['yt']}, HTML={x['emb_id'] or '無'})"
                 )
 
         if need_video_and_id:
-            print("\n【3. 尚未有影片也尚未有 ID 的篇目】")
+            print("\n【3. 尚無影片也尚無 ID】")
             for x in need_video_and_id:
                 print(f"  #{x['idx']:02d} [{x['slug']}] {x['title']}")
 
@@ -287,10 +319,13 @@ def run_audit(verbose: bool = True) -> dict:
     }
 
 
-def print_full_1_to_40() -> None:
+def print_full_list() -> None:
+    """動態列出 01～{total:02d} 完整清單。"""
     info = run_audit(verbose=False)
-    print("\n================ 01～40 完整清單（含網址與 YouTube ID）================")
-    for x in info["rows"]:
+    rows = info["rows"]
+    total = len(rows)
+    print(f"\n================ 01～{total:02d} 完整清單（含網址與 YouTube ID）================")
+    for x in rows:
         yt_disp = x["yt"] if x["valid_yt"] else "無"
         print(f"{x['idx']:02d} | {x['title']} | {x['url']} | YouTube ID: {yt_disp}")
 
@@ -303,7 +338,11 @@ def build_anchor_block(rec: dict, yt_id: str, subtitle_text: str) -> str:
 
     parts = [
         ANCHOR_START,
-        f'<section id="recipe-video-anchor" data-recipe="{slug}" style="margin:24px 0;padding:18px;border:1px solid #cbd5e1;border-left:4px solid #0f3d5e;border-radius:12px;background:#f8fafc;">',
+        (
+            f'<section id="recipe-video-anchor" data-recipe="{slug}" '
+            f'style="margin:24px 0;padding:18px;border:1px solid #cbd5e1;'
+            f'border-left:4px solid #0f3d5e;border-radius:12px;background:#f8fafc;">'
+        ),
         f"  <h2>字幕與重點定位｜{dish_title}</h2>",
     ]
     if yt_id:
@@ -313,10 +352,11 @@ def build_anchor_block(rec: dict, yt_id: str, subtitle_text: str) -> str:
             f'<a href="{watch_url}" target="_blank" rel="noopener">前往 YouTube Shorts 觀看</a></p>'
         )
     parts.append(
-        f'  <div style="margin-top:12px;padding:14px 16px;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">'
-        f'    <div style="font-weight:700;color:#0f3d5e;margin-bottom:6px;">字幕／旁白重點</div>'
+        '  <div style="margin-top:12px;padding:14px 16px;background:#ffffff;'
+        'border:1px solid #e2e8f0;border-radius:8px;">'
+        '    <div style="font-weight:700;color:#0f3d5e;margin-bottom:6px;">字幕／旁白重點</div>'
         f'    <p style="margin:0;white-space:pre-line;color:#1f2937;">{safe_sub}</p>'
-        f"  </div>"
+        "  </div>"
     )
     parts.append("</section>")
     parts.append(ANCHOR_END)
@@ -391,10 +431,10 @@ def sync_curated(book: dict) -> tuple[int, int]:
             by_url[url] = new_entry
             changed += 1
 
-    # 孤兒清理：只針對 library.ahpal.com/recipes/ 且不在目前 recipes 的項目
     before_len = len(curated)
     curated = [
-        item for item in curated
+        item
+        for item in curated
         if not (
             isinstance(item, dict)
             and str(item.get("url", "")).strip().startswith("https://library.ahpal.com/recipes/")
@@ -419,20 +459,25 @@ def sync_video_packs(book: dict) -> int:
         if not YT_ID_RE.fullmatch(yt):
             continue
         slug = get_slug(r, idx)
-        m = re.search(r"(\d{1,2})", slug)
-        num2 = f"{int(m.group(1)):02d}" if m else f"{idx:02d}"
+        num = extract_num(slug, idx)
+        num2 = f"{num:02d}"
         md_path = PROMPTS_DIR / f"recipe-{num2}-video-pack.md"
         if not md_path.exists():
             continue
         content = md_path.read_text(encoding="utf-8")
         embed_block = (
-            f'\n\n### 🎬 12秒精華預覽\n<div class="video-container">\n'
-            f'  <iframe src="https://www.youtube.com/embed/{yt}" frameborder="0" '
-            f'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>\n'
-            f'</div>\n'
+            f"\n\n### 🎬 12秒精華預覽\n<div class=\"video-container\">\n"
+            f"  <iframe src=\"https://www.youtube.com/embed/{yt}\" frameborder=\"0\" "
+            f'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; '
+            f'picture-in-picture" allowfullscreen></iframe>\n</div>\n'
         )
         if "### 🎬 12秒精華預覽" in content:
-            new_content = re.sub(r"### 🎬 12秒精華預覽.*?(?=\n\n#|\Z)", embed_block.strip(), content, flags=re.DOTALL)
+            new_content = re.sub(
+                r"### 🎬 12秒精華預覽.*?(?=\n\n#|\Z)",
+                embed_block.strip(),
+                content,
+                flags=re.DOTALL,
+            )
         else:
             new_content = content + embed_block
         if new_content != content:
@@ -484,7 +529,10 @@ def fetch_rss_videos(channel_id: str) -> list[dict]:
         print(f"[警告] 抓取或解析 YouTube RSS 失敗：{exc}")
         return []
 
-    ns = {"atom": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
+    ns = {
+        "atom": "http://www.w3.org/2005/Atom",
+        "yt": "http://www.youtube.com/xml/schemas/2015",
+    }
     out = []
     for entry in root.findall("atom:entry", ns):
         vid_el = entry.find("yt:videoId", ns)
@@ -513,11 +561,13 @@ def run_rss_probe(dry_run: bool = False, channel_id: str = DEFAULT_CHANNEL_ID) -
         title = get_title(r)
         cur_id = get_yt_id(r)
         slug = get_slug(r, idx).lower()
-        m = re.search(r"(\d{1,2})", slug)
-        num2 = f"{int(m.group(1)):02d}" if m else f"{idx:02d}"
+        num = extract_num(slug, idx)
+        num2 = f"{num:02d}"
 
         k_dish = normalize_match_key(title, keep_digits=False)
-        k_core = normalize_match_key(re.sub(r"（[^）]*）|\([^)]*\)", "", title), keep_digits=False)
+        k_core = normalize_match_key(
+            re.sub(r"（[^）]*）|\([^)]*\)", "", title), keep_digits=False
+        )
 
         candidates = []
         for v in videos:
@@ -532,7 +582,12 @@ def run_rss_probe(dry_run: bool = False, channel_id: str = DEFAULT_CHANNEL_ID) -
                 score = 2
             elif k_dish and (k_dish in kv or kv in k_dish):
                 score = 1
-            elif f"recipe-{num2}" in vl or f"#{num2}" in vl:
+            elif (
+                f"recipe-{num2}" in vl
+                or f"#{num2}" in vl
+                or f"recipe-{num}" in vl
+                or f"#{num}" in vl
+            ):
                 score = 1
             if score:
                 candidates.append((score, v))
@@ -564,14 +619,17 @@ def run_rss_probe(dry_run: bool = False, channel_id: str = DEFAULT_CHANNEL_ID) -
 
 
 def batch_set_ids() -> None:
-    print("\n請輸入要補的編號與 11 碼 YouTube ID（可用逗號或換行分隔，例如：21=xxxxxxxxxxx, 31=yyyyyyyyyyy）：")
+    print(
+        "\n請輸入要補的編號與 11 碼 YouTube ID"
+        "（可用逗號分隔，例如：21=xxxxxxxxxxx, 31=yyyyyyyyyyy）："
+    )
     raw_in = input("> ").strip()
     if not raw_in:
         print("已取消。")
         return
 
     pairs = re.findall(
-        r"(?:recipe-)?0*(\d{1,2})\s*[:=]\s*([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])",
+        r"(?:recipe-)?0*(\d+)\s*[:=]\s*([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])",
         raw_in,
         flags=re.IGNORECASE,
     )
@@ -599,19 +657,22 @@ def batch_set_ids() -> None:
 def single_edit() -> None:
     book = load_book()
     recipes = book.get("recipes", [])
-    q = input("\n輸入編號 (1-40)、slug 或菜名關鍵字：").strip()
+    total = len(recipes)
+    q = input(f"\n輸入編號 (1-{total})、slug 或菜名關鍵字：").strip()
     if not q:
         return
 
     target = None
     if q.isdigit():
         num = int(q)
-        if 1 <= num <= len(recipes):
+        if 1 <= num <= total:
             target = (num, recipes[num - 1])
     if target is None:
         ql = q.lower()
         for idx, r in enumerate(recipes, start=1):
-            if isinstance(r, dict) and (ql == get_slug(r, idx).lower() or ql in get_title(r).lower()):
+            if isinstance(r, dict) and (
+                ql == get_slug(r, idx).lower() or ql in get_title(r).lower()
+            ):
                 target = (idx, r)
                 break
 
@@ -662,11 +723,15 @@ def update_sitemap_and_git_status() -> None:
 
 def main() -> None:
     while True:
+        book = load_book()
+        recipes = book.get("recipes", [])
+        total = len(recipes) if isinstance(recipes, list) else 0
         print("\n========================================================")
         print("  雅寶圖書館｜食譜影片、ID 缺漏與同步互動總控臺")
+        print(f"  目前食譜總數：{total} 筆")
         print("========================================================")
         print("  1. 總體檢：看哪些有 ID、哪些缺 ID、哪些急件有影片待補 ID")
-        print("  2. 列出 01～40 完整清單（含遠端網址與 YouTube ID / 無）")
+        print(f"  2. 列出 01～{total:02d} 完整清單（含遠端網址與 YouTube ID / 無）")
         print("  3. 跑 YouTube RSS 探針（先乾跑預覽）")
         print("  4. 跑 YouTube RSS 探針（正式寫入並同步網頁/curated/產包）")
         print("  5. 批次補入多個 YouTube ID（例如 21=ID1, 31=ID2）")
@@ -682,7 +747,7 @@ def main() -> None:
         elif sel == "1":
             run_audit(verbose=True)
         elif sel == "2":
-            print_full_1_to_40()
+            print_full_list()
         elif sel == "3":
             run_rss_probe(dry_run=True)
         elif sel == "4":

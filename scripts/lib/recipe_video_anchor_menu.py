@@ -130,11 +130,12 @@ def main() -> None:
     while True:
         data = load_recipes()
         recipes = data.get("recipes", [])
+        total = len(recipes)
         print("\n=== 雅寶圖書館｜食譜影片與字幕錨點互動選單 ===")
         for idx, r in enumerate(recipes, start=1):
             cur_yt = r.get("youtube_id") or "未設定"
-            print(f"{idx:2d}. [{r.get('slug')}] {get_recipe_title(r)}  (YouTube ID: {cur_yt})")
-        print("輸入：編號(1-12) / slug / 關鍵字搜尋；輸入 q 離開")
+            print(f"{idx:3d}. [{r.get('slug')}] {get_recipe_title(r)}  (YouTube ID: {cur_yt})")
+        print(f"輸入：編號(1-{total}) / slug / 關鍵字搜尋；輸入 q 離開")
 
         choice = input("\n請選擇或輸入關鍵字：").strip()
         if choice.lower() == "q":
