@@ -1,3 +1,9 @@
+#"=== 1. 目錄與檔案清單 ==="
+cd  C:\Users\User\ahpal-library
+Get-ChildItem -Recurse -File | Where-Object { $_.FullName -notmatch '\\\.git\\' } |
+Select-Object FullName, Length, LastWriteTime | Format-Table -AutoSize
+
+
 把 `recipe-46-video-pack.md` 的結構看過一遍，就能清楚看出第 1～50 號食譜之所以容易出現「只差一兩個字」的撞題狀況：前 50 道主要是按**電鍋／快炒／家常**這幾個大框去撒常見家常菜，當菜量一多，就容易出現「電鍋香菇雞湯」與「電鍋版香菇蒜頭雞湯」、「番茄滑蛋」與「番茄炒蛋」這類高重疊題目。
 
 等 1～50 號收尾、**從第 51／60 號往後擴充新一批食譜**時，要避免 SEO 關鍵字互打（Keyword Cannibalization）與內容同質化，最好的做法不是硬擠更多「家常／電鍋」同質菜，而是**用「場景、功能、烹調機制、食材切角」四條線做清楚切割**，讓每一道都有不可替代的搜尋意圖。
@@ -42,11 +48,6 @@
 ### 三、 接下來怎麼推進？
 
 你可以先決定第 60 號以後要先開哪 1～2 個切割方向（例如：**便當／租屋快手** 或 **少油清爽／特定廚具**），等 1～50 號收尾後，我們就能直接按這套切割規則生成新一批食譜清單與對應的 12 秒短影音分鏡包，不用再回頭修撞題。你目前比較傾向先切哪一個方向？
-
-#"=== 1. 目錄與檔案清單 ==="
-cd  C:\Users\User\ahpal-library
-Get-ChildItem -Recurse -File | Where-Object { $_.FullName -notmatch '\\\.git\\' } |
-Select-Object FullName, Length, LastWriteTime | Format-Table -AutoSize
 
 ------------
 這段純唯讀的 PowerShell 7.7 檢查腳本會逐一檢查 `powershell\lesson-*.html`、`git\lesson-*.html` 以及 `classical\lunyu\chapter-*.html` 的行數、字數（純文字與原始字元）、是否包含 `</html>`、導覽列／頁尾／AdSense 標記與標題結構，並把各區塊（`<h2>` / `<section>`）標題印出來讓你一次看清有沒有截斷或缺漏。
