@@ -1,77 +1,47 @@
-# ahpal-library
+把 `recipe-46-video-pack.md` 的結構看過一遍，就能清楚看出第 1～50 號食譜之所以容易出現「只差一兩個字」的撞題狀況：前 50 道主要是按**電鍋／快炒／家常**這幾個大框去撒常見家常菜，當菜量一多，就容易出現「電鍋香菇雞湯」與「電鍋版香菇蒜頭雞湯」、「番茄滑蛋」與「番茄炒蛋」這類高重疊題目。
 
-網址：https://library.ahpal.com/
-部署：Cloudflare Pages 獨立專案 ahpal-library，獨立 20,000 檔額度
-結構：
-- / = 圖書館首頁
-- /powershell/ = PowerShell 系列目錄（第一批）
-- /git/ = Git 系列（第二批）
-- /strategy/ = 站長策略（第三批）
-規則：一個主題一個 HTML，不拆碎檔；頂部導覽靜態 HTML/CSS；原創不抄襲。
-
-董事長，我讀完了。你貼的那段 Prompt 是在跟「另外兩個 AI」講話，要他們設計 `ahpal-library` 的自動化產線。**但最後那句「你要我也直接幫你把這套寫出來，直接對齊你 ahpal-static 的 APIClient 嗎？」——這句話是寫給我看的，我現在就以執行長身分回你：要，我直接寫。**
-
-我先講清楚我打算怎麼寫，再給你完整程式碼。
+等 1～50 號收尾、**從第 51／60 號往後擴充新一批食譜**時，要避免 SEO 關鍵字互打（Keyword Cannibalization）與內容同質化，最好的做法不是硬擠更多「家常／電鍋」同質菜，而是**用「場景、功能、烹調機制、食材切角」四條線做清楚切割**，讓每一道都有不可替代的搜尋意圖。
 
 ---
-Set-Location -LiteralPath "C:\Users\User\ahpal-static"
-$logDir = "C:\Users\User\ahpal-backup\news-guard-logs"
-New-Item -ItemType Directory -Force -Path $logDir | Out-Null
-$startTime = Get-Date
 
-$psExe = (Get-Process -Id $PID).Path
-$scriptPath = (Resolve-Path ".\scripts\auto-batch\auto-news-batch.ps1").Path
-$proc = Start-Process -FilePath $psExe -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $scriptPath, "-NoPause") -NoNewWindow -PassThru
+### 一、 第 60 號以後的 SEO 切割方向建議
 
-$lastLineCount = 0
-while (-not $proc.HasExited) {
-    $latestLog = Get-ChildItem -Path $logDir -Filter "news_guard_*.log" -ErrorAction SilentlyContinue |
-        Where-Object { $_.LastWriteTime -ge $startTime.AddSeconds(-5) } |
-        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+你可以把第 60 號以後視為獨立的新系列或新分區，每一個方向都鎖定不同的搜尋需求與使用者情境：
 
-    if ($latestLog -and (Test-Path -LiteralPath $latestLog.FullName)) {
-        $allLines = @(Get-Content -LiteralPath $latestLog.FullName -Encoding UTF8 -ErrorAction SilentlyContinue)
-        if ($allLines.Count -gt $lastLineCount) {
-            for ($i = $lastLineCount; $i -lt $allLines.Count; $i++) {
-                Write-Host $allLines[$i]
-            }
-            $lastLineCount = $allLines.Count
-        }
+* **方向 A：特定生活場景與餐期（避免泛「家常菜」撞題）**
+* 例如：便當菜（放涼不走味、隔日微波仍好吃）、宵夜／解饞小食、租屋族單人／雙人快手餐、假日慢煮餐桌。
+* 優勢：搜尋者查的是「便當菜」「宵夜」等場景詞，不會和一般「家常菜」搶同一個關鍵字。
 
-        $joined = $allLines -join "`n"
-        $catMatches = [regex]::Matches($joined, '\[(\d{1,2})/12\]\s+(開始|✅|⚠️|❌)?:?\s*([^\r\n]+)')
-        if ($catMatches.Count -gt 0) {
-            $m = $catMatches[$catMatches.Count - 1]
-            $step = [int]$m.Groups[1].Value
-            $pct = [math]::Min(95, [math]::Round(($step / 12) * 90))
-            Write-Progress -Activity "📰 新聞 ALL12 產線執行中" -Status "$step/12 — $($m.Groups[3].Value.Trim())" -PercentComplete $pct
-        } elseif ($joined -match '1/4 產生新聞') {
-            Write-Progress -Activity "📰 新聞 ALL12 產線執行中" -Status "1/4 產生新聞中..." -PercentComplete 10
-        } elseif ($joined -match '2/4 尋找今天最新新聞檔') {
-            Write-Progress -Activity "📰 新聞 ALL12 產線執行中" -Status "2/4 尋找今天最新新聞檔..." -PercentComplete 92
-        } elseif ($joined -match '3/4 結構守門驗證') {
-            Write-Progress -Activity "📰 新聞 ALL12 產線執行中" -Status "3/4 結構守門驗證中..." -PercentComplete 95
-        } elseif ($joined -match '4/4 git add / commit / push') {
-            Write-Progress -Activity "📰 新聞 ALL12 產線執行中" -Status "4/4 推送至 GitHub..." -PercentComplete 98
-        }
-    }
-    Start-Sleep -Milliseconds 600
-}
 
-$latestLog = Get-ChildItem -Path $logDir -Filter "news_guard_*.log" -ErrorAction SilentlyContinue |
-    Where-Object { $_.LastWriteTime -ge $startTime.AddSeconds(-5) } |
-    Sort-Object LastWriteTime -Descending | Select-Object -First 1
-if ($latestLog -and (Test-Path -LiteralPath $latestLog.FullName)) {
-    $allLines = @(Get-Content -LiteralPath $latestLog.FullName -Encoding UTF8 -ErrorAction SilentlyContinue)
-    if ($allLines.Count -gt $lastLineCount) {
-        for ($i = $lastLineCount; $i -lt $allLines.Count; $i++) {
-            Write-Host $allLines[$i]
-        }
-    }
-}
+* **方向 B：食材機能與飲食需求切角**
+* 例如：高蛋白增肌／低醣清爽、清爽少油解膩、蔬食／植物性高纖、溫潤暖胃（秋冬／涼感天氣）。
+* 優勢：切入健康與體感需求，關鍵字長尾明確，且非常適合搭配短影音做前後對比或營養重點提示。
 
-Write-Progress -Activity "📰 新聞 ALL12 產線執行中" -Status "完成" -PercentComplete 100 -Completed
-Write-Host "auto-news-batch.ps1 結束代碼: $($proc.ExitCode)"
+
+* **方向 C：烹調技法與「失敗救援／原理」專題**
+* 例如：不沾鍋／鑄鐵鍋／氣炸鍋／微波爐專題，或是「為什麼炒蛋會出水」「為什麼肉會柴」這類解決痛點型食譜。
+* 優勢：直接命中「怎麼做才不會失敗」的實戰搜尋，與一般食譜清單拉出明顯深度差異。
+
+
+* **方向 D：異國風味與地方特色家常化**
+* 例如：日式定食風、韓式家常拌／燉、泰式／南洋酸辣開胃、港式家常小炒。
+* 優勢：菜名與香料、調味邏輯完全不同，字面與語意都不會跟台式電鍋／家常菜重疊。
+
+
+
+---
+
+### 二、 命名與防撞題三條鐵律（第 60 號起套用）
+
+1. **一題一核心意圖**：同一批裡不要出現兩道主食材＋主做法都相同的菜；若要出變奏版，必須在標題裡直接點出**差異點**（例如「氣炸版」「無蛋奶版」「便當冷吃版」），不要只改「家常版／古早味版」這種模糊詞。
+2. **標題結構「主菜／亮點 ＋ 場景或技法 ＋ 關鍵痛點／特色」**：例如把「洋蔥炒牛肉」變成「洋蔥炒牛肉不老秘訣｜十分鐘下飯便當菜」，搜尋意圖與點擊誘因都會比單純寫「洋蔥炒牛肉」清楚得多。
+3. **建立「已用核心詞表」再生成**：每次批次產生新食譜前，先對照既有 `1～50` 的菜名與主食材關鍵字，避開已經飽和的組合（如雞湯、番茄蛋、三杯杏鮑菇）。
+
+---
+
+### 三、 接下來怎麼推進？
+
+你可以先決定第 60 號以後要先開哪 1～2 個切割方向（例如：**便當／租屋快手** 或 **少油清爽／特定廚具**），等 1～50 號收尾後，我們就能直接按這套切割規則生成新一批食譜清單與對應的 12 秒短影音分鏡包，不用再回頭修撞題。你目前比較傾向先切哪一個方向？
 
 #"=== 1. 目錄與檔案清單 ==="
 cd  C:\Users\User\ahpal-library
