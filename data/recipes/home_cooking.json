@@ -3542,10 +3542,660 @@
         "title": "電鍋紅燒牛腩",
         "url": "https://library.ahpal.com/recipes/recipe-49.html"
       },
-      "next_recipe": null,
+      "next_recipe": {
+        "title": "麻油雞飯",
+        "url": "https://library.ahpal.com/recipes/recipe-51.html"
+      },
       "youtube_id": "PnZWXt0fKao",
       "video_subtitle": "",
       "title": "番茄蛋花湯"
+    },
+    {
+      "slug": "recipe-51",
+      "dish_name": "麻油雞飯",
+      "category": "電鍋食譜",
+      "appliance": "電鍋",
+      "servings": "3～4 人份",
+      "prep_minutes": 10,
+      "cook_minutes": 25,
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-51.html",
+      "summary": "不想顧火又想吃麻油雞飯？電鍋一鍋到底，麻油煸香薑片，米與雞肉塊一起入鍋，跳起悶十分鐘就完成！",
+      "ingredients": [
+        {
+          "item": "白米",
+          "amount": "2 杯",
+          "note": "洗淨瀝乾"
+        },
+        {
+          "item": "雞肉塊",
+          "amount": "300 公克",
+          "note": "切塊"
+        },
+        {
+          "item": "薑片",
+          "amount": "6 片",
+          "note": "麻油煸香"
+        },
+        {
+          "item": "麻油",
+          "amount": "2 大匙",
+          "note": "小火煸薑，勿冒煙"
+        },
+        {
+          "item": "水",
+          "amount": "2 杯",
+          "note": "米水比約 1:1"
+        },
+        {
+          "item": "米酒",
+          "amount": "1 大匙",
+          "note": "去腥"
+        }
+      ],
+      "steps": [
+        "白米洗淨瀝乾，薑片用麻油小火煸香，再與米、雞肉塊拌合放進內鍋。",
+        "加入等量水，外鍋放一杯水，蓋鍋按下開關。",
+        "跳起悶十分鐘，開蓋拌鬆，米粒吸滿麻油香即可上桌。"
+      ],
+      "pro_tips": [
+        "麻油不耐高溫，煸薑用小火、避免冒煙燒焦變苦。",
+        "雞肉務必煮透再吃。"
+      ],
+      "tool_cta": {
+        "label": "完整克數比例表與防雷救援都在雅寶圖書館，點資訊欄或置頂留言連結就能直接對照開煮！",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "番茄蛋花湯",
+        "url": "https://library.ahpal.com/recipes/recipe-50.html"
+      },
+      "next_recipe": {
+        "title": "蒸蛋滑嫩版",
+        "url": "https://library.ahpal.com/recipes/recipe-52.html"
+      },
+      "youtube_id": "ZVcIkGYGVaU",
+      "id": 51,
+      "no": 51,
+      "title": "麻油雞飯",
+      "video_subtitle": ""
+    },
+    {
+      "slug": "recipe-52",
+      "dish_name": "蒸蛋滑嫩版",
+      "category": "電鍋食譜",
+      "appliance": "電鍋",
+      "servings": "2 人份",
+      "prep_minutes": 5,
+      "cook_minutes": 15,
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-52.html",
+      "summary": "蒸蛋老是變蜂窩？掌握蛋液與溫水 1:1.5、過濾、留縫三招，電鍋蒸出像布丁一樣滑嫩的蒸蛋！",
+      "ingredients": [
+        {
+          "item": "雞蛋",
+          "amount": "2 顆",
+          "note": "打散過濾"
+        },
+        {
+          "item": "溫水或高湯",
+          "amount": "300 毫升",
+          "note": "蛋液 1:1.5"
+        },
+        {
+          "item": "鹽",
+          "amount": "少許",
+          "note": "調味"
+        },
+        {
+          "item": "蔥花",
+          "amount": "適量",
+          "note": "裝飾"
+        }
+      ],
+      "steps": [
+        "雞蛋打散過濾，蛋液加一點五倍溫水與少許鹽打勻，倒入碗中。",
+        "碗面蓋盤防滴水，外鍋放半杯水，電鍋夾一根筷子留縫。",
+        "跳起悶三分鐘，開蓋一看像布丁一樣水嫩無氣孔。"
+      ],
+      "pro_tips": [
+        "保鮮膜不要直接接觸食物表面、要留縫散熱。",
+        "蛋液務必蒸透再吃；電鍋留縫夾筷子時小心燙手。"
+      ],
+      "tool_cta": {
+        "label": "完整克數比例表與防雷救援都在雅寶圖書館，點資訊欄或置頂留言連結就能直接對照開煮！",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "麻油雞飯",
+        "url": "https://library.ahpal.com/recipes/recipe-51.html"
+      },
+      "next_recipe": {
+        "title": "芋頭炊飯",
+        "url": "https://library.ahpal.com/recipes/recipe-53.html"
+      },
+      "youtube_id": "thdZQqZoZhI",
+      "id": 52,
+      "no": 52,
+      "title": "蒸蛋滑嫩版",
+      "video_subtitle": ""
+    },
+    {
+      "slug": "recipe-53",
+      "dish_name": "芋頭炊飯",
+      "category": "電鍋食譜",
+      "appliance": "電鍋",
+      "servings": "3～4 人份",
+      "prep_minutes": 10,
+      "cook_minutes": 25,
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-53.html",
+      "summary": "芋頭控必收！電鍋一鍵煮出香氣四溢的芋頭炊飯，鬆綿帶香氣，芋頭切塊備妥、米洗淨調味就搞定！",
+      "ingredients": [
+        {
+          "item": "白米",
+          "amount": "2 杯",
+          "note": "洗淨瀝乾"
+        },
+        {
+          "item": "芋頭",
+          "amount": "300 公克",
+          "note": "切塊"
+        },
+        {
+          "item": "香菇",
+          "amount": "3 朵",
+          "note": "泡發切絲"
+        },
+        {
+          "item": "蝦米",
+          "amount": "1 大匙",
+          "note": "泡發"
+        },
+        {
+          "item": "肉絲",
+          "amount": "100 公克",
+          "note": "調味"
+        },
+        {
+          "item": "醬油",
+          "amount": "1 大匙",
+          "note": "調味"
+        }
+      ],
+      "steps": [
+        "芋頭切塊備妥，白米洗淨瀝乾，與配料一起放進內鍋調味。",
+        "水量比平常略少，外鍋放一杯水，蓋鍋按下炊煮。",
+        "跳起悶十分鐘，輕輕拌勻，鬆綿帶香氣的芋頭炊飯上桌。"
+      ],
+      "pro_tips": [
+        "芋頭務必蒸透再吃，未熟會咬口。",
+        "處理生芋頭可戴手套，避免手癢。"
+      ],
+      "tool_cta": {
+        "label": "完整克數比例表與防雷救援都在雅寶圖書館，點資訊欄或置頂留言連結就能直接對照開煮！",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "蒸蛋滑嫩版",
+        "url": "https://library.ahpal.com/recipes/recipe-52.html"
+      },
+      "next_recipe": {
+        "title": "銀耳蓮子湯",
+        "url": "https://library.ahpal.com/recipes/recipe-54.html"
+      },
+      "youtube_id": "lWT15TaPMX8",
+      "id": 53,
+      "no": 53,
+      "title": "芋頭炊飯",
+      "video_subtitle": ""
+    },
+    {
+      "slug": "recipe-54",
+      "dish_name": "銀耳蓮子湯",
+      "category": "電鍋食譜",
+      "appliance": "電鍋",
+      "servings": "4 人份",
+      "prep_minutes": 15,
+      "cook_minutes": 40,
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-54.html",
+      "summary": "不用顧火熬半天，電鍋煮出膠質滿滿銀耳蓮子湯！白木耳剪小塊、蓮子洗淨，外鍋一點五杯水蒸煮，溫潤好喝不膩口！",
+      "ingredients": [
+        {
+          "item": "乾白木耳",
+          "amount": "1 朵",
+          "note": "泡發去硬蒂剪小塊"
+        },
+        {
+          "item": "蓮子",
+          "amount": "100 公克",
+          "note": "洗淨去芯"
+        },
+        {
+          "item": "冰糖",
+          "amount": "40 公克",
+          "note": "最後放"
+        },
+        {
+          "item": "水",
+          "amount": "1000 毫升",
+          "note": "加足水量蓋過食材"
+        }
+      ],
+      "steps": [
+        "乾白木耳泡發去硬蒂剪小塊，蓮子洗淨去芯，一起放進內鍋。",
+        "加足水量蓋過食材，外鍋放一杯半水，蓋鍋蒸煮悶出膠質。",
+        "跳起悶十五分鐘，最後融化冰糖，溫潤好喝的銀耳蓮子湯上桌。"
+      ],
+      "pro_tips": [
+        "白木耳務必泡發、去硬蒂再煮。",
+        "蓮子去芯才不苦；冰糖最後放，湯頭更清潤。"
+      ],
+      "tool_cta": {
+        "label": "完整克數比例表與防雷救援都在雅寶圖書館，點資訊欄或置頂留言連結就能直接對照開煮！",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "芋頭炊飯",
+        "url": "https://library.ahpal.com/recipes/recipe-53.html"
+      },
+      "next_recipe": {
+        "title": "電鍋清蒸鱸魚",
+        "url": "https://library.ahpal.com/recipes/recipe-55.html"
+      },
+      "youtube_id": "KwaLyDmr7Vg",
+      "id": 54,
+      "no": 54,
+      "title": "銀耳蓮子湯",
+      "video_subtitle": ""
+    },
+    {
+      "slug": "recipe-55",
+      "dish_name": "電鍋清蒸鱸魚",
+      "category": "電鍋食譜",
+      "appliance": "電鍋",
+      "servings": "2～3 人份",
+      "prep_minutes": 10,
+      "cook_minutes": 20,
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-55.html",
+      "summary": "不用顧火！電鍋清蒸鱸魚，鮮嫩多汁直接上桌。鱸魚去鱗洗淨劃刀，薑絲蔥段鋪底，外鍋一杯水蒸透，淋豉油澆熱油嗆香！",
+      "ingredients": [
+        {
+          "item": "鱸魚",
+          "amount": "1 尾",
+          "note": "去鱗去內臟洗淨"
+        },
+        {
+          "item": "薑絲",
+          "amount": "20 公克",
+          "note": "鋪底去腥"
+        },
+        {
+          "item": "蔥段",
+          "amount": "2 根",
+          "note": "鋪底"
+        },
+        {
+          "item": "蒸魚豉油",
+          "amount": "2 大匙",
+          "note": "最後淋"
+        },
+        {
+          "item": "米酒",
+          "amount": "1 大匙",
+          "note": "去腥"
+        },
+        {
+          "item": "熱油",
+          "amount": "1 大匙",
+          "note": "澆香"
+        }
+      ],
+      "steps": [
+        "鱸魚去鱗洗淨、魚身劃刀，薑絲蔥段鋪底，把魚放進蒸盤，加米酒去腥。",
+        "外鍋一杯水蒸魚，蓋鍋按下開關，跳起再悶三分鐘。",
+        "開蓋冒蒸氣，淋上蒸魚豉油、澆熱油嗆香，鮮嫩鱸魚上桌。"
+      ],
+      "pro_tips": [
+        "魚要新鮮、務必蒸透再吃。",
+        "開蓋時蒸汽燙手，小心不要燙到；吃魚留意魚刺。"
+      ],
+      "tool_cta": {
+        "label": "完整克數比例表與防雷救援都在雅寶圖書館，點資訊欄或置頂留言連結就能直接對照開煮！",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "銀耳蓮子湯",
+        "url": "https://library.ahpal.com/recipes/recipe-54.html"
+      },
+      "next_recipe": {
+        "title": "電鍋四神湯",
+        "url": "https://library.ahpal.com/recipes/recipe-56.html"
+      },
+      "youtube_id": "qE6I8-b6pGk",
+      "id": 55,
+      "no": 55,
+      "title": "電鍋清蒸鱸魚",
+      "video_subtitle": ""
+    },
+    {
+      "slug": "recipe-56",
+      "dish_name": "電鍋四神湯",
+      "category": "電鍋食譜",
+      "appliance": "電鍋",
+      "servings": "4 人份",
+      "prep_minutes": 15,
+      "cook_minutes": 45,
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-56.html",
+      "summary": "不用顧火，電鍋燉出溫潤好喝的四神湯！四神藥材洗淨，排骨汆燙去腥，一起放進內鍋，外鍋一點五杯水燉煮，跳起悶十五分鐘再加鹽！",
+      "ingredients": [
+        {
+          "item": "四神藥材",
+          "amount": "1 包",
+          "note": "洗淨"
+        },
+        {
+          "item": "排骨",
+          "amount": "300 公克",
+          "note": "汆燙去腥"
+        },
+        {
+          "item": "水",
+          "amount": "1200 毫升",
+          "note": "蓋過食材"
+        },
+        {
+          "item": "鹽",
+          "amount": "適量",
+          "note": "最後調味"
+        },
+        {
+          "item": "米酒",
+          "amount": "1 大匙",
+          "note": "去腥"
+        }
+      ],
+      "steps": [
+        "四神藥材洗淨，排骨汆燙去腥血水、撈起洗淨，一起放進內鍋。",
+        "加水蓋過食材，外鍋一點五杯水按下燉煮。",
+        "跳起悶十五分鐘再加鹽調味即可上桌。"
+      ],
+      "pro_tips": [
+        "藥材務必洗淨再煮。",
+        "湯要煮透再吃；腸類膽固醇較高，適量食用。"
+      ],
+      "tool_cta": {
+        "label": "完整克數比例表與防雷救援都在雅寶圖書館，點資訊欄或置頂留言連結就能直接對照開煮！",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "電鍋清蒸鱸魚",
+        "url": "https://library.ahpal.com/recipes/recipe-55.html"
+      },
+      "next_recipe": {
+        "title": "電鍋滷豬腳",
+        "url": "https://library.ahpal.com/recipes/recipe-57.html"
+      },
+      "youtube_id": "S3kDeC4zBEE",
+      "id": 56,
+      "no": 56,
+      "title": "電鍋四神湯",
+      "video_subtitle": ""
+    },
+    {
+      "slug": "recipe-57",
+      "dish_name": "電鍋滷豬腳",
+      "category": "電鍋食譜",
+      "appliance": "電鍋",
+      "servings": "4 人份",
+      "prep_minutes": 20,
+      "cook_minutes": 60,
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-57.html",
+      "summary": "不用顧火，電鍋滷豬腳軟嫩入味直接上桌！豬腳切塊先汆燙去腥，滷汁倒進內鍋，外鍋兩杯水按下，跳起悶二十分鐘收汁！",
+      "ingredients": [
+        {
+          "item": "豬腳",
+          "amount": "600 公克",
+          "note": "切塊汆燙去腥"
+        },
+        {
+          "item": "醬油",
+          "amount": "4 大匙",
+          "note": "滷汁"
+        },
+        {
+          "item": "冰糖",
+          "amount": "2 大匙",
+          "note": "滷汁"
+        },
+        {
+          "item": "米酒",
+          "amount": "2 大匙",
+          "note": "滷汁"
+        },
+        {
+          "item": "八角",
+          "amount": "2 顆",
+          "note": "滷汁"
+        },
+        {
+          "item": "薑片",
+          "amount": "4 片",
+          "note": "爆香"
+        },
+        {
+          "item": "蔥段",
+          "amount": "2 根",
+          "note": "爆香"
+        }
+      ],
+      "steps": [
+        "豬腳切塊先汆燙去腥血水、撈起洗淨。",
+        "薑片蔥段爆香，醬油、冰糖、米酒、八角拌成滷汁倒進內鍋，加水蓋過豬腳，外鍋兩杯水按下開關。",
+        "跳起悶二十分鐘，滷汁收濃即可上桌。"
+      ],
+      "pro_tips": [
+        "豬腳先汆燙去腥血水再滷。",
+        "豬腳務必滷透再吃；開蓋與盛盤時熱油燙手，小心不要燙到。"
+      ],
+      "tool_cta": {
+        "label": "完整克數比例表與防雷救援都在雅寶圖書館，點資訊欄或置頂留言連結就能直接對照開煮！",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "電鍋四神湯",
+        "url": "https://library.ahpal.com/recipes/recipe-56.html"
+      },
+      "next_recipe": {
+        "title": "電鍋油飯",
+        "url": "https://library.ahpal.com/recipes/recipe-58.html"
+      },
+      "youtube_id": "Q0G2mSn6PEo",
+      "id": 57,
+      "no": 57,
+      "title": "電鍋滷豬腳",
+      "video_subtitle": ""
+    },
+    {
+      "slug": "recipe-58",
+      "dish_name": "電鍋油飯",
+      "category": "電鍋食譜",
+      "appliance": "電鍋",
+      "servings": "4 人份",
+      "prep_minutes": 30,
+      "cook_minutes": 30,
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-58.html",
+      "summary": "不想顧火又想吃香噴噴油飯？電鍋一鍵直接完成！糯米泡軟，香菇蝦米肉絲備妥，麻油爆香拌米，外鍋一杯水按下，跳起悶十分鐘拌勻撒蔥花！",
+      "ingredients": [
+        {
+          "item": "糯米",
+          "amount": "2 杯",
+          "note": "泡軟"
+        },
+        {
+          "item": "香菇",
+          "amount": "4 朵",
+          "note": "泡發切絲"
+        },
+        {
+          "item": "蝦米",
+          "amount": "1 大匙",
+          "note": "泡發"
+        },
+        {
+          "item": "肉絲",
+          "amount": "100 公克",
+          "note": "備妥"
+        },
+        {
+          "item": "麻油",
+          "amount": "1 大匙",
+          "note": "爆香"
+        },
+        {
+          "item": "蔥花",
+          "amount": "適量",
+          "note": "撒上"
+        }
+      ],
+      "steps": [
+        "糯米泡軟，香菇蝦米肉絲備妥。",
+        "麻油爆香拌米，外鍋一杯水按下開關。",
+        "跳起悶十分鐘再拌勻撒蔥花，油亮香噴噴。"
+      ],
+      "pro_tips": [
+        "糯米務必先浸泡再煮，米心才透。",
+        "香菇、蝦米務必泡發再用；糯米不易消化，腸胃弱與長輩小朋友要酌量吃。"
+      ],
+      "tool_cta": {
+        "label": "完整克數比例表與防雷救援都在雅寶圖書館，點資訊欄或置頂留言連結就能直接對照開煮！",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "電鍋滷豬腳",
+        "url": "https://library.ahpal.com/recipes/recipe-57.html"
+      },
+      "next_recipe": {
+        "title": "電鍋綠豆湯",
+        "url": "https://library.ahpal.com/recipes/recipe-59.html"
+      },
+      "youtube_id": "FVWEk-mnbaY",
+      "id": 58,
+      "no": 58,
+      "title": "電鍋油飯",
+      "video_subtitle": ""
+    },
+    {
+      "slug": "recipe-59",
+      "dish_name": "電鍋綠豆湯",
+      "category": "電鍋食譜",
+      "appliance": "電鍋",
+      "servings": "4 人份",
+      "prep_minutes": 10,
+      "cook_minutes": 35,
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-59.html",
+      "summary": "不用顧火，電鍋輕鬆煮出清涼消暑的綠豆湯！綠豆洗淨浸泡，薏仁一起放進內鍋，外鍋一杯半水蒸煮，悶十分鐘後加冰糖融化，冰鎮喝最清涼！",
+      "ingredients": [
+        {
+          "item": "綠豆",
+          "amount": "1 杯",
+          "note": "洗淨浸泡"
+        },
+        {
+          "item": "薏仁",
+          "amount": "0.5 杯",
+          "note": "一起入鍋"
+        },
+        {
+          "item": "冰糖",
+          "amount": "50 公克",
+          "note": "最後放"
+        },
+        {
+          "item": "水",
+          "amount": "1200 毫升",
+          "note": "加足水量"
+        }
+      ],
+      "steps": [
+        "綠豆洗淨浸泡，薏仁一起放進內鍋。",
+        "加足水量，外鍋一杯半水蒸煮。",
+        "悶十分鐘後加冰糖融化，冰鎮喝最清涼，溫熱喝也可以。"
+      ],
+      "pro_tips": [
+        "綠豆先洗淨浸泡再煮，較易煮軟。",
+        "冰糖最後放，湯頭更清甜；綠豆性涼，體質偏寒者適量飲用。"
+      ],
+      "tool_cta": {
+        "label": "完整克數比例表與防雷救援都在雅寶圖書館，點資訊欄或置頂留言連結就能直接對照開煮！",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "電鍋油飯",
+        "url": "https://library.ahpal.com/recipes/recipe-58.html"
+      },
+      "next_recipe": {
+        "title": "電鍋布丁",
+        "url": "https://library.ahpal.com/recipes/recipe-60.html"
+      },
+      "youtube_id": "zTImtooE8Ws",
+      "id": 59,
+      "no": 59,
+      "title": "電鍋綠豆湯",
+      "video_subtitle": ""
+    },
+    {
+      "slug": "recipe-60",
+      "dish_name": "電鍋布丁",
+      "category": "電鍋食譜",
+      "appliance": "電鍋",
+      "servings": "4 人份",
+      "prep_minutes": 10,
+      "cook_minutes": 25,
+      "canonical_path": "https://library.ahpal.com/recipes/recipe-60.html",
+      "summary": "不想顧火，電鍋布丁超滑嫩！蛋液過濾後與加糖牛奶輕輕拌勻，焦糖鋪底、蛋奶入杯，外鍋一杯水蒸煮，跳起悶五分鐘，冷藏後倒扣脫模！",
+      "ingredients": [
+        {
+          "item": "雞蛋",
+          "amount": "3 顆",
+          "note": "打散過濾"
+        },
+        {
+          "item": "牛奶",
+          "amount": "300 毫升",
+          "note": "加糖拌勻"
+        },
+        {
+          "item": "砂糖",
+          "amount": "40 公克",
+          "note": "蛋奶用"
+        },
+        {
+          "item": "焦糖",
+          "amount": "適量",
+          "note": "鋪底"
+        }
+      ],
+      "steps": [
+        "蛋液過濾後與加糖牛奶輕輕拌勻。",
+        "焦糖鋪底、蛋奶入杯，外鍋一杯水蒸煮。",
+        "跳起悶五分鐘，冷藏後倒扣脫模，焦糖淋下就完成了。"
+      ],
+      "pro_tips": [
+        "蛋液務必過濾，布丁才會滑嫩無氣泡。",
+        "焦糖不要煮焦；布丁務必蒸透再吃；冷藏後再倒扣脫模。"
+      ],
+      "tool_cta": {
+        "label": "完整克數比例表與防雷救援都在雅寶圖書館，點資訊欄或置頂留言連結就能直接對照開煮！",
+        "url": "https://tools.ahpal.com/"
+      },
+      "prev_recipe": {
+        "title": "電鍋綠豆湯",
+        "url": "https://library.ahpal.com/recipes/recipe-59.html"
+      },
+      "next_recipe": null,
+      "youtube_id": "TXlwDRsD1Oc",
+      "id": 60,
+      "no": 60,
+      "title": "電鍋布丁",
+      "video_subtitle": ""
     }
   ]
 }
