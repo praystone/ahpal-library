@@ -69,6 +69,9 @@ Dola 一次負責畫面、口白、字幕，口白與字幕對上 0–3 / 3–6 
 
 完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-54.html
 
+
+https://library.ahpal.com/recipes/index.html
+
 不用顧火熬半天，電鍋煮出膠質滿滿銀耳蓮子湯！白木耳剪小塊、蓮子洗淨，一起放進內鍋。加足水量，外鍋一點五杯水蒸煮並悶出膠質。最後融化冰糖即可上桌，溫潤好喝不膩口。完整做法待圖書館建檔，數字以本站核對為準。
 
 安全提醒：白木耳務必泡發、去硬蒂再煮；蓮子去芯才不苦；冰糖最後放，湯頭更清潤。
@@ -82,8 +85,8 @@ Dola 一次負責畫面、口白、字幕，口白與字幕對上 0–3 / 3–6 
 **置頂留言：**
 
 ```text
-完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-54.html
+完整圖文步驟與份量都在這裡 → 完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-54.html
 看更多電鍋食譜 → https://library.ahpal.com/recipes/index.html
 ```
 
-- **待確認**：外鍋 1.5 杯水、悶 15 分鐘、冰糖份量為草稿數字，待試跑驗收後細核。
+- **待確認**：YouTube 連結與圖書館食譜連結外鍋 1.5 杯水、悶 15 分鐘、冰糖份量為草稿數字，待試跑驗收後細核。

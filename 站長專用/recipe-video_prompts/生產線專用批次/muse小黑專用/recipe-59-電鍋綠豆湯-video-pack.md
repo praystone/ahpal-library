@@ -82,7 +82,7 @@ Dola 一次負責畫面、口白、字幕，口白與字幕對上 0–3 / 3–6 
 **置頂留言：**
 
 ```text
-完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-59.html
+完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-59.html（待圖書館建檔）
 看更多電鍋食譜 → https://library.ahpal.com/
 ```
 

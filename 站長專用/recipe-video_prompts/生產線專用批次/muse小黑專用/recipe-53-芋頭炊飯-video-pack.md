@@ -69,6 +69,9 @@ Dola 一次負責畫面、口白、字幕，口白與字幕對上 0–3 / 3–6 
 
 完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-53.html
 
+
+https://library.ahpal.com/recipes/index.html
+
 芋頭控必收！電鍋一鍵煮出香氣四溢的芋頭炊飯。芋頭切塊備妥，米洗淨後搭配配料與調味。水量抓準不軟爛，外鍋一杯水按下炊煮。跳起悶十分鐘再輕輕拌勻，鬆綿帶香氣。完整做法待圖書館建檔，數字以本站核對為準。
 
 安全提醒：芋頭務必蒸透再吃，未熟會咬口；處理生芋頭可戴手套，避免手癢。
@@ -82,8 +85,8 @@ Dola 一次負責畫面、口白、字幕，口白與字幕對上 0–3 / 3–6 
 **置頂留言：**
 
 ```text
-完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-53.html
+完整圖文步驟與份量都在這裡 → 完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-53.html
 看更多電鍋食譜 → https://library.ahpal.com/recipes/index.html
 ```
 
-- **待確認**：水量比平常略少多少、外鍋 1 杯水、悶 10 分鐘為草稿數字，待試跑驗收後細核。
+- **待確認**：YouTube 連結與圖書館食譜連結水量比平常略少多少、外鍋 1 杯水、悶 10 分鐘為草稿數字，待試跑驗收後細核。

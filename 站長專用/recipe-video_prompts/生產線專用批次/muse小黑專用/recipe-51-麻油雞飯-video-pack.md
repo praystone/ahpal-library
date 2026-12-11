@@ -69,6 +69,9 @@ Dola 一次負責畫面、口白、字幕，口白與字幕對上 0–3 / 3–6 
 
 完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-51.html
 
+
+https://library.ahpal.com/recipes/index.html
+
 不想顧火又想吃麻油雞飯？麻油煸香薑片，米與雞肉塊一起入鍋。加入等量水，外鍋一杯水按下開關。跳起悶十分鐘再拌鬆，米粒吸滿麻油香。完整做法待圖書館建檔，數字以本站核對為準。
 
 安全提醒：麻油不耐高溫，煸薑用小火、避免冒煙燒焦變苦；雞肉務必煮透再吃。
@@ -82,8 +85,8 @@ Dola 一次負責畫面、口白、字幕，口白與字幕對上 0–3 / 3–6 
 **置頂留言：**
 
 ```text
-完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-51.html
+完整圖文步驟與份量都在這裡 → 完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-51.html
 看更多電鍋食譜 → https://library.ahpal.com/recipes/index.html
 ```
 
-- **待確認**：米水比 1:1、外鍋 1 杯水、悶 10 分鐘為草稿數字，待試跑驗收後細核。
+- **待確認**：YouTube 連結與圖書館食譜連結米水比 1:1、外鍋 1 杯水、悶 10 分鐘為草稿數字，待試跑驗收後細核。

@@ -81,7 +81,7 @@ https://library.ahpal.com/recipes/recipe-56.html
 **置頂留言：**
 
 ```text
-完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-56.html
+完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-56.html（待圖書館建檔）
 看更多電鍋食譜 → https://library.ahpal.com/recipes/recipe-56.html
 ```
 

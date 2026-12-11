@@ -69,6 +69,9 @@ Dola 一次負責畫面、口白、字幕，口白與字幕對上 0–3 / 3–6 
 
 完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-52.html
 
+
+https://library.ahpal.com/recipes/index.html
+
 蒸蛋老是變蜂窩？蛋液加一點五倍溫水打勻並過濾。碗面蓋好防滴水，外鍋半杯水、電鍋夾筷子留縫。跳起悶三分鐘，像布丁一樣水嫩無氣孔。完整做法待圖書館建檔，數字以本站核對為準。
 
 安全提醒：保鮮膜不要直接接觸食物表面、要留縫散熱；蛋液務必蒸透再吃；電鍋留縫夾筷子時小心燙手。
@@ -82,8 +85,8 @@ Dola 一次負責畫面、口白、字幕，口白與字幕對上 0–3 / 3–6 
 **置頂留言：**
 
 ```text
-完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-52.html
+完整圖文步驟與份量都在這裡 → 完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-52.html
 看更多電鍋食譜 → https://library.ahpal.com/recipes/index.html
 ```
 
-- **待確認**：蛋液與水 1:1.5、外鍋 0.5～0.7 杯水、悶 3 分鐘為草稿數字，待試跑驗收後細核。
+- **待確認**：YouTube 連結與圖書館食譜連結蛋液與水 1:1.5、外鍋 0.5～0.7 杯水、悶 3 分鐘為草稿數字，待試跑驗收後細核。

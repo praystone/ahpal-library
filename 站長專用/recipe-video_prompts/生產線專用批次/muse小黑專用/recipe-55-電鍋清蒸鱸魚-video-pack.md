@@ -69,6 +69,9 @@ Dola 一次負責畫面、口白、字幕，口白與字幕對上 0–3 / 3–6 
 
 完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-55.html
 
+
+https://library.ahpal.com/recipes/index.html
+
 不用顧火，電鍋清蒸鱸魚鮮嫩上桌！鱸魚去鱗洗淨、魚身劃刀，薑絲蔥段鋪底去腥。外鍋一杯水蒸透，跳起再悶三分鐘。最後淋上蒸魚豉油、澆熱油嗆香就完成了。完整做法待圖書館建檔，數字以本站核對為準。
 
 安全提醒：魚要新鮮、務必蒸透再吃；開蓋時蒸汽燙手，小心不要燙到；吃魚留意魚刺，小朋友與長輩更要注意。
@@ -82,8 +85,8 @@ Dola 一次負責畫面、口白、字幕，口白與字幕對上 0–3 / 3–6 
 **置頂留言：**
 
 ```text
-完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-55.html
+完整圖文步驟與份量都在這裡 → 完整圖文步驟與份量都在這裡 → https://library.ahpal.com/recipes/recipe-55.html
 看更多電鍋食譜 → https://library.ahpal.com/recipes/index.html
 ```
 
-- **待確認**：外鍋 1 杯水、悶 3 分鐘、米酒與豉油份量為草稿數字，待試跑驗收後細核。
+- **待確認**：YouTube 連結與圖書館食譜連結外鍋 1 杯水、悶 3 分鐘、米酒與豉油份量為草稿數字，待試跑驗收後細核。
