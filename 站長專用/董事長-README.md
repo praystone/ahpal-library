@@ -4,9 +4,10 @@ Get-ChildItem -Recurse -File | Where-Object { $_.FullName -notmatch '\\\.git\\' 
 Select-Object FullName, Length, LastWriteTime | Format-Table -AutoSize
 
 
-Set-Location "C:\Users\User\ahpal-life"
-Get-ChildItem -Recurse -Force | Select-Object @{Name="Type";Expression={if($_.PSIsContainer){"DIR"}else{"FILE"}}}, @{Name="Path";Expression={$_.FullName.Replace((Get-Location).Path + "\", "")}}, Length | Format-Table -AutoSize
-
+#"=== 1. life 目錄與檔案清單 ==="
+cd  C:\Users\User\ahpal-life
+Get-ChildItem -Recurse -File | Where-Object { $_.FullName -notmatch '\\\.git\\' } |
+Select-Object FullName, Length, LastWriteTime | Format-Table -AutoSize
 
 把 `recipe-46-video-pack.md` 的結構看過一遍，就能清楚看出第 1～50 號食譜之所以容易出現「只差一兩個字」的撞題狀況：前 50 道主要是按**電鍋／快炒／家常**這幾個大框去撒常見家常菜，當菜量一多，就容易出現「電鍋香菇雞湯」與「電鍋版香菇蒜頭雞湯」、「番茄滑蛋」與「番茄炒蛋」這類高重疊題目。
 
